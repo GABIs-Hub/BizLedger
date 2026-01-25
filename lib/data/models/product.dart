@@ -19,7 +19,7 @@ class Product {
 
   // For Supabase sync
   String? supabaseId; // UUID from Supabase
-  bool isSynced = false;
+  late bool isSynced;
 
   // Constructor
   Product({
@@ -28,13 +28,12 @@ class Product {
     required this.quantity,
     required this.threshold,
     this.category = 'General',
-    DateTime? createdAt,
-    DateTime? updatedAt,
     this.supabaseId,
     this.isSynced = false,
   }) {
-    this.createdAt = createdAt ?? DateTime.now();
-    this.updatedAt = updatedAt ?? DateTime.now();
+    this.createdAt = DateTime.now();
+    this.updatedAt = DateTime.now();
+    this.isSynced = isSynced ?? false;
   }
 
   // Empty constructor for Isar
@@ -79,17 +78,25 @@ class Product {
 
   // Create from JSON (from Supabase)
   factory Product.fromJson(Map<String, dynamic> json) {
-    return Product(
+    final product = Product(
       name: json['name'] as String,
       price: (json['price'] as num).toDouble(),
       quantity: json['quantity'] as int,
       threshold: json['threshold'] as int,
       category: json['category'] as String? ?? 'General',
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
       supabaseId: json['id'] as String?,
       isSynced: true,
     );
+
+    // Manually set dates if they exist
+    if (json['created_at'] != null) {
+      product.createdAt = DateTime.parse(json['created_at'] as String);
+    }
+    if (json['updated_at'] != null) {
+      product.updatedAt = DateTime.parse(json['updated_at'] as String);
+    }
+
+    return product;
   }
 
   // Copy with method for updates
@@ -102,16 +109,20 @@ class Product {
     String? supabaseId,
     bool? isSynced,
   }) {
-    return Product(
+    final product = Product(
       name: name ?? this.name,
       price: price ?? this.price,
       quantity: quantity ?? this.quantity,
       threshold: threshold ?? this.threshold,
       category: category ?? this.category,
-      createdAt: this.createdAt,
-      updatedAt: DateTime.now(),
       supabaseId: supabaseId ?? this.supabaseId,
       isSynced: isSynced ?? this.isSynced,
-    )..id = this.id;
+    );
+
+    product.id = this.id;
+    product.createdAt = this.createdAt;
+    product.updatedAt = DateTime.now();
+
+    return product;
   }
 }
