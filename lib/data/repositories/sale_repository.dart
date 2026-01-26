@@ -16,6 +16,7 @@ class SaleRepository {
       // Save the sale
       await _isar.sales.put(sale);
 
+      
       // Reduce stock for each item
       for (final item in sale.items) {
         final product = await _isar.products.get(item.productId);
