@@ -1,6 +1,7 @@
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/product.dart';
+import '../models/sale.dart';
 
 class IsarService {
   static Isar? _isar;
@@ -14,7 +15,10 @@ class IsarService {
     final dir = await getApplicationDocumentsDirectory();
 
     _isar = await Isar.open(
-      [ProductSchema], // Add more schemas here as we create them
+      [
+        ProductSchema,
+      SaleSchema,
+      ], // Add more schemas here as we create them
       directory: dir.path,
       inspector: true, // Enables Isar Inspector for debugging
     );
