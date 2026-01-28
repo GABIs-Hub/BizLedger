@@ -23,11 +23,10 @@ class Sale {
     required this.paymentType,
     required this.items,
     this.customerName,
-    DateTime? date,
     this.isSynced = false,
     this.supabaseId,
   }) {
-    this.date = date ?? DateTime.now();
+    date = DateTime.now();
     createdAt = DateTime.now();
   }
 
@@ -55,11 +54,14 @@ class Sale {
           .map((item) => SaleItemData.fromJson(item as Map<String, dynamic>))
           .toList(),
       customerName: json['customer_name'] as String?,
-      date: DateTime.parse(json['date'] as String),
       isSynced: true,
       supabaseId: json['id'] as String?,
     );
 
+    // Set dates manually after creation
+    if (json['date'] != null) {
+      sale.date = DateTime.parse(json['date'] as String);
+    }
     if (json['created_at'] != null) {
       sale.createdAt = DateTime.parse(json['created_at'] as String);
     }
@@ -75,12 +77,7 @@ class SaleItemData {
   late int quantity;
   late double price;
 
-  SaleItemData({
-    required this.productId,
-    required this.productName,
-    required this.quantity,
-    required this.price,
-  });
+  SaleItemData();
 
   SaleItemData.empty();
 
@@ -96,11 +93,10 @@ class SaleItemData {
   }
 
   factory SaleItemData.fromJson(Map<String, dynamic> json) {
-    return SaleItemData(
-      productId: json['product_id'] as int,
-      productName: json['product_name'] as String,
-      quantity: json['quantity'] as int,
-      price: (json['price'] as num).toDouble(),
-    );
+    return SaleItemData()
+      ..productId = json['product_id'] as int
+      ..productName = json['product_name'] as String
+      ..quantity = json['quantity'] as int
+      ..price = (json['price'] as num).toDouble();
   }
 }

@@ -131,12 +131,11 @@ class SaleActions {
 
     // Convert cart items to sale items
     final saleItems = items.map((cartItem) {
-      return SaleItemData(
-        productId: cartItem.product.id,
-        productName: cartItem.product.name,
-        quantity: cartItem.quantity,
-        price: cartItem.product.price,
-      );
+      return SaleItemData()
+        ..productId = cartItem.product.id
+        ..productName = cartItem.product.name
+        ..quantity = cartItem.quantity
+        ..price = cartItem.product.price;
     }).toList();
 
     // Calculate total
