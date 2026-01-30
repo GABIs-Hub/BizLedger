@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:bizledger/features/sales/screens/products_screen.dart';
+import 'package:bizledger/core/theme/app_theme.dart';
+import 'package:bizledger/features/products/screens/products_screen.dart';
 
 void main() {
   runApp(
@@ -17,10 +18,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'BizLedger',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.tealAccent),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.lightTheme,  // Using our custom theme
+      debugShowCheckedModeBanner: false,
       home: const ProductsScreen(),
     );
   }
