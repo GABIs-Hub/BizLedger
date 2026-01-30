@@ -51,7 +51,7 @@ class AppTheme {
     // Card Theme
     cardTheme: CardTheme(
       color: white,
-      elevation: 0,
+      elevation: null,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
