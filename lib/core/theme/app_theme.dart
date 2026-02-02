@@ -49,13 +49,13 @@ class AppTheme {
     ),
 
     // Card Theme
-    cardTheme: CardTheme(
+    cardTheme: const CardThemeData(
       color: white,
-      elevation: null,
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
-      shadowColor: primaryText.withOpacity(0.05),
+      shadowColor: Color(0x0D1F2933), // primaryText with 0.05 opacity
     ),
 
     // Button Themes
@@ -119,7 +119,7 @@ class AppTheme {
 
     // Text Theme
     textTheme: TextTheme(
-      // Headings - Montaga (we'll use Inter as fallback for now)
+      // Headings - Inter (fallback until we add Montaga)
       headlineLarge: GoogleFonts.inter(
         fontSize: 32,
         fontWeight: FontWeight.w600,

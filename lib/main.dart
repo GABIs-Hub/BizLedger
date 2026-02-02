@@ -18,7 +18,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'BizLedger',
-      theme: AppTheme.lightTheme,  // Using our custom theme
+      theme: AppTheme.lightTheme,
       debugShowCheckedModeBanner: false,
       home: const ProductsScreen(),
     );
