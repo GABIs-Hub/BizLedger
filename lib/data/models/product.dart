@@ -31,9 +31,9 @@ class Product {
     this.supabaseId,
     this.isSynced = false,
   }) {
-    this.createdAt = DateTime.now();
-    this.updatedAt = DateTime.now();
-    this.isSynced = isSynced ?? false;
+    createdAt = DateTime.now();
+    updatedAt = DateTime.now();
+    isSynced = isSynced ?? false;
   }
 
   // Empty constructor for Isar
@@ -119,8 +119,8 @@ class Product {
       isSynced: isSynced ?? this.isSynced,
     );
 
-    product.id = this.id;
-    product.createdAt = this.createdAt;
+    product.id = id;
+    product.createdAt = createdAt;
     product.updatedAt = DateTime.now();
 
     return product;

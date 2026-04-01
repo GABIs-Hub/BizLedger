@@ -41,7 +41,7 @@ class SalesScreen extends ConsumerWidget {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: AppTheme.primaryTeal.withOpacity(0.3),
+                  color: AppTheme.primaryTeal.withValues(),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -55,7 +55,7 @@ class SalesScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
@@ -155,7 +155,7 @@ class SalesScreen extends ConsumerWidget {
                         Icon(
                           Icons.receipt_long_outlined,
                           size: 80,
-                          color: AppTheme.secondaryText.withOpacity(0.5),
+                          color: AppTheme.secondaryText.withValues(),
                         ),
                         const SizedBox(height: 24),
                         Text(
@@ -222,7 +222,7 @@ class SaleCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.primaryText.withOpacity(0.04),
+            color: AppTheme.primaryText.withValues(),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -238,10 +238,10 @@ class SaleCard extends ConsumerWidget {
             height: 48,
             decoration: BoxDecoration(
               color: sale.paymentType == 'cash'
-                  ? AppTheme.primaryTeal.withOpacity(0.1)
+                  ? AppTheme.primaryTeal.withValues()
                   : sale.paymentType == 'transfer'
-                  ? AppTheme.skyBlue.withOpacity(0.1)
-                  : AppTheme.gold.withOpacity(0.1),
+                  ? AppTheme.skyBlue.withValues()
+                  : AppTheme.gold.withValues(),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -285,7 +285,7 @@ class SaleCard extends ConsumerWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryTeal.withOpacity(0.1),
+                        color: AppTheme.primaryTeal.withValues(),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -311,10 +311,10 @@ class SaleCard extends ConsumerWidget {
                     ),
                     decoration: BoxDecoration(
                       color: sale.paymentType == 'cash'
-                          ? AppTheme.primaryTeal.withOpacity(0.1)
+                          ? AppTheme.primaryTeal.withValues()
                           : sale.paymentType == 'transfer'
-                          ? AppTheme.skyBlue.withOpacity(0.1)
-                          : AppTheme.gold.withOpacity(0.1),
+                          ? AppTheme.skyBlue.withValues()
+                          : AppTheme.gold.withValues(),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(

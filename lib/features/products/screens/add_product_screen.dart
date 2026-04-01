@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
@@ -255,10 +255,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.skyBlue.withOpacity(0.1),
+                color: AppTheme.skyBlue.withValues(),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: AppTheme.skyBlue.withOpacity(0.3),
+                  color: AppTheme.skyBlue.withValues(),
                 ),
               ),
               child: Row(
