@@ -156,7 +156,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                         Icon(
                           Icons.inventory_2_outlined,
                           size: 80,
-                          color: AppTheme.secondaryText.withOpacity(0.5),
+                          color: AppTheme.secondaryText.withValues(alpha: 0.5),
                         ),
                         const SizedBox(height: 24),
                         Text(
@@ -214,7 +214,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                 color: AppTheme.white,
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.primaryText.withOpacity(0.1),
+                    color: AppTheme.primaryText.withValues(alpha: 0.1),
                     blurRadius: 8,
                     offset: const Offset(0, -2),
                   ),
@@ -421,7 +421,7 @@ class ProductSelectionCard extends StatelessWidget {
             : null,
         boxShadow: [
           BoxShadow(
-            color: AppTheme.primaryText.withOpacity(0.04),
+            color: AppTheme.primaryText.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -483,7 +483,7 @@ class ProductSelectionCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: AppTheme.coral.withOpacity(0.1),
+                        color: AppTheme.coral.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -514,7 +514,7 @@ class ProductSelectionCard extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryTeal.withOpacity(0.1),
+                            color: AppTheme.primaryTeal.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -565,7 +565,7 @@ class _PaymentTypeChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? color.withOpacity(0.1) : AppTheme.background,
+          color: isSelected ? color.withValues(alpha: 0.1) : AppTheme.background,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? color : AppTheme.border,
