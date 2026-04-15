@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:bizledger/data/models/sale.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
+import 'package:bizledger/shared/widgets/app_drawer.dart';
+import 'package:bizledger/features/sales/screens/new_sale_screen.dart';
 
 class SalesScreen extends ConsumerWidget {
   const SalesScreen({super.key});
@@ -25,6 +27,7 @@ class SalesScreen extends ConsumerWidget {
           ),
         ],
       ),
+      drawer: const AppDrawer(),
       body: Column(
         children: [
           // Today's total card

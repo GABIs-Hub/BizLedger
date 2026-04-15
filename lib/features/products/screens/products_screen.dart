@@ -4,6 +4,7 @@ import 'package:bizledger/data/models/product.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'add_product_screen.dart';
+import 'package:bizledger/shared/widgets/app_drawer.dart';
 
 class ProductsScreen extends ConsumerWidget {
   const ProductsScreen({super.key});
@@ -24,6 +25,7 @@ class ProductsScreen extends ConsumerWidget {
           ),
         ],
       ),
+      drawer: const AppDrawer(),
       body: productsAsync.when(
         loading: () => const Center(
           child: CircularProgressIndicator(
