@@ -44,7 +44,7 @@ class SalesScreen extends ConsumerWidget {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: AppTheme.primaryTeal.withValues(),
+                  color: AppTheme.primaryTeal.withValues(alpha: 0.3),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -58,7 +58,7 @@ class SalesScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(),
+                        color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
@@ -158,7 +158,7 @@ class SalesScreen extends ConsumerWidget {
                         Icon(
                           Icons.receipt_long_outlined,
                           size: 80,
-                          color: AppTheme.secondaryText.withValues(),
+                          color: AppTheme.secondaryText.withValues(alpha: 0.5),
                         ),
                         const SizedBox(height: 24),
                         Text(
@@ -193,11 +193,10 @@ class SalesScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          // TODO: Navigate to new sale screen
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('New Sale screen coming next!'),
-              backgroundColor: AppTheme.primaryTeal,
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const NewSaleScreen(),
             ),
           );
         },
@@ -225,7 +224,7 @@ class SaleCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.primaryText.withValues(),
+            color: AppTheme.primaryText.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -241,10 +240,10 @@ class SaleCard extends ConsumerWidget {
             height: 48,
             decoration: BoxDecoration(
               color: sale.paymentType == 'cash'
-                  ? AppTheme.primaryTeal.withValues()
+                  ? AppTheme.primaryTeal.withValues(alpha: 0.1)
                   : sale.paymentType == 'transfer'
-                  ? AppTheme.skyBlue.withValues()
-                  : AppTheme.gold.withValues(),
+                  ? AppTheme.skyBlue.withValues(alpha: 0.1)
+                  : AppTheme.gold.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -288,7 +287,7 @@ class SaleCard extends ConsumerWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryTeal.withValues(),
+                        color: AppTheme.primaryTeal.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -314,10 +313,10 @@ class SaleCard extends ConsumerWidget {
                     ),
                     decoration: BoxDecoration(
                       color: sale.paymentType == 'cash'
-                          ? AppTheme.primaryTeal.withValues()
+                          ? AppTheme.primaryTeal.withValues(alpha: 0.1)
                           : sale.paymentType == 'transfer'
-                          ? AppTheme.skyBlue.withValues()
-                          : AppTheme.gold.withValues(),
+                          ? AppTheme.skyBlue.withValues(alpha: 0.1)
+                          : AppTheme.gold.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(

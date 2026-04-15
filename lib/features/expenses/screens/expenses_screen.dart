@@ -6,6 +6,7 @@ import 'package:bizledger/features/expenses/providers/expense_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/expenses/screens/add_expenses_screen.dart';
 import  'package:bizledger/shared/widgets/app_drawer.dart';
+
 class ExpensesScreen extends ConsumerWidget {
   const ExpensesScreen({super.key});
 
@@ -26,6 +27,7 @@ class ExpensesScreen extends ConsumerWidget {
           ),
         ],
       ),
+      drawer: const AppDrawer(),
       body: Column(
         children: [
           // Today's total expenses card

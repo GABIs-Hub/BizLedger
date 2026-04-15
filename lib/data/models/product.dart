@@ -33,7 +33,6 @@ class Product {
   }) {
     createdAt = DateTime.now();
     updatedAt = DateTime.now();
-    isSynced = isSynced ?? false;
   }
 
   // Empty constructor for Isar

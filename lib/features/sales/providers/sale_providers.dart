@@ -3,8 +3,6 @@ import 'package:isar/isar.dart';
 import 'package:bizledger/data/models/sale.dart';
 import 'package:bizledger/data/models/product.dart';
 import 'package:bizledger/data/repositories/sale_repository.dart';
-import 'package:bizledger/data/repositories/product_repository.dart';
-import 'package:bizledger/features/products/providers/product_providers.dart';
 
 // Repository provider
 final saleRepositoryProvider = Provider<SaleRepository>((ref) {
@@ -34,8 +32,7 @@ final todaysTotalProvider = FutureProvider<double>((ref) async {
 // Provider for sale actions
 final saleActionsProvider = Provider((ref) {
   final saleRepo = ref.watch(saleRepositoryProvider);
-  final productRepo = ref.watch(productRepositoryProvider);
-  return SaleActions(saleRepo, productRepo);
+  return SaleActions(saleRepo);
 });
 
 // Provider for managing cart items (items being added to current sale)
@@ -116,9 +113,8 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
 // Sale actions
 class SaleActions {
   final SaleRepository _saleRepository;
-  final ProductRepository _productRepository;
 
-  SaleActions(this._saleRepository, this._productRepository);
+  SaleActions(this._saleRepository);
 
   Future<Sale> completeSale({
     required List<CartItem> items,

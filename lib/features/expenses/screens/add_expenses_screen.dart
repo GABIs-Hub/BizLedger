@@ -182,7 +182,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
             _buildLabel('Category'),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: _selectedCategory,
+              initialValue: _selectedCategory,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.category_outlined, color: AppTheme.coral),
               ),
@@ -317,7 +317,7 @@ class _PaymentChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.coral.withOpacity(0.1) : AppTheme.background,
+          color: isSelected ? AppTheme.coral.withValues(alpha: 0.1) : AppTheme.background,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? AppTheme.coral : AppTheme.border,

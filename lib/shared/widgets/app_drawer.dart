@@ -36,7 +36,7 @@ class AppDrawer extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
+                          color: Colors.black.withValues(alpha: 0.1),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -61,7 +61,7 @@ class AppDrawer extends StatelessWidget {
                   Text(
                     'Manage your business',
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 14,
                     ),
                   ),
@@ -249,7 +249,7 @@ class _DrawerMenuItem extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: (iconColor ?? AppTheme.primaryTeal).withOpacity(0.1),
+          color: (iconColor ?? AppTheme.primaryTeal).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(
@@ -273,7 +273,7 @@ class _DrawerMenuItem extends StatelessWidget {
       ),
       trailing: Icon(
         Icons.chevron_right,
-        color: AppTheme.secondaryText.withOpacity(0.5),
+        color: AppTheme.secondaryText.withValues(alpha: 0.5),
       ),
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

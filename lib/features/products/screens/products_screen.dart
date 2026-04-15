@@ -66,7 +66,7 @@ class ProductsScreen extends ConsumerWidget {
                   Icon(
                     Icons.inventory_2_outlined,
                     size: 80,
-                    color: AppTheme.secondaryText.withValues(),
+                    color: AppTheme.secondaryText.withValues(alpha: 0.5),
                   ),
                   const SizedBox(height: 24),
                   Text(
@@ -98,10 +98,10 @@ class ProductsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(16),
                   margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                   decoration: BoxDecoration(
-                    color: AppTheme.coral.withValues(),
+                    color: AppTheme.coral.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppTheme.coral.withValues(),
+                      color: AppTheme.coral.withValues(alpha: 0.2),
                       width: 1,
                     ),
                   ),
@@ -174,7 +174,7 @@ class ProductCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.primaryText.withValues(),
+            color: AppTheme.primaryText.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -198,10 +198,10 @@ class ProductCard extends ConsumerWidget {
                     height: 56,
                     decoration: BoxDecoration(
                       color: product.isOutOfStock
-                          ? AppTheme.secondaryText.withValues()
+                          ? AppTheme.secondaryText.withValues(alpha: 0.1)
                           : product.isLowStock
-                          ? AppTheme.coral.withValues()
-                          : AppTheme.primaryTeal.withValues(),
+                          ? AppTheme.coral.withValues(alpha: 0.1)
+                          : AppTheme.primaryTeal.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
@@ -279,7 +279,7 @@ class ProductCard extends ConsumerWidget {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.coral.withValues(),
+                                  color: AppTheme.coral.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Row(
