@@ -3,48 +3,55 @@ import 'package:bizledger/data/models/expense.dart';
 import 'package:bizledger/data/local/isar_service.dart';
 
 class ExpenseRepository {
-  late Isar _isar;
+  Isar? _isar;
 
-  Future<void> init() async {
-    _isar = await IsarService.getIsar();
+  Future<Isar> _db() async {
+    _isar ??= await IsarService.getIsar();
+    return _isar!;
   }
 
   // Create a new expense
   Future<Expense> createExpense(Expense expense) async {
-    await _isar.writeTxn(() async {
-      await _isar.expenses.put(expense);
+    final isar = await _db();
+    await isar.writeTxn(() async {
+      await isar.expenses.put(expense);
     });
     return expense;
   }
 
   // Get all expenses
   Future<List<Expense>> getAllExpenses() async {
-    return await _isar.expenses.where().sortByDateDesc().findAll();
+    final isar = await _db();
+    return await  isar.expenses.where().sortByDateDesc().findAll();
   }
 
   // Get expense by ID
   Future<Expense?> getExpenseById(Id id) async {
-    return await _isar.expenses.get(id);
+    final isar = await _db();
+    return await  isar.expenses.get(id);
   }
 
   // Update expense
   Future<Expense> updateExpense(Expense expense) async {
-    await _isar.writeTxn(() async {
-      await _isar.expenses.put(expense);
+    final isar = await _db();
+    await isar.writeTxn(() async {
+      await isar.expenses.put(expense);
     });
     return expense;
   }
 
   // Delete expense
   Future<bool> deleteExpense(Id id) async {
-    return await _isar.writeTxn(() async {
-      return await _isar.expenses.delete(id);
+    final isar = await _db();
+    return await isar.writeTxn(() async {
+      return await isar.expenses.delete(id);
     });
   }
 
   // Get expenses by date range
   Future<List<Expense>> getExpensesByDateRange(DateTime start, DateTime end) async {
-    return await _isar.expenses
+    final isar = await _db();
+    return await isar.expenses
         .filter()
         .dateBetween(start, end)
         .sortByDateDesc()
@@ -61,7 +68,8 @@ class ExpenseRepository {
 
   // Get expenses by category
   Future<List<Expense>> getExpensesByCategory(String category) async {
-    return await _isar.expenses
+    final isar = await _db();
+    return await  isar.expenses
         .filter()
         .categoryEqualTo(category)
         .sortByDateDesc()
@@ -96,16 +104,22 @@ class ExpenseRepository {
 
   // Watch all expenses (real-time)
   Stream<List<Expense>> watchAllExpenses() {
-    return _isar.expenses
-        .where()
-        .sortByDateDesc()
-        .watch(fireImmediately: true);
+    return Stream.fromFuture(_db()).asyncExpand((isar) {
+      return isar.expenses.where().sortByDateDesc().watch(fireImmediately: true);
+    });
   }
 
   // Watch today's expenses
-  Stream<List<Expense>> watchTodaysExpenses() async* {
-    await for (final _ in Stream.periodic(const Duration(seconds: 1))) {
-      yield await getTodaysExpenses();
-    }
+  Stream<List<Expense>> watchTodaysExpenses() {
+    return watchAllExpenses().map((expenses) {
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      return expenses
+          .where((expense) =>
+      !expense.date.isBefore(startOfDay) &&
+          !expense.date.isAfter(endOfDay))
+          .toList();
+    });
   }
 }
