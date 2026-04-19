@@ -75,7 +75,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
               children: [
                 const Icon(Icons.check_circle, color: Colors.white),
                 const SizedBox(width: 12),
-              final saleTotal = cart.fold<double>(0.0, (sum, item) => sum + item.subtotal);
+                Text('Sale of ₦${saleTotal.toStringAsFixed(2)} completed'),
               ],
             ),
             backgroundColor: AppTheme.primaryTeal,

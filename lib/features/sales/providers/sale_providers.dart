@@ -88,7 +88,7 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
     if (index >= 0) {
       state = [
         ...state.sublist(0, index),
-        state[index].copyWith(quantity: safeQuantity),
+        state[index].copyWith(quantity: quantity),
         ...state.sublist(index + 1),
       ];
     }
