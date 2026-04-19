@@ -3,43 +3,49 @@ import '../models/product.dart';
 import '../local/isar_service.dart';
 
 class ProductRepository {
-  late Isar _isar;
+   Isar? _isar;
 
   // Initialize repository
-  Future<void> init() async {
-    _isar = await IsarService.getIsar();
+  Future<Isar>  _db() async {
+    _isar  ??= await IsarService.getIsar();
+    return _isar!;
   }
 
   // Create a new product
   Future<Product> createProduct(Product product) async {
-    await _isar.writeTxn(() async {
-      await _isar.products.put(product);
+    final isar = await _db();
+    await isar.writeTxn(() async {
+      await isar.products.put(product);
     });
     return product;
   }
 
   // Get all products
   Future<List<Product>> getAllProducts() async {
-    return await _isar.products.where().findAll();
+    final isar = await _db();
+    return await  isar.products.where().findAll();
   }
 
   // Get product by ID
   Future<Product?> getProductById(Id id) async {
-    return await _isar.products.get(id);
+    final isar = await _db();
+    return await  isar.products.get(id);
   }
 
   // Update product
   Future<Product> updateProduct(Product product) async {
-    await _isar.writeTxn(() async {
-      await _isar.products.put(product);
+    final isar = await _db();
+    await isar.writeTxn(() async {
+      await  isar.products.put(product);
     });
     return product;
   }
 
   // Delete product
   Future<bool> deleteProduct(Id id) async {
-    return await _isar.writeTxn(() async {
-      return await _isar.products.delete(id);
+    final isar = await _db();
+    return await  isar.writeTxn(() async {
+      return await  isar.products.delete(id);
     });
   }
 
@@ -51,7 +57,8 @@ class ProductRepository {
 
   // Get products by category
   Future<List<Product>> getProductsByCategory(String category) async {
-    return await _isar.products
+    final isar = await _db();
+    return await  isar.products
         .filter()
         .categoryEqualTo(category)
         .findAll();
@@ -59,7 +66,8 @@ class ProductRepository {
 
   // Search products by name
   Future<List<Product>> searchProducts(String query) async {
-    return await _isar.products
+    final isar = await _db();
+    return await  isar.products
         .filter()
         .nameContains(query, caseSensitive: false)
         .findAll();
@@ -73,7 +81,9 @@ class ProductRepository {
 
   // Watch all products (real-time updates)
   Stream<List<Product>> watchAllProducts() {
-    return _isar.products.where().watch(fireImmediately: true);
+    return Stream.fromFuture(_db()).asyncExpand(
+          (isar) => isar.products.where().watch(fireImmediately: true),
+    );
   }
 
   // Watch low stock products

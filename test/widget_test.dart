@@ -1,30 +1,38 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:bizledger/main.dart';
+import 'package:bizledger/data/models/product.dart';
+import 'package:bizledger/features/sales/providers/sale_providers.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('CartNotifier caps quantity to available stock', () {
+    final notifier = CartNotifier();
+    final product = Product(
+      name: 'Rice',
+      price: 1000,
+      quantity: 2,
+      threshold: 1,
+    );
+
+    notifier.addProduct(product);
+    notifier.addProduct(product);
+    notifier.addProduct(product); // should be ignored (stock cap)
+
+    expect(notifier.state.length, 1);
+    expect(notifier.state.first.quantity, 2);
+  });
 
     // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('CartNotifier removes item when quantity is set to zero', () {
+    final notifier = CartNotifier();
+    final product = Product(
+      name: 'Beans',
+      price: 800,
+      quantity: 5,
+      threshold: 1,
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  notifier.addProduct(product);
+  notifier.updateQuantity(product, 0);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(notifier.state, isEmpty);
   });
 }

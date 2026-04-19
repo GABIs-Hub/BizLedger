@@ -25,6 +25,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
 
   Future<void> _completeSale() async {
     final cart = ref.read(cartProvider);
+    final saleTotal = cart.fold<double>(0.0, (sum, item) => sum + item.subtotal);
 
     if (cart.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -74,7 +75,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
               children: [
                 const Icon(Icons.check_circle, color: Colors.white),
                 const SizedBox(width: 12),
-                Text('Sale completed! ₦${ref.read(cartProvider.notifier).total.toStringAsFixed(2)}'),
+              final saleTotal = cart.fold<double>(0.0, (sum, item) => sum + item.subtotal);
               ],
             ),
             backgroundColor: AppTheme.primaryTeal,

@@ -5,9 +5,7 @@ import 'package:bizledger/data/repositories/expense_repository.dart';
 
 // Repository provider
 final expenseRepositoryProvider = Provider<ExpenseRepository>((ref) {
-  final repo = ExpenseRepository();
-  repo.init();
-  return repo;
+return ExpenseRepository();
 });
 
 // Stream provider for all expenses

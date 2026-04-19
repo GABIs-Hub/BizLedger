@@ -5,9 +5,7 @@ import '../../../data/repositories/product_repository.dart';
 
 // Repository provider
 final productRepositoryProvider = Provider<ProductRepository>((ref) {
-  final repo = ProductRepository();
-  repo.init();
-  return repo;
+  return ProductRepository();
 });
 
 // Stream provider for all products

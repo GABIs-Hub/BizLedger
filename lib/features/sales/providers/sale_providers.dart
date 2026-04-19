@@ -6,9 +6,7 @@ import 'package:bizledger/data/repositories/sale_repository.dart';
 
 // Repository provider
 final saleRepositoryProvider = Provider<SaleRepository>((ref) {
-  final repo = SaleRepository();
-  repo.init();
-  return repo;
+  return SaleRepository();
 });
 
 // Stream provider for all sales
@@ -90,7 +88,7 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
     if (index >= 0) {
       state = [
         ...state.sublist(0, index),
-        state[index].copyWith(quantity: quantity),
+        state[index].copyWith(quantity: safeQuantity),
         ...state.sublist(index + 1),
       ];
     }
