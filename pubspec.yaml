@@ -11,6 +11,8 @@ dependencies:
   flutter:
     sdk: flutter
 
+  shared_preferences: ^2.2.3
+
   # State Management
   flutter_riverpod: ^2.4.9
 
