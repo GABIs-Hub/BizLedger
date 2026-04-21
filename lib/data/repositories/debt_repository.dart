@@ -28,8 +28,8 @@ class DebtRepository {
   }
 
   Future<void> addDebt(Debt debt) async {
-    await _isarService.isar.writeTxn(() async {
-      await _isarService.isar.debts.put(debt);
+    await _isarService. isar.writeTxn(() async {
+      await _isarService. isar.debts.put(debt);
     });
   }
 
