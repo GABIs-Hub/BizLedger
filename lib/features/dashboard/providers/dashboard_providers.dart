@@ -4,7 +4,7 @@ import 'package:bizledger/data/models/debt.dart';
 import 'package:bizledger/data/repositories/expense_repository.dart';
 import 'package:bizledger/data/repositories/sale_repository.dart';
 import 'package:bizledger/data/repositories/debt_repository.dart';
-import 'package:bizledger/data/local/isar_service.dart';
+import 'package:bizledger/data/local/isar_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final dashboardSaleRepositoryProvider = Provider<SaleRepository>((ref) {
@@ -37,7 +37,7 @@ final allDebtsStreamProvider = StreamProvider<List<Debt>>((ref) {
 final totalRevenueProvider = Provider<double>((ref) {
   final salesAsync = ref.watch(allSalesStreamProvider);
   return salesAsync.maybeWhen(
-    data: (sales) => sales.fold(0.0, (sum, sale) => sum + sale.totalAmount),
+    data: (sales) => sales.fold(0.0, (sum, sale) => sum + sale.total),
     orElse: () => 0.0,
   );
 });
@@ -72,7 +72,7 @@ final recentSalesProvider = Provider<List<Sale>>((ref) {
   return salesAsync.maybeWhen(
     data: (sales) {
       final sorted = [...sales]
-        ..sort((a, b) => b.saleDate.compareTo(a.saleDate));
+        ..sort((a, b) => b.date.compareTo(a.date));
       return sorted.take(5).toList();
     },
     orElse: () => [],

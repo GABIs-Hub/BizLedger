@@ -1,4 +1,4 @@
-import 'package:bizledger/data/local/isar_service.dart';
+import 'package:bizledger/data/local/isar_provider.dart';
 import 'package:bizledger/data/models/debt.dart';
 import 'package:bizledger/data/repositories/debt_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

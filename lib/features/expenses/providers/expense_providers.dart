@@ -1,3 +1,4 @@
+import 'package:bizledger/data/local/isar_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
 import 'package:bizledger/data/models/expense.dart';
@@ -5,7 +6,8 @@ import 'package:bizledger/data/repositories/expense_repository.dart';
 
 // Repository provider
 final expenseRepositoryProvider = Provider<ExpenseRepository>((ref) {
-return ExpenseRepository();
+  final isarService = ref.watch(isarServiceProvider);
+  return ExpenseRepository(isarService);
 });
 
 // Stream provider for all expenses

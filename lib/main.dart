@@ -1,7 +1,8 @@
 import 'package:bizledger/core/providers/settings_provider.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
+import 'package:bizledger/data/local/isar_provider.dart';
 import 'package:bizledger/data/local/isar_service.dart';
-import 'package:bizledger/features/dashboard/screens/dashboard_screen.dart';
+
 import 'package:bizledger/features/debts/screens/add_debt_screen.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
 import 'package:bizledger/features/expenses/screens/add_expenses_screen.dart';
@@ -15,6 +16,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// The entry point of the BizLedger application.
+///
+/// It initializes essential services like Isar and SharedPreferences,
+/// then wraps the app in a [ProviderScope] for state management.
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -32,6 +37,10 @@ void main() async {
   );
 }
 
+/// The root widget of the BizLedger application.
+///
+/// It configures the app's theme, routing, and initial screen based on
+/// whether the user has completed onboarding.
 class BizLedgerApp extends ConsumerWidget {
   const BizLedgerApp({super.key});
 
@@ -46,11 +55,11 @@ class BizLedgerApp extends ConsumerWidget {
       initialRoute: isOnboarded ? '/dashboard' : '/onboarding',
       routes: {
         '/onboarding': (context) => const OnboardingScreen(),
-        '/dashboard': (context) => const DashboardScreen(),
+        '/dashboard': (context) => const Scaffold(body: Center(child: Text('Dashboard'))),
         '/sales': (context) => const SalesScreen(),
         '/new-sale': (context) => const NewSaleScreen(),
         '/expenses': (context) => const ExpensesScreen(),
-        '/add-expense': (context) => const AddExpensesScreen(),
+        '/add-expense': (context) => const AddExpenseScreen(),
         '/products': (context) => const ProductsScreen(),
         '/add-product': (context) => const AddProductScreen(),
         '/debts': (context) => const DebtsScreen(),

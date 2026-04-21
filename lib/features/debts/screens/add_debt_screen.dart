@@ -1,5 +1,5 @@
 import 'package:bizledger/core/theme/app_theme.dart';
-import 'package:bizledger/features/debts/providers/debt_providers.dart';
+import 'package:bizledger/features/debts/providers/debt_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -293,7 +293,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
         onPressed: _isSubmitting ? null : _submit,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppTheme.primaryTeal,
-          disabledBackgroundColor: AppTheme.primaryTeal.withOpacity(0.6),
+          disabledBackgroundColor: AppTheme.primaryTeal.withValues(alpha: 0.6),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),

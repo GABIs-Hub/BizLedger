@@ -7,54 +7,60 @@ class DebtRepository {
 
   DebtRepository(this._isarService);
 
+  Isar get _isar => _isarService.isar;
+
   Stream<List<Debt>> watchAllDebts() {
-    return _isarService.isar.debts
+    return _isar.debts
         .where()
         .watch(fireImmediately: true);
   }
 
   Stream<List<Debt>> watchUnpaidDebts() {
-    return _isarService.isar.debts
+    return _isar.debts
         .filter()
         .isPaidEqualTo(false)
         .watch(fireImmediately: true);
   }
 
   Stream<List<Debt>> watchPaidDebts() {
-    return _isarService.isar.debts
+    return _isar.debts
         .filter()
         .isPaidEqualTo(true)
         .watch(fireImmediately: true);
   }
 
   Future<void> addDebt(Debt debt) async {
-    await _isarService. isar.writeTxn(() async {
-      await _isarService. isar.debts.put(debt);
+    await _isar.writeTxn(() async {
+      await _isar.debts.put(debt);
     });
   }
 
   Future<void> markAsPaid(Id debtId) async {
-    await _isarService.isar.writeTxn(() async {
-      final debt = await _isarService.isar.debts.get(debtId);
+    await _isar.writeTxn(() async {
+      final debt = await _isar.debts.get(debtId);
       if (debt != null) {
         debt.isPaid = true;
         debt.datePaid = DateTime.now();
-        await _isarService.isar.debts.put(debt);
+        await _isar.debts.put(debt);
       }
     });
   }
 
   Future<void> deleteDebt(Id debtId) async {
-    await _isarService.isar.writeTxn(() async {
-      await _isarService.isar.debts.delete(debtId);
+    await _isar.writeTxn(() async {
+      await _isar.debts.delete(debtId);
     });
   }
 
   Future<double> getTotalUnpaidAmount() async {
-    final unpaidDebts = await _isarService.isar.debts
+    final unpaidDebts = await _isar.debts
         .filter()
         .isPaidEqualTo(false)
         .findAll();
-    return unpaidDebts.fold(0.0, (sum, debt) => sum + debt.amount);
+    double total = 0;
+    for (final debt in unpaidDebts) {
+      total += debt.amount;
+    }
+    return total;
   }
 }

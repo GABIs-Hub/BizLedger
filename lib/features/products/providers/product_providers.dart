@@ -1,3 +1,4 @@
+import 'package:bizledger/data/local/isar_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
 import '../../../data/models/product.dart';
@@ -5,7 +6,8 @@ import '../../../data/repositories/product_repository.dart';
 
 // Repository provider
 final productRepositoryProvider = Provider<ProductRepository>((ref) {
-  return ProductRepository();
+  final isarService = ref.watch(isarServiceProvider);
+  return ProductRepository(isarService);
 });
 
 // Stream provider for all products

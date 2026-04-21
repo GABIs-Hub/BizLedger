@@ -3,34 +3,29 @@ import 'package:path_provider/path_provider.dart';
 import '../models/product.dart';
 import '../models/sale.dart';
 import '../models/expense.dart';
+import '../models/debt.dart';
 
 class IsarService {
-  static Isar? _isar;
+  final Isar isar;
 
-  // Get Isar instance (singleton pattern)
-  static Future<Isar> getIsar() async {
-    if (_isar != null && _isar!.isOpen) {
-      return _isar!;
-    }
+  IsarService(this.isar);
 
+  static Future<IsarService> initialize() async {
     final dir = await getApplicationDocumentsDirectory();
-
-    _isar = await Isar.open(
+    final isar = await Isar.open(
       [
         ProductSchema,
         SaleSchema,
         ExpenseSchema,
-      ], // Add more schemas here as we create them
+        DebtSchema,
+      ],
       directory: dir.path,
-      inspector: true, // Enables Isar Inspector for debugging
+      inspector: true,
     );
-
-    return _isar!;
+    return IsarService(isar);
   }
 
-  // Close Isar (call this when app closes)
-  static Future<void> close() async {
-    await _isar?.close();
-    _isar = null;
+  Future<void> close() async {
+    await isar.close();
   }
 }

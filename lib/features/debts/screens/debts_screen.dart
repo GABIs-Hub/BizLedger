@@ -1,6 +1,6 @@
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/data/models/debt.dart';
-import 'package:bizledger/features/debts/providers/debt_providers.dart';
+import 'package:bizledger/features/debts/providers/debt_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -182,7 +182,7 @@ class _DebtList extends ConsumerWidget {
           Icon(
             isPaidList ? Icons.check_circle_outline : Icons.handshake_outlined,
             size: 64,
-            color: AppTheme.primaryTeal.withOpacity(0.4),
+            color: AppTheme.primaryTeal.withValues(alpha: 0.4),
           ),
           const SizedBox(height: 16),
           Text(
@@ -267,7 +267,7 @@ class _DebtCard extends ConsumerWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),

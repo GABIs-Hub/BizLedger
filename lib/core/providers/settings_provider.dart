@@ -1,4 +1,4 @@
-import 'package:bizledger/core/services/settings_service.dart';
+import 'package:bizledger/core/services/setting_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
