@@ -26,7 +26,7 @@ final todaysSalesProvider = StreamProvider<List<Sale>>((ref) {
 // Provider for today's total
 final todaysTotalProvider = FutureProvider<double>((ref) async {
   final repository = ref.watch(saleRepositoryProvider);
-  return await repository.getTodaysTotal();
+  return await repository.getTodayTotal();
 });
 
 // Provider for sale actions

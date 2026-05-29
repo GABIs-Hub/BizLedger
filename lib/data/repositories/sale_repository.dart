@@ -80,7 +80,7 @@ class SaleRepository {
   }
 
   // Calculate today's total
-  Future<double> getTodaysTotal() async {
+  Future<double> getTodayTotal() async {
     final sales = await getTodaysSales();
     double total = 0;
     for (final sale in sales) {
