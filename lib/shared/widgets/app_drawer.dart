@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
-import 'package:bizledger/features/products/screens/products_screen.dart';
-import 'package:bizledger/features/sales/screens/sales_screen.dart';
 import 'package:bizledger/features/expenses/screens/expenses_screen.dart';
+import 'package:bizledger/features/debts/screens/debts_screen.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -15,7 +14,6 @@ class AppDrawer extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            // Drawer Header
             DrawerHeader(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
@@ -42,26 +40,19 @@ class AppDrawer extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: const Icon(
-                      Icons.store,
-                      color: AppTheme.primaryTeal,
-                      size: 32,
-                    ),
+                    child: const Icon(Icons.store,
+                        color: AppTheme.primaryTeal, size: 32),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'BizLedger',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTheme.brandFont(fontSize: 24, color: Colors.white),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Manage your business',
                     style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 14,
                     ),
                   ),
@@ -69,57 +60,10 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
 
-            // Menu Items
-            _DrawerMenuItem(
-              icon: Icons.dashboard_outlined,
-              title: 'Dashboard',
-              subtitle: 'Business overview',
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: Navigate to dashboard when built
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Dashboard coming soon!'),
-                    backgroundColor: AppTheme.primaryTeal,
-                  ),
-                );
-              },
-            ),
-
-            const Divider(height: 1),
-
-            _DrawerMenuItem(
-              icon: Icons.inventory_2_outlined,
-              title: 'Products',
-              subtitle: 'Manage inventory',
-              iconColor: AppTheme.primaryTeal,
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ProductsScreen(),
-                  ),
-                );
-              },
-            ),
-
-            _DrawerMenuItem(
-              icon: Icons.receipt_long_outlined,
-              title: 'Sales',
-              subtitle: 'View transactions',
-              iconColor: AppTheme.primaryTeal,
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const SalesScreen(),
-                  ),
-                );
-              },
-            ),
-
+            // Only genuine secondary destinations remain here.
+            // Dashboard, Sales, Inventory, Reports, and Profile all moved
+            // to the bottom nav bar — keeping them here too would give
+            // two paths to the same screen, which is just confusing.
             _DrawerMenuItem(
               icon: Icons.trending_down,
               title: 'Expenses',
@@ -127,11 +71,9 @@ class AppDrawer extends StatelessWidget {
               iconColor: AppTheme.coral,
               onTap: () {
                 Navigator.pop(context);
-                Navigator.pushReplacement(
+                Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) => const ExpensesScreen(),
-                  ),
+                  MaterialPageRoute(builder: (context) => const ExpensesScreen()),
                 );
               },
             ),
@@ -143,52 +85,14 @@ class AppDrawer extends StatelessWidget {
               iconColor: AppTheme.gold,
               onTap: () {
                 Navigator.pop(context);
-                // TODO: Navigate to debts when built
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Debts screen coming soon!'),
-                    backgroundColor: AppTheme.gold,
-                  ),
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const DebtsScreen()),
                 );
               },
             ),
 
             const Divider(height: 1),
-
-            _DrawerMenuItem(
-              icon: Icons.analytics_outlined,
-              title: 'Reports',
-              subtitle: 'Business insights',
-              iconColor: AppTheme.skyBlue,
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: Navigate to reports when built
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Reports coming soon!'),
-                    backgroundColor: AppTheme.skyBlue,
-                  ),
-                );
-              },
-            ),
-
-            const Divider(height: 1),
-
-            _DrawerMenuItem(
-              icon: Icons.settings_outlined,
-              title: 'Settings',
-              subtitle: 'App preferences',
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: Navigate to settings when built
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Settings coming soon!'),
-                    backgroundColor: AppTheme.primaryTeal,
-                  ),
-                );
-              },
-            ),
 
             _DrawerMenuItem(
               icon: Icons.help_outline,
@@ -196,7 +100,6 @@ class AppDrawer extends StatelessWidget {
               subtitle: 'Get assistance',
               onTap: () {
                 Navigator.pop(context);
-                // TODO: Navigate to help when built
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Help center coming soon!'),
@@ -207,8 +110,6 @@ class AppDrawer extends StatelessWidget {
             ),
 
             const SizedBox(height: 16),
-
-            // Version info
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Text(
@@ -226,7 +127,6 @@ class AppDrawer extends StatelessWidget {
   }
 }
 
-// Drawer Menu Item Widget
 class _DrawerMenuItem extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -280,3 +180,5 @@ class _DrawerMenuItem extends StatelessWidget {
     );
   }
 }
+
+// _DrawerMenuItem class stays exactly as it was — unchanged.

@@ -19,6 +19,18 @@ class AppTheme {
   static const Color secondaryText = Color(0xFF6B7280);
   static const Color border = Color(0xFFE5E7EB);
 
+  static TextStyle brandFont({
+    double fontSize = 24,
+    FontWeight fontWeight = FontWeight.bold,
+    Color color = white,
+  }) {
+    return GoogleFonts.montaga(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+    );
+  }
+
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
 

@@ -227,7 +227,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       TextFormField(
                         controller: _thresholdController,
                         decoration: const InputDecoration(
-                          hintText: '0',
+                          hintText: '5',
                           prefixIcon: Icon(Icons.warning_amber_rounded, color: AppTheme.coral),
                         ),
                         keyboardType: TextInputType.number,

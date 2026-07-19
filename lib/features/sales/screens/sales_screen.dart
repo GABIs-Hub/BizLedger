@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:bizledger/data/models/sale.dart';
+import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/features/sales/screens/new_sale_screen.dart';
+import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
 
 class SalesScreen extends ConsumerWidget {
   const SalesScreen({super.key});
@@ -28,6 +29,7 @@ class SalesScreen extends ConsumerWidget {
         ],
       ),
       drawer: const AppDrawer(),
+      bottomNavigationBar: const AppBottomNavBar(),
       body: Column(
         children: [
           // Today's total card
@@ -351,46 +353,55 @@ class SaleCard extends ConsumerWidget {
           ),
           children: [
             const Divider(height: 24),
-            ...sale.items.map((item) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: AppTheme.primaryTeal,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      item.productName,
-                      style:
-                      Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppTheme.primaryText,
+            ...ref.watch(saleItemsProvider(sale.id)).when(
+              data: (items) => items.map((item) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.primaryTeal,
+                        shape: BoxShape.circle,
                       ),
                     ),
-                  ),
-                  Text(
-                    'x${item.quantity}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppTheme.secondaryText,
-                      fontWeight: FontWeight.w500,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        item.productName,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppTheme.primaryText,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    '₦${item.subtotal.toStringAsFixed(2)}',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.primaryText,
+                    Text(
+                      'x${item.quantity}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppTheme.secondaryText,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            )),
+                  ],
+                ),
+              )).toList(),
+              loading: () => [
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                ),
+              ],
+              error: (e, _) => [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text('Could not load items',
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: AppTheme.coral)),
+                ),
+              ],
+            ),
             const Divider(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

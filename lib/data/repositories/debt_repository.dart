@@ -1,66 +1,58 @@
-import 'package:bizledger/data/local/isar_service.dart';
-import 'package:bizledger/data/models/debt.dart';
-import 'package:isar/isar.dart';
+// lib/data/repositories/debt_repository.dart
+import 'package:drift/drift.dart';
+import 'package:bizledger/data/local/app_database.dart';
 
 class DebtRepository {
-  final IsarService _isarService;
-
-  DebtRepository(this._isarService);
-
-  Isar get _isar => _isarService.isar;
+  final AppDatabase _db;
+  DebtRepository(this._db);
 
   Stream<List<Debt>> watchAllDebts() {
-    return _isar.debts
-        .where()
-        .watch(fireImmediately: true);
+    final query = _db.select(_db.debts)
+      ..orderBy([(d) => OrderingTerm(expression: d.dateCreated, mode: OrderingMode.desc)]);
+    return query.watch();
   }
 
   Stream<List<Debt>> watchUnpaidDebts() {
-    return _isar.debts
-        .filter()
-        .isPaidEqualTo(false)
-        .watch(fireImmediately: true);
+    return (_db.select(_db.debts)..where((d) => d.isPaid.equals(false))).watch();
   }
 
   Stream<List<Debt>> watchPaidDebts() {
-    return _isar.debts
-        .filter()
-        .isPaidEqualTo(true)
-        .watch(fireImmediately: true);
-  }
-
-  Future<void> addDebt(Debt debt) async {
-    await _isar.writeTxn(() async {
-      await _isar.debts.put(debt);
-    });
-  }
-
-  Future<void> markAsPaid(Id debtId) async {
-    await _isar.writeTxn(() async {
-      final debt = await _isar.debts.get(debtId);
-      if (debt != null) {
-        debt.isPaid = true;
-        debt.datePaid = DateTime.now();
-        await _isar.debts.put(debt);
-      }
-    });
-  }
-
-  Future<void> deleteDebt(Id debtId) async {
-    await _isar.writeTxn(() async {
-      await _isar.debts.delete(debtId);
-    });
+    return (_db.select(_db.debts)..where((d) => d.isPaid.equals(true))).watch();
   }
 
   Future<double> getTotalUnpaidAmount() async {
-    final unpaidDebts = await _isar.debts
-        .filter()
-        .isPaidEqualTo(false)
-        .findAll();
-    double total = 0;
-    for (final debt in unpaidDebts) {
-      total += debt.amount;
-    }
-    return total;
+    final unpaid =
+    await (_db.select(_db.debts)..where((d) => d.isPaid.equals(false))).get();
+    return unpaid.fold<double>(0.0, (sum, e) => sum + e.amount);
+  }
+
+  Future<Debt> addDebt({
+    required String customerName,
+    required double amount,
+    required String description,
+    DateTime? dateDue,
+  }) async {
+    final id = await _db.into(_db.debts).insert(
+      DebtsCompanion.insert(
+        customerName: customerName,
+        amount: amount,
+        description: description,
+        dateDue: Value(dateDue),
+      ),
+    );
+    return (_db.select(_db.debts)..where((d) => d.id.equals(id))).getSingle();
+  }
+
+  Future<void> markAsPaid(int debtId) async {
+    await (_db.update(_db.debts)..where((d) => d.id.equals(debtId))).write(
+      DebtsCompanion(
+        isPaid: const Value(true),
+        datePaid: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> deleteDebt(int debtId) async {
+    await (_db.delete(_db.debts)..where((d) => d.id.equals(debtId))).go();
   }
 }

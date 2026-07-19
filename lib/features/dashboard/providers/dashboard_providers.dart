@@ -1,92 +1,86 @@
-import 'package:bizledger/data/models/expense.dart';
-import 'package:bizledger/data/models/sale.dart';
-import 'package:bizledger/data/models/debt.dart';
-import 'package:bizledger/data/repositories/expense_repository.dart';
-import 'package:bizledger/data/repositories/sale_repository.dart';
-import 'package:bizledger/data/repositories/debt_repository.dart';
-import 'package:bizledger/data/local/isar_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final dashboardSaleRepositoryProvider = Provider<SaleRepository>((ref) {
-  final isarService = ref.watch(isarServiceProvider);
-  return SaleRepository(isarService);
+import 'package:bizledger/data/local/app_database.dart';
+
+import 'package:bizledger/features/sales/providers/sale_providers.dart';
+import 'package:bizledger/features/expenses/providers/expense_providers.dart';
+import 'package:bizledger/features/products/providers/product_providers.dart';
+import 'package:bizledger/features/debts/providers/debt_provider.dart';
+
+// ---------------------------------------------------------------------
+// This file deliberately contains ZERO repository or Isar imports.
+// The Dashboard never talks to the database directly — it only derives
+// new values from providers that already exist in their own feature
+// folders. That way there's exactly one place that defines "today's
+// revenue" (sale_providers.dart), and the Sales screen and Dashboard
+// can never disagree with each other.
+// ---------------------------------------------------------------------
+
+/// Today's total revenue — a direct re-export of [todaysTotalProvider].
+final todaysRevenueProvider = todaysTotalProvider;
+
+/// Today's total expenses — a direct re-export of [todaysTotalExpensesProvider].
+final todaysExpensesProvider = todaysTotalExpensesProvider;
+
+/// Total amount currently owed to the business across all unpaid debts.
+final totalOutstandingDebtProvider = totalUnpaidAmountProvider;
+
+/// Number of sales completed today. Derived from the list we already
+/// have via [todaysSalesProvider] — no separate query needed.
+final todaysSalesCountProvider = Provider<AsyncValue<int>>((ref) {
+  final todaysSales = ref.watch(todaysSalesProvider);
+  return todaysSales.whenData((sales) => sales.length);
 });
 
-final dashboardExpenseRepositoryProvider = Provider<ExpenseRepository>((ref) {
-  final isarService = ref.watch(isarServiceProvider);
-  return ExpenseRepository(isarService);
+/// Today's net profit = today's revenue − today's expenses.
+///
+/// Combines two independent FutureProviders by hand, since Riverpod has
+/// no built-in "zip two AsyncValues" helper.
+final todaysProfitProvider = Provider<AsyncValue<double>>((ref) {
+  final revenueAsync = ref.watch(todaysRevenueProvider);
+  final expensesAsync = ref.watch(todaysExpensesProvider);
+
+  if (revenueAsync.isLoading && !revenueAsync.hasValue) {
+    return const AsyncValue.loading();
+  }
+  if (expensesAsync.isLoading && !expensesAsync.hasValue) {
+    return const AsyncValue.loading();
+  }
+  if (revenueAsync.hasError) {
+    return AsyncValue.error(revenueAsync.error!, revenueAsync.stackTrace!);
+  }
+  if (expensesAsync.hasError) {
+    return AsyncValue.error(expensesAsync.error!, expensesAsync.stackTrace!);
+  }
+
+  return AsyncValue.data(revenueAsync.value! - expensesAsync.value!);
 });
 
-final dashboardDebtRepositoryProvider = Provider<DebtRepository>((ref) {
-  final isarService = ref.watch(isarServiceProvider);
-  return DebtRepository(isarService);
+/// Number of products at or below their low-stock threshold.
+final lowStockCountProvider = Provider<AsyncValue<int>>((ref) {
+  final lowStock = ref.watch(lowStockProductsProvider);
+  return lowStock.whenData((products) => products.length);
 });
 
-final allSalesStreamProvider = StreamProvider<List<Sale>>((ref) {
-  return ref.watch(dashboardSaleRepositoryProvider).watchAllSales();
+/// The 5 most recent sales for the "Recent Activity" feed.
+/// [salesStreamProvider] is already sorted newest-first at the
+/// repository level, so we only need to take the top 5.
+final recentSalesForDashboardProvider =
+Provider<AsyncValue<List<Sale>>>((ref) {
+  final salesAsync = ref.watch(salesStreamProvider);
+  return salesAsync.whenData((sales) => sales.take(5).toList());
 });
 
-final allExpensesStreamProvider = StreamProvider<List<Expense>>((ref) {
-  return ref.watch(dashboardExpenseRepositoryProvider).watchAllExpenses();
-});
-
-final allDebtsStreamProvider = StreamProvider<List<Debt>>((ref) {
-  return ref.watch(dashboardDebtRepositoryProvider).watchAllDebts();
-});
-
-final totalRevenueProvider = Provider<double>((ref) {
-  final salesAsync = ref.watch(allSalesStreamProvider);
-  return salesAsync.maybeWhen(
-    data: (sales) => sales.fold(0.0, (sum, sale) => sum + sale.total),
-    orElse: () => 0.0,
-  );
-});
-
-final totalExpensesProvider = Provider<double>((ref) {
-  final expensesAsync = ref.watch(allExpensesStreamProvider);
-  return expensesAsync.maybeWhen(
-    data: (expenses) =>
-        expenses.fold(0.0, (sum, expense) => sum + expense.amount),
-    orElse: () => 0.0,
-  );
-});
-
-final totalUnpaidDebtProvider = Provider<double>((ref) {
-  final debtsAsync = ref.watch(allDebtsStreamProvider);
-  return debtsAsync.maybeWhen(
-    data: (debts) => debts
-        .where((d) => !d.isPaid)
-        .fold(0.0, (sum, debt) => sum + debt.amount),
-    orElse: () => 0.0,
-  );
-});
-
-final netProfitProvider = Provider<double>((ref) {
-  final revenue = ref.watch(totalRevenueProvider);
-  final expenses = ref.watch(totalExpensesProvider);
-  return revenue - expenses;
-});
-
-final recentSalesProvider = Provider<List<Sale>>((ref) {
-  final salesAsync = ref.watch(allSalesStreamProvider);
-  return salesAsync.maybeWhen(
-    data: (sales) {
-      final sorted = [...sales]
-        ..sort((a, b) => b.date.compareTo(a.date));
-      return sorted.take(5).toList();
-    },
-    orElse: () => [],
-  );
-});
-
-final recentExpensesProvider = Provider<List<Expense>>((ref) {
-  final expensesAsync = ref.watch(allExpensesStreamProvider);
-  return expensesAsync.maybeWhen(
-    data: (expenses) {
-      final sorted = [...expenses]
-        ..sort((a, b) => b.date.compareTo(a.date));
-      return sorted.take(5).toList();
-    },
-    orElse: () => [],
-  );
+/// The 5 most recently created unpaid debts.
+/// Unlike sales, [unpaidDebtsProvider] is NOT pre-sorted by the
+/// repository (DebtRepository.watchUnpaidDebts has no .sortBy call),
+/// so we sort by creation date, newest first, ourselves.
+final recentDebtsForDashboardProvider =
+Provider<AsyncValue<List<Debt>>>((ref) {
+  final debtsAsync = ref.watch(unpaidDebtsProvider);
+  return debtsAsync.whenData((debts) {
+    final sorted = [...debts]
+      ..sort((a, b) => b.dateCreated.compareTo(a.dateCreated));
+    return sorted.take(5).toList();
+  });
 });

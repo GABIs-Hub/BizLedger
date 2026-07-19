@@ -1,11 +1,12 @@
-import 'package:bizledger/data/local/isar_provider.dart';
-import 'package:bizledger/data/models/debt.dart';
-import 'package:bizledger/data/repositories/debt_repository.dart';
+// debt_provider.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/data/local/database_provider.dart';
+import 'package:bizledger/data/local/app_database.dart';
+import 'package:bizledger/data/repositories/debt_repository.dart';
 
 final debtRepositoryProvider = Provider<DebtRepository>((ref) {
-  final isarService = ref.watch(isarServiceProvider);
-  return DebtRepository(isarService);
+  final db = ref.watch(appDatabaseProvider);
+  return DebtRepository(db);
 });
 
 final allDebtsProvider = StreamProvider<List<Debt>>((ref) {
@@ -36,13 +37,12 @@ class AddDebtNotifier extends AsyncNotifier<void> {
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      final debt = Debt()
-        ..customerName = customerName
-        ..amount = amount
-        ..description = description
-        ..dateCreated = DateTime.now()
-        ..dateDue = dateDue;
-      await ref.read(debtRepositoryProvider).addDebt(debt);
+      await ref.read(debtRepositoryProvider).addDebt(
+        customerName: customerName,
+        amount: amount,
+        description: description,
+        dateDue: dateDue,
+      );
     });
   }
 
