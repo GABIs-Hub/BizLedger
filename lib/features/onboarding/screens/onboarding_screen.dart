@@ -71,7 +71,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Let\'s start by setting up your business profile.',
+                'Let\'s start by helping you set up your business profile.',
                 style: GoogleFonts.inter(
                   fontSize: 15,
                   color: Colors.grey.shade500,

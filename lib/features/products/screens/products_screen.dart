@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:bizledger/data/models/product.dart';
+import 'package:bizledger/data/local/app_database.dart';
+import 'package:bizledger/data/models/product_extensions.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'add_product_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
+import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
 
 class ProductsScreen extends ConsumerWidget {
   const ProductsScreen({super.key});
@@ -26,6 +28,7 @@ class ProductsScreen extends ConsumerWidget {
         ],
       ),
       drawer: const AppDrawer(),
+      bottomNavigationBar: const AppBottomNavBar(),
       body: productsAsync.when(
         loading: () => const Center(
           child: CircularProgressIndicator(

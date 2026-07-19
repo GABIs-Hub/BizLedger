@@ -1,7 +1,5 @@
 import 'package:bizledger/core/providers/settings_provider.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
-import 'package:bizledger/data/local/isar_provider.dart';
-import 'package:bizledger/data/local/isar_service.dart';
 
 import 'package:bizledger/features/debts/screens/add_debt_screen.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
@@ -12,24 +10,26 @@ import 'package:bizledger/features/products/screens/add_product_screen.dart';
 import 'package:bizledger/features/products/screens/products_screen.dart';
 import 'package:bizledger/features/sales/screens/new_sale_screen.dart';
 import 'package:bizledger/features/sales/screens/sales_screen.dart';
+import 'package:bizledger/shared/widgets/main_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The entry point of the BizLedger application.
 ///
-/// It initializes essential services like Isar and SharedPreferences,
-/// then wraps the app in a [ProviderScope] for state management.
+/// Initializes SharedPreferences (for onboarding state and the business
+/// name), then wraps the app in a [ProviderScope] so every Riverpod
+/// provider in the app has access to it. Drift's [AppDatabase] needs no
+/// equivalent async setup here — it opens itself lazily the first time
+/// any provider actually reads from it, via [appDatabaseProvider].
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final isarService = await IsarService.initialize();
   final prefs = await SharedPreferences.getInstance();
 
   runApp(
     ProviderScope(
       overrides: [
-        isarServiceProvider.overrideWithValue(isarService),
         sharedPreferencesProvider.overrideWithValue(prefs),
       ],
       child: const BizLedgerApp(),
@@ -55,7 +55,7 @@ class BizLedgerApp extends ConsumerWidget {
       initialRoute: isOnboarded ? '/dashboard' : '/onboarding',
       routes: {
         '/onboarding': (context) => const OnboardingScreen(),
-        '/dashboard': (context) => const Scaffold(body: Center(child: Text('Dashboard'))),
+        '/dashboard': (context) => const MainShell(),
         '/sales': (context) => const SalesScreen(),
         '/new-sale': (context) => const NewSaleScreen(),
         '/expenses': (context) => const ExpensesScreen(),

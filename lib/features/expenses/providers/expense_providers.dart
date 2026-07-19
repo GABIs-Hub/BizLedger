@@ -1,43 +1,32 @@
-import 'package:bizledger/data/local/isar_provider.dart';
+// expense_providers.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:isar/isar.dart';
-import 'package:bizledger/data/models/expense.dart';
+import 'package:bizledger/data/local/database_provider.dart';
+import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/repositories/expense_repository.dart';
 
-// Repository provider
 final expenseRepositoryProvider = Provider<ExpenseRepository>((ref) {
-  final isarService = ref.watch(isarServiceProvider);
-  return ExpenseRepository(isarService);
+  final db = ref.watch(appDatabaseProvider);
+  return ExpenseRepository(db);
 });
 
-// Stream provider for all expenses
 final expensesStreamProvider = StreamProvider<List<Expense>>((ref) {
-  final repository = ref.watch(expenseRepositoryProvider);
-  return repository.watchAllExpenses();
+  return ref.watch(expenseRepositoryProvider).watchAllExpenses();
 });
 
-// Stream provider for today's expenses
 final todaysExpensesProvider = StreamProvider<List<Expense>>((ref) {
-  final repository = ref.watch(expenseRepositoryProvider);
-  return repository.watchTodaysExpenses();
+  return ref.watch(expenseRepositoryProvider).watchTodaysExpenses();
 });
 
-// Provider for today's total expenses
 final todaysTotalExpensesProvider = FutureProvider<double>((ref) async {
-  final repository = ref.watch(expenseRepositoryProvider);
-  return await repository.getTodaysTotalExpenses();
+  return await ref.watch(expenseRepositoryProvider).getTodaysTotalExpenses();
 });
 
-// Provider for expense actions
 final expenseActionsProvider = Provider((ref) {
-  final repository = ref.watch(expenseRepositoryProvider);
-  return ExpenseActions(repository);
+  return ExpenseActions(ref.watch(expenseRepositoryProvider));
 });
 
-// Expense actions class
 class ExpenseActions {
   final ExpenseRepository _repository;
-
   ExpenseActions(this._repository);
 
   Future<Expense> addExpense({
@@ -46,20 +35,19 @@ class ExpenseActions {
     String? description,
     String? paymentMethod,
   }) async {
-    final expense = Expense(
+    return await _repository.createExpense(
       amount: amount,
       category: category,
       description: description,
       paymentMethod: paymentMethod,
     );
-    return await _repository.createExpense(expense);
   }
 
   Future<void> updateExpense(Expense expense) async {
     await _repository.updateExpense(expense);
   }
 
-  Future<void> deleteExpense(Id id) async {
+  Future<void> deleteExpense(int id) async {
     await _repository.deleteExpense(id);
   }
 }

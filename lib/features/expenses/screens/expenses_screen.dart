@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:bizledger/data/models/expense.dart';
+import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/expenses/providers/expense_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/expenses/screens/add_expenses_screen.dart';
@@ -223,6 +223,7 @@ class ExpenseCard extends ConsumerWidget {
         case 'rent':
           return Icons.home_outlined;
         case 'fuel':
+          return Icons.gas_meter_sharp;
         case 'transport':
           return Icons.local_gas_station_outlined;
         case 'supplies':
@@ -234,8 +235,9 @@ class ExpenseCard extends ConsumerWidget {
           return Icons.people_outline;
         case 'utilities':
         case 'electricity':
+        return Icons.bolt_outlined;
         case 'water':
-          return Icons.bolt_outlined;
+        return Icons.water_drop_outlined;
         case 'maintenance':
         case 'repairs':
           return Icons.build_outlined;

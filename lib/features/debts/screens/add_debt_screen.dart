@@ -125,7 +125,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
               const SizedBox(height: 8),
               _buildTextField(
                 controller: _customerNameController,
-                hint: 'e.g. Amaka Obi',
+                hint: 'e.g. John Doe',
                 icon: Icons.person_outline,
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
@@ -139,7 +139,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
               const SizedBox(height: 8),
               _buildTextField(
                 controller: _amountController,
-                hint: 'e.g. 5000',
+                hint: 'e.g. 5,000',
                 icon: Icons.payments_outlined,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [

@@ -1,84 +1,87 @@
-import 'package:isar/isar.dart';
-import '../models/product.dart';
-import '../local/isar_service.dart';
+// lib/data/repositories/product_repository.dart
+import 'package:drift/drift.dart';
+import 'package:bizledger/data/local/app_database.dart';
 
 class ProductRepository {
-  final IsarService _isarService;
+  final AppDatabase _db;
+  ProductRepository(this._db);
 
-  ProductRepository(this._isarService);
-
-  Isar get _isar => _isarService.isar;
-
-  // Create a new product
-  Future<Product> createProduct(Product product) async {
-    await _isar.writeTxn(() async {
-      await _isar.products.put(product);
-    });
-    return product;
-  }
-
-  // Get all products
-  Future<List<Product>> getAllProducts() async {
-    return await _isar.products.where().findAll();
-  }
-
-  // Get product by ID
-  Future<Product?> getProductById(Id id) async {
-    return await _isar.products.get(id);
-  }
-
-  // Update product
-  Future<Product> updateProduct(Product product) async {
-    await _isar.writeTxn(() async {
-      await _isar.products.put(product);
-    });
-    return product;
-  }
-
-  // Delete product
-  Future<bool> deleteProduct(Id id) async {
-    return await _isar.writeTxn(() async {
-      return await _isar.products.delete(id);
-    });
-  }
-
-  // Get low stock products
-  Future<List<Product>> getLowStockProducts() async {
-    final allProducts = await getAllProducts();
-    return allProducts.where((p) => p.isLowStock).toList();
-  }
-
-  // Get products by category
-  Future<List<Product>> getProductsByCategory(String category) async {
-    return await _isar.products
-        .filter()
-        .categoryEqualTo(category)
-        .findAll();
-  }
-
-  // Search products by name
-  Future<List<Product>> searchProducts(String query) async {
-    return await _isar.products
-        .filter()
-        .nameContains(query, caseSensitive: false)
-        .findAll();
-  }
-
-  // Get all unique categories
-  Future<List<String>> getAllCategories() async {
-    final products = await getAllProducts();
-    return products.map((p) => p.category).toSet().toList();
-  }
-
-  // Watch all products (real-time updates)
   Stream<List<Product>> watchAllProducts() {
-    return _isar.products.where().watch(fireImmediately: true);
+    return _db.select(_db.products).watch();
   }
 
-  // Watch low stock products
+  /// "Low stock" used to be a computed getter on the Isar model
+  /// (`product.isLowStock`), evaluated in Dart after loading every row.
+  /// Here it's a genuine WHERE clause — SQLite filters at the database
+  /// level, only handing back rows that already qualify. For a handful
+  /// of products this makes no practical difference; it's still the
+  /// more correct place for the filter to live once inventories grow.
   Stream<List<Product>> watchLowStockProducts() {
-    return watchAllProducts().map((products) {
-      return products.where((p) => p.isLowStock).toList();
-    });
+    return (_db.select(_db.products)
+      ..where((p) => p.quantity.isSmallerOrEqualValue(p.threshold as int)))
+        .watch();
+  }
+
+  Future<Product> createProduct({
+    required String name,
+    required double price,
+    required int quantity,
+    required int threshold,
+    String category = 'General',
+  }) async {
+    final id = await _db.into(_db.products).insert(
+      ProductsCompanion.insert(
+        name: name,
+        price: price,
+        quantity: quantity,
+        threshold: threshold,
+        category: Value(category),
+      ),
+    );
+    return (_db.select(_db.products)..where((p) => p.id.equals(id)))
+        .getSingle();
+  }
+
+  Future<void> updateProduct(Product product) async {
+    await _db.update(_db.products).replace(product);
+  }
+
+  Future<void> deleteProduct(int id) async {
+    await (_db.delete(_db.products)..where((p) => p.id.equals(id))).go();
+  }
+
+  /// Previously: `product.reduceStock(amount); await repository.updateProduct(product);`
+  /// — mutate a Dart object in memory, then write the whole thing back.
+  ///
+  /// That pattern is gone, and it's gone for a structural reason, not a
+  /// style choice: Drift's generated `Product` class is an immutable
+  /// value object (this is standard for all Drift/Freezed-style
+  /// generated data classes) — there's no `reduceStock()` method to
+  /// call on it, and no way to mutate its `quantity` field in place.
+  ///
+  /// Instead, the repository performs an atomic SQL UPDATE directly:
+  /// `quantity = quantity - amount`, computed by the database itself in
+  /// one step. This is actually a meaningful correctness improvement,
+  /// not just a syntax change — the old pattern (read quantity into
+  /// Dart, subtract, write back) has a race condition if two sales
+  /// somehow reduced the same product's stock concurrently; whichever
+  /// write landed last would silently overwrite the other's decrement.
+  /// An atomic SQL expression can't lose an update that way.
+  Future<void> reduceStock(int productId, int amount) async {
+    await (_db.update(_db.products)..where((p) => p.id.equals(productId)))
+        .write(
+      ProductsCompanion.custom(
+        quantity: _db.products.quantity - Variable(amount),
+      ),
+    );
+  }
+
+  Future<void> addStock(int productId, int amount) async {
+    await (_db.update(_db.products)..where((p) => p.id.equals(productId)))
+        .write(
+      ProductsCompanion.custom(
+        quantity: _db.products.quantity + Variable(amount),
+      ),
+    );
   }
 }

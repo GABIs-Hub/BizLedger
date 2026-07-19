@@ -1,5 +1,5 @@
 import 'package:bizledger/core/theme/app_theme.dart';
-import 'package:bizledger/data/models/debt.dart';
+import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

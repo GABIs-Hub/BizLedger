@@ -1,116 +1,113 @@
-import 'package:isar/isar.dart';
-import 'package:bizledger/data/models/sale.dart';
-import 'package:bizledger/data/models/product.dart';
-import 'package:bizledger/data/local/isar_service.dart';
+// lib/data/repositories/sale_repository.dart
+import 'package:drift/drift.dart';
+import 'package:bizledger/data/local/app_database.dart';
+import 'package:bizledger/features/sales/providers/sale_providers.dart'; // for CartItem
 
 class SaleRepository {
-  final IsarService _isarService;
+  final AppDatabase _db;
+  SaleRepository(this._db);
 
-  SaleRepository(this._isarService);
-
-  Isar get _isar => _isarService.isar;
-
-  // Create a new sale and reduce product stock
-  Future<Sale> createSale(Sale sale) async {
-    await _isar.writeTxn(() async {
-      // Save the sale
-      await _isar.sales.put(sale);
-
-      // Reduce stock for each item
-      for (final item in sale.items) {
-        final product = await _isar.products.get(item.productId);
-        if (product != null) {
-          product.reduceStock(item.quantity);
-          await _isar.products.put(product);
-        }
-      }
-    });
-    return sale;
-  }
-
-  // Get all sales
-  Future<List<Sale>> getAllSales() async {
-    return await _isar.sales.where().sortByDateDesc().findAll();
-  }
-
-  // Get sale by ID
-  Future<Sale?> getSaleById(Id id) async {
-    return await _isar.sales.get(id);
-  }
-
-  // Get sales by date range
-  Future<List<Sale>> getSalesByDateRange(DateTime start, DateTime end) async {
-    return await _isar.sales
-        .filter()
-        .dateBetween(start, end)
-        .sortByDateDesc()
-        .findAll();
-  }
-
-  // Get today's sales
-  Future<List<Sale>> getTodaysSales() async {
-    final now = DateTime.now();
-    final startOfDay = DateTime(now.year, now.month, now.day);
-    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
-    return await getSalesByDateRange(startOfDay, endOfDay);
-  }
-
-  // Get sales by payment type
-  Future<List<Sale>> getSalesByPaymentType(String paymentType) async {
-    return await _isar.sales
-        .filter()
-        .paymentTypeEqualTo(paymentType)
-        .sortByDateDesc()
-        .findAll();
-  }
-
-  // Get credit sales (debts)
-  Future<List<Sale>> getCreditSales() async {
-    return await getSalesByPaymentType('credit');
-  }
-
-  // Calculate total sales for a date range
-  Future<double> getTotalSalesAmount(DateTime start, DateTime end) async {
-    final sales = await getSalesByDateRange(start, end);
-    double total = 0;
-    for (final sale in sales) {
-      total += sale.total;
-    }
-    return total;
-  }
-
-  // Calculate today's total
-  Future<double> getTodayTotal() async {
-    final sales = await getTodaysSales();
-    double total = 0;
-    for (final sale in sales) {
-      total += sale.total;
-    }
-    return total;
-  }
-
-  // Watch all sales (real-time)
   Stream<List<Sale>> watchAllSales() {
-    return _isar.sales.where().sortByDateDesc().watch(fireImmediately: true);
+    final query = _db.select(_db.sales)
+      ..orderBy([(s) => OrderingTerm(expression: s.date, mode: OrderingMode.desc)]);
+    return query.watch();
   }
 
-  // Watch today's sales
   Stream<List<Sale>> watchTodaysSales() {
-    return watchAllSales().map((sales) {
-      final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
-      return sales
-          .where((sale) =>
-              !sale.date.isBefore(startOfDay) && !sale.date.isAfter(endOfDay))
-          .toList();
+    final start = DateTime.now();
+    final startOfDay = DateTime(start.year, start.month, start.day);
+    final endOfDay = startOfDay.add(const Duration(days: 1));
+    return (_db.select(_db.sales)
+      ..where((s) =>
+      s.date.isBiggerOrEqualValue(startOfDay) &
+      s.date.isSmallerThanValue(endOfDay))
+      ..orderBy([(s) => OrderingTerm(expression: s.date, mode: OrderingMode.desc)]))
+        .watch();
+  }
+
+  Future<double> getTodayTotal() async {
+    final start = DateTime.now();
+    final startOfDay = DateTime(start.year, start.month, start.day);
+    final endOfDay = startOfDay.add(const Duration(days: 1));
+    final todays = await (_db.select(_db.sales)
+      ..where((s) =>
+      s.date.isBiggerOrEqualValue(startOfDay) &
+      s.date.isSmallerThanValue(endOfDay)))
+        .get();
+    return todays.fold<double>(0.0, (sum, e) => sum + e.total);
+  }
+
+  /// In the Isar model, `sale.items` traveled attached to the Sale
+  /// object automatically (an `@embedded` value list). In Drift's
+  /// relational world, items are a genuinely separate table — there is
+  /// no "Sale with items baked in." Any screen that needs the line-item
+  /// breakdown for a specific sale calls this method separately.
+  Stream<List<SaleItem>> watchItemsForSale(int saleId) {
+    return (_db.select(_db.saleItems)..where((i) => i.saleId.equals(saleId))).watch();
+  }
+
+  /// Creates a sale, its line items, and reduces stock for every
+  /// product sold — inside one transaction.
+  ///
+  /// Why a transaction specifically: this is 1 sale-row insert + N
+  /// item-row inserts + N stock updates, and they must all succeed or
+  /// all fail together. Without `_db.transaction()`, a crash mid-loop
+  /// could leave you with a sale recorded but stock never reduced — or
+  /// stock reduced with no sale record explaining why. For a
+  /// bookkeeping app, that's the kind of silent data corruption that's
+  /// far worse than a visible crash.
+  Future<Sale> createSale({
+    required List<CartItem> items,
+    required String paymentType,
+    String? customerName,
+  }) async {
+    if (items.isEmpty) {
+      throw Exception('Cannot create sale with no items');
+    }
+
+    final total = items.fold(0.0, (sum, item) => sum + item.subtotal);
+
+    return _db.transaction(() async {
+      final saleId = await _db.into(_db.sales).insert(
+        SalesCompanion.insert(
+          total: total,
+          paymentType: paymentType,
+          customerName: Value(customerName),
+        ),
+      );
+
+      for (final item in items) {
+        await _db.into(_db.saleItems).insert(
+          SaleItemsCompanion.insert(
+            saleId: saleId,
+            productId: item.product.id,
+            productName: item.product.name,
+            quantity: item.quantity,
+            price: item.product.price,
+          ),
+        );
+
+        await (_db.update(_db.products)..where((p) => p.id.equals(item.product.id)))
+            .write(
+          ProductsCompanion.custom(
+            quantity: _db.products.quantity - Variable(item.quantity),
+          ),
+        );
+      }
+
+      return (_db.select(_db.sales)..where((s) => s.id.equals(saleId))).getSingle();
     });
   }
 
-  // Delete sale (careful - doesn't restore stock!)
-  Future<bool> deleteSale(Id id) async {
-    return await _isar.writeTxn(() async {
-      return await _isar.sales.delete(id);
+  Future<void> deleteSale(int id) async {
+    // Drift doesn't cascade-delete related rows automatically. Deleting
+    // only the Sale row would leave its SaleItems orphaned in the table
+    // forever — harmless in the sense that they won't crash anything,
+    // but they'd quietly pollute the data and mess up any future report
+    // that scans the whole SaleItems table. Delete both, in one transaction.
+    await _db.transaction(() async {
+      await (_db.delete(_db.saleItems)..where((i) => i.saleId.equals(id))).go();
+      await (_db.delete(_db.sales)..where((s) => s.id.equals(id))).go();
     });
   }
 }
