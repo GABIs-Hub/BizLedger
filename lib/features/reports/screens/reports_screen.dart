@@ -1,13 +1,17 @@
 // lib/features/reports/screens/reports_screen.dart
-
 import 'package:flutter/material.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:bizledger/features/reports/widgets/report_range_selector.dart';
+import 'package:bizledger/features/reports/widgets/report_kpi_row.dart';
+import 'package:bizledger/features/reports/widgets/report_chart_helpers.dart';
+import 'package:bizledger/features/reports/widgets/revenue_trend_chart.dart';
+import 'package:bizledger/features/reports/widgets/revenue_vs_expenses_chart.dart';
 
-/// Placeholder for SRS §3.7 / UI-UX §7.5. Wired into the shell now
-/// so the tab bar works end-to-end; charts and date filters are
-/// separate, upcoming work.
+/// SRS §3.7 / UI-UX §7.5. Chart sections are added here incrementally,
+/// one at a time, as their own widget files — this screen's only job
+/// is composing whichever sections exist so far into one scrollable list.
 class ReportsScreen extends StatelessWidget {
   const ReportsScreen({super.key});
 
@@ -18,9 +22,23 @@ class ReportsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Reports')),
       drawer: const AppDrawer(),
       bottomNavigationBar: const AppBottomNavBar(),
-      body: Center(
-        child: Text('Reports coming soon',
-            style: Theme.of(context).textTheme.bodyMedium),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: const [
+          ReportRangeSelector(),
+          SizedBox(height: 20),
+          ReportKpiRow(),
+          SizedBox(height: 24),
+          ReportSectionTitle('Revenue Trend'),
+          SizedBox(height: 12),
+          RevenueTrendChart(),
+          SizedBox(height: 24),
+          ReportSectionTitle('Revenue vs Expenses'),
+          SizedBox(height: 12),
+          RevenueVsExpensesChart(),
+          SizedBox(height: 24),
+          // Next: Top-Selling Products section goes here.
+        ],
       ),
     );
   }
