@@ -1,4 +1,3 @@
-// lib/features/reports/screens/reports_screen.dart
 import 'package:flutter/material.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
@@ -8,10 +7,14 @@ import 'package:bizledger/features/reports/widgets/report_kpi_row.dart';
 import 'package:bizledger/features/reports/widgets/report_chart_helpers.dart';
 import 'package:bizledger/features/reports/widgets/revenue_trend_chart.dart';
 import 'package:bizledger/features/reports/widgets/revenue_vs_expenses_chart.dart';
+import 'package:bizledger/features/reports/widgets/top_products_list.dart';
+import 'package:bizledger/features/reports/widgets/expense_breakdown_chart.dart';
 
-/// SRS §3.7 / UI-UX §7.5. Chart sections are added here incrementally,
-/// one at a time, as their own widget files — this screen's only job
-/// is composing whichever sections exist so far into one scrollable list.
+/// SRS §3.7 / UI-UX §7.5. Full Reports feature: preset date range
+/// selector, revenue/expense/profit KPIs, a revenue trend line chart,
+/// a revenue-vs-expenses comparison, top-selling products, and an
+/// expense category breakdown — every section reactively scoped to
+/// whichever range is currently selected.
 class ReportsScreen extends StatelessWidget {
   const ReportsScreen({super.key});
 
@@ -37,7 +40,14 @@ class ReportsScreen extends StatelessWidget {
           SizedBox(height: 12),
           RevenueVsExpensesChart(),
           SizedBox(height: 24),
-          // Next: Top-Selling Products section goes here.
+          ReportSectionTitle('Top-Selling Products'),
+          SizedBox(height: 12),
+          TopProductsList(),
+          SizedBox(height: 24),
+          ReportSectionTitle('Expense Breakdown'),
+          SizedBox(height: 12),
+          ExpenseBreakdownChart(),
+          SizedBox(height: 24),
         ],
       ),
     );
