@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
-import 'package:bizledger/features/expenses/screens/expenses_screen.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
+import 'package:bizledger/features/expenses/screens/expenses_screen.dart';
+import 'package:bizledger/shared/widgets/app_drawer_header.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -14,56 +15,10 @@ class AppDrawer extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            DrawerHeader(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppTheme.primaryTeal, AppTheme.darkTeal],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(Icons.store,
-                        color: AppTheme.primaryTeal, size: 32),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'BizLedger',
-                    style: AppTheme.brandFont(fontSize: 24, color: Colors.white),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Manage your business',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
+            const AppDrawerHeader(
+              businessName: 'BizLedger',
             ),
 
-            // Only genuine secondary destinations remain here.
-            // Dashboard, Sales, Inventory, Reports, and Profile all moved
-            // to the bottom nav bar — keeping them here too would give
-            // two paths to the same screen, which is just confusing.
             _DrawerMenuItem(
               icon: Icons.trending_down,
               title: 'Expenses',
@@ -73,7 +28,9 @@ class AppDrawer extends StatelessWidget {
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const ExpensesScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const ExpensesScreen(),
+                  ),
                 );
               },
             ),
@@ -87,7 +44,9 @@ class AppDrawer extends StatelessWidget {
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const DebtsScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const DebtsScreen(),
+                  ),
                 );
               },
             ),
@@ -100,9 +59,10 @@ class AppDrawer extends StatelessWidget {
               subtitle: 'Get assistance',
               onTap: () {
                 Navigator.pop(context);
+
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Help center coming soon!'),
+                    content: Text('Help Center coming soon!'),
                     backgroundColor: AppTheme.primaryTeal,
                   ),
                 );
@@ -110,14 +70,16 @@ class AppDrawer extends StatelessWidget {
             ),
 
             const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Text(
-                'BizLedger v1.0.0',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppTheme.secondaryText,
+
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  'BizLedger v1.0.0',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppTheme.secondaryText,
+                  ),
                 ),
-                textAlign: TextAlign.center,
               ),
             ),
           ],
@@ -144,18 +106,24 @@ class _DrawerMenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = iconColor ?? AppTheme.primaryTeal;
+
     return ListTile(
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 4,
+      ),
       leading: Container(
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: (iconColor ?? AppTheme.primaryTeal).withValues(alpha: 0.1),
+          color: color.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(
           icon,
-          color: iconColor ?? AppTheme.primaryTeal,
           size: 22,
+          color: color,
         ),
       ),
       title: Text(
@@ -176,9 +144,6 @@ class _DrawerMenuItem extends StatelessWidget {
         color: AppTheme.secondaryText.withValues(alpha: 0.5),
       ),
       onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
     );
   }
 }
-
-// _DrawerMenuItem class stays exactly as it was — unchanged.
