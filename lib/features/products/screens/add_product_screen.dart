@@ -1,4 +1,4 @@
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
@@ -14,21 +14,54 @@ class AddProductScreen extends ConsumerStatefulWidget {
 class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _priceController = TextEditingController();
+  final _sellingPriceController = TextEditingController();
+  final _costPriceController = TextEditingController();
   final _quantityController = TextEditingController();
   final _thresholdController = TextEditingController();
   final _categoryController = TextEditingController();
 
   bool _isLoading = false;
+  static const double _defaultProfitMargin = 0.30;
+  bool _sellingPriceEdited = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _costPriceController.addListener(_updateSellingPrice);
+
+    // _sellingPriceController.addListener(() {
+    //   if (_sellingPriceController.text.isNotEmpty) {
+    //     _sellingPriceEdited = true;
+    //   }
+    // });
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _priceController.dispose();
+    _sellingPriceController.dispose();
+    _costPriceController.dispose();
     _quantityController.dispose();
     _thresholdController.dispose();
     _categoryController.dispose();
     super.dispose();
+  }
+
+  void _updateSellingPrice() {
+    if (_sellingPriceEdited) return;
+
+    final cost = double.tryParse(_costPriceController.text);
+
+    if (cost == null) {
+      _sellingPriceController.clear();
+      return;
+    }
+
+    final sellingPrice = cost * (1 + _defaultProfitMargin);
+
+    _sellingPriceController.text =
+        sellingPrice.toStringAsFixed(2);
   }
 
   Future<void> _saveProduct() async {
@@ -45,7 +78,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
       await actions.addProduct(
         name: _nameController.text.trim(),
-        price: double.parse(_priceController.text),
+        sellingPrice: double.parse(
+            _sellingPriceController.text,
+        ),
+        costPrice: double.parse(
+            _costPriceController.text,
+        ),
         quantity: int.parse(_quantityController.text),
         threshold: int.parse(_thresholdController.text),
         category: _categoryController.text.trim().isEmpty
@@ -153,34 +191,122 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             ),
             const SizedBox(height: 20),
 
-            // Price
-            _buildLabel('Price'),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _priceController,
-              decoration: const InputDecoration(
-                hintText: '0.00',
-                prefixIcon: Icon(Icons.currency_exchange, color: AppTheme.gold),
-                prefixText: '₦ ',
-              ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildLabel('Cost Price'),
+                      const SizedBox(height: 8),
+
+                      TextFormField(
+                        controller: _costPriceController,
+                        decoration: const InputDecoration(
+                          hintText: '0.00',
+                          prefixText: '₦ ',
+                          prefixIcon: Icon(
+                            Icons.shopping_cart_outlined,
+                            color: AppTheme.primaryTeal,
+                          ),
+                        ),
+                        keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(
+                            RegExp(r'^\d+\.?\d{0,2}'),
+                          ),
+                        ],
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Required';
+                          }
+
+                          final cost = double.tryParse(value);
+
+                          if (cost == null) {
+                            return 'Invalid';
+                          }
+
+                          if (cost <= 0) {
+                            return 'Must be > 0';
+                          }
+
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(width: 16),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildLabel('Selling Price'),
+                      const SizedBox(height: 8),
+
+                      TextFormField(
+                        onChanged: (_) {
+                          _sellingPriceEdited = true;
+                        },
+                        controller: _sellingPriceController,
+                        decoration: const InputDecoration(
+                          hintText: '0.00',
+                          prefixText: '₦ ',
+                          prefixIcon: Icon(
+                            Icons.sell_outlined,
+                            color: AppTheme.gold,
+                          ),
+                        ),
+                        keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(
+                            RegExp(r'^\d+\.?\d{0,2}'),
+                          ),
+                        ],
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Required';
+                          }
+
+                          final sellingPrice =
+                          double.tryParse(value);
+
+                          if (sellingPrice == null) {
+                            return 'Invalid';
+                          }
+
+                          if (sellingPrice <= 0) {
+                            return 'Must be > 0';
+                          }
+
+                          final costPrice =
+                          double.tryParse(
+                              _costPriceController.text);
+
+                          if (costPrice != null &&
+                              sellingPrice < costPrice) {
+                            return 'Below cost';
+                          }
+
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
               ],
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter price';
-                }
-                if (double.tryParse(value) == null) {
-                  return 'Please enter a valid number';
-                }
-                if (double.parse(value) <= 0) {
-                  return 'Price must be greater than 0';
-                }
-                return null;
-              },
             ),
-            const SizedBox(height: 20),
+
+            const SizedBox(height: 16),
+
+            _buildProfitHelperCard(),
+
+            const SizedBox(height: 24),
 
             // Quantity and Threshold Row
             Row(
@@ -345,6 +471,53 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       style: Theme.of(context).textTheme.labelLarge?.copyWith(
         color: AppTheme.primaryText,
         fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+  Widget _buildProfitHelperCard() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.softTeal,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: AppTheme.primaryTeal.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.price_check_rounded,
+            color: AppTheme.primaryTeal,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: RichText(
+              text: TextSpan(
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppTheme.primaryText,
+                  height: 1.4,
+                ),
+                children: [
+                  const TextSpan(
+                    text: 'Smart Pricing\n',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  TextSpan(
+                    text:
+                    'Selling price is automatically calculated using the default '
+                        '${(_defaultProfitMargin * 100).toInt()}% profit margin. '
+                        'You can still edit it before saving, but it cannot be lower than the cost price.',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

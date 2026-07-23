@@ -7,6 +7,7 @@ import 'package:bizledger/core/theme/app_theme.dart';
 import 'add_product_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:bizledger/core/utils/currency_formatter.dart';
 
 class ProductsScreen extends ConsumerWidget {
   const ProductsScreen({super.key});
@@ -312,7 +313,7 @@ class ProductCard extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '₦${product.price.toStringAsFixed(2)}',
+                          product.sellingPrice.toNaira,
                           style:
                           Theme.of(context).textTheme.headlineSmall?.copyWith(
                             color: AppTheme.primaryTeal,

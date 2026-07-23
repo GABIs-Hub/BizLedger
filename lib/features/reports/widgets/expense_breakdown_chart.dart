@@ -5,6 +5,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/reports/providers/report_providers.dart';
+import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'report_chart_helpers.dart';
 
 /// A pie chart breaking down expenses by category for the currently
@@ -96,7 +97,7 @@ class ExpenseBreakdownChart extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '₦${NumberFormat('#,##0.00').format(category.amount)}',
+                      category.amount.toNaira,
                       style: Theme.of(context)
                           .textTheme
                           .bodyMedium

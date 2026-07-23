@@ -7,6 +7,7 @@ import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/features/sales/screens/new_sale_screen.dart';
 import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:bizledger/core/utils/currency_formatter.dart';
 
 class SalesScreen extends ConsumerWidget {
   const SalesScreen({super.key});
@@ -98,7 +99,7 @@ class SalesScreen extends ConsumerWidget {
                     ),
                   ),
                   data: (total) => Text(
-                    '₦${total.toStringAsFixed(2)}',
+                    total.toNaira,
                     style: const TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
@@ -263,7 +264,7 @@ class SaleCard extends ConsumerWidget {
             ),
           ),
           title: Text(
-            '₦${sale.total.toStringAsFixed(2)}',
+            sale.total.toNaira,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               fontWeight: FontWeight.bold,
               color: AppTheme.primaryText,
@@ -414,7 +415,7 @@ class SaleCard extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  '₦${sale.total.toStringAsFixed(2)}',
+                  sale.total.toNaira,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primaryTeal,

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:bizledger/core/utils/currency_formatter.dart';
 
 class DebtsScreen extends ConsumerStatefulWidget {
   const DebtsScreen({super.key});
@@ -122,7 +123,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
             ),
             const SizedBox(height: 4),
             Text(
-              '₦${NumberFormat('#,##0.00').format(total)}',
+              total.toNaira,
               style: GoogleFonts.montaga(
                 color: Colors.white,
                 fontSize: 28,
@@ -313,7 +314,7 @@ class _DebtCard extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  '₦${NumberFormat('#,##0.00').format(debt.amount)}',
+                  debt.amount.toNaira,
                   style: GoogleFonts.montaga(
                     color: isPaidList ? Colors.green : AppTheme.coral,
                     fontSize: 16,

@@ -23,6 +23,26 @@ class AppDrawer extends StatelessWidget {
               icon: Icons.trending_down,
               title: 'Expenses',
               subtitle: 'Track costs',
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
               iconColor: AppTheme.coral,
               onTap: () {
                 Navigator.pop(context);

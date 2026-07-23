@@ -6,6 +6,7 @@ import 'package:bizledger/features/expenses/providers/expense_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/expenses/screens/add_expenses_screen.dart';
 import  'package:bizledger/shared/widgets/app_drawer.dart';
+import 'package:bizledger/core/utils/currency_formatter.dart';
 
 class ExpensesScreen extends ConsumerWidget {
   const ExpensesScreen({super.key});
@@ -96,7 +97,7 @@ class ExpensesScreen extends ConsumerWidget {
                     ),
                   ),
                   data: (total) => Text(
-                    '₦${total.toStringAsFixed(2)}',
+                    total.toNaira,
                     style: const TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
@@ -235,9 +236,9 @@ class ExpenseCard extends ConsumerWidget {
           return Icons.people_outline;
         case 'utilities':
         case 'electricity':
-        return Icons.bolt_outlined;
+          return Icons.bolt_outlined;
         case 'water':
-        return Icons.water_drop_outlined;
+          return Icons.water_drop_outlined;
         case 'maintenance':
         case 'repairs':
           return Icons.build_outlined;
@@ -355,7 +356,7 @@ class ExpenseCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '₦${expense.amount.toStringAsFixed(2)}',
+                        expense.amount.toNaira,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: AppTheme.coral,

@@ -5,6 +5,7 @@ import 'package:bizledger/data/models/product_extensions.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
+import 'package:bizledger/core/utils/currency_formatter.dart';
 
 class NewSaleScreen extends ConsumerStatefulWidget {
   const NewSaleScreen({super.key});
@@ -76,7 +77,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
               children: [
                 const Icon(Icons.check_circle, color: Colors.white),
                 const SizedBox(width: 12),
-                Text('Sale of ₦${saleTotal.toStringAsFixed(2)} completed'),
+                Text('Sale of ${saleTotal.toNaira} completed'),
               ],
             ),
             backgroundColor: AppTheme.primaryTeal,
@@ -245,7 +246,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                                 ),
                               ),
                               Text(
-                                '₦${item.subtotal.toStringAsFixed(2)}',
+                                item.subtotal.toNaira,
                                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -272,7 +273,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                           ),
                         ),
                         Text(
-                          '₦${cartNotifier.total.toStringAsFixed(2)}',
+                          cartNotifier.total.toNaira,
                           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: AppTheme.primaryTeal,
@@ -457,7 +458,7 @@ class ProductSelectionCard extends StatelessWidget {
                         Row(
                           children: [
                             Text(
-                              '₦${product.price.toStringAsFixed(2)}',
+                              product.sellingPrice.toNaira,
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 color: AppTheme.primaryTeal,
                                 fontWeight: FontWeight.bold,

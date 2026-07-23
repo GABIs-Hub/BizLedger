@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/providers/settings_provider.dart';
+import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
 
 import 'package:bizledger/data/local/app_database.dart';
@@ -87,8 +88,7 @@ class DashboardScreen extends ConsumerWidget {
                         icon: Icons.trending_up,
                         color: AppTheme.primaryTeal,
                         value: ref.watch(todaysRevenueProvider),
-                        formatter: (v) =>
-                        '₦${NumberFormat('#,##0.00').format(v)}',
+                        formatter: (v) => v.toNaira,
                       ),
                       _StatCard<int>(
                         label: "Today's Sales",
@@ -102,16 +102,14 @@ class DashboardScreen extends ConsumerWidget {
                         icon: Icons.savings_outlined,
                         color: AppTheme.darkTeal,
                         value: ref.watch(todaysProfitProvider),
-                        formatter: (v) =>
-                        '₦${NumberFormat('#,##0.00').format(v)}',
+                        formatter: (v) => v.toNaira,
                       ),
                       _StatCard<double>(
                         label: 'Outstanding Debt',
                         icon: Icons.credit_card_outlined,
                         color: AppTheme.gold,
                         value: ref.watch(totalOutstandingDebtProvider),
-                        formatter: (v) =>
-                        '₦${NumberFormat('#,##0.00').format(v)}',
+                        formatter: (v) => v.toNaira,
                       ),
                     ],
                   ),
@@ -395,7 +393,7 @@ class _RecentSaleTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '₦${NumberFormat('#,##0.00').format(sale.total)}',
+                  sale.total.toNaira,
                   style: Theme.of(context)
                       .textTheme
                       .bodyLarge
@@ -473,7 +471,7 @@ class _RecentDebtTile extends StatelessWidget {
             ),
           ),
           Text(
-            '₦${NumberFormat('#,##0.00').format(debt.amount)}',
+            debt.amount.toNaira,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               fontWeight: FontWeight.bold,
               color: AppTheme.coral,

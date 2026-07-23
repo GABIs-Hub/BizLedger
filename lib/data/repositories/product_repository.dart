@@ -24,7 +24,8 @@ class ProductRepository {
 
   Future<Product> createProduct({
     required String name,
-    required double price,
+    required double sellingPrice,
+    double? costPrice,
     required int quantity,
     required int threshold,
     String category = 'General',
@@ -32,7 +33,8 @@ class ProductRepository {
     final id = await _db.into(_db.products).insert(
       ProductsCompanion.insert(
         name: name,
-        price: price,
+        sellingPrice: sellingPrice,
+        costPrice: Value(costPrice),
         quantity: quantity,
         threshold: threshold,
         category: Value(category),

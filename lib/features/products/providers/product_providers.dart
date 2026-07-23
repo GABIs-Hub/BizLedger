@@ -27,14 +27,16 @@ class ProductActions {
 
   Future<Product> addProduct({
     required String name,
-    required double price,
+    required double sellingPrice,
+    double? costPrice,
     required int quantity,
     required int threshold,
     String category = 'General',
   }) async {
     return await _repository.createProduct(
       name: name,
-      price: price,
+      sellingPrice: sellingPrice,
+      costPrice: costPrice,
       quantity: quantity,
       threshold: threshold,
       category: category,
