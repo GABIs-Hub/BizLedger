@@ -1,4 +1,3 @@
-// lib/data/local/app_database.dart (tables section)
 import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -58,7 +57,7 @@ class SaleItems extends Table {
   IntColumn get productId => integer()();
   TextColumn get productName => text()();
   IntColumn get quantity => integer()();
-  RealColumn get price => real()(); // unit price at time of sale
+  RealColumn get sellingPrice => real()(); // unit price at time of sale
 }
 
 class Expenses extends Table {
@@ -115,10 +114,26 @@ class BusinessProfile extends Table {
   TextColumn get businessName => text()();
   TextColumn get businessCategory => text().nullable()();
   TextColumn get ownerName => text().nullable()();
-  TextColumn get businessField => text().nullable()();
+  TextColumn get businessType => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+class Settings extends Table {
+
+  IntColumn get id => integer()();
+
+  BoolColumn get blurAmounts => boolean()();
+
+  BoolColumn get darkMode => boolean()();
+
+  TextColumn get currency => text()();
+
+  BoolColumn get notifications => boolean()();
+
+  BoolColumn get biometricLock => boolean()();
+
 }
 
 @DriftDatabase(tables: [
@@ -129,6 +144,7 @@ class BusinessProfile extends Table {
   Debts,
   DebtPayments,
   BusinessProfile,
+  Settings
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -158,9 +174,16 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 2) {
         await m.deleteTable('products');
-        await m.createTable(products);
-        await m.createTable(debtPayments);
-        await m.createTable(businessProfile);
+
+        await m.deleteTable('sales');
+
+        await m.deleteTable('sale_items');
+
+        await m.deleteTable('expenses');
+
+        await m.deleteTable('debts');
+
+        await m.createAll();
       }
     },
   );
