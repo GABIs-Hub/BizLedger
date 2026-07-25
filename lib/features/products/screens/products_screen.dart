@@ -6,7 +6,6 @@ import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'add_product_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
-import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 
 class ProductsScreen extends ConsumerWidget {
@@ -29,7 +28,6 @@ class ProductsScreen extends ConsumerWidget {
         ],
       ),
       drawer: const AppDrawer(),
-      bottomNavigationBar: const AppBottomNavBar(),
       body: productsAsync.when(
         loading: () => const Center(
           child: CircularProgressIndicator(

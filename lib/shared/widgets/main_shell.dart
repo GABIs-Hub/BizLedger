@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/shared/providers/navigation_provider.dart';
 
-import 'package:bizledger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:bizledger/features/sales/screens/sales_screen.dart';
-import 'package:bizledger/features/products/screens/products_screen.dart';
-import 'package:bizledger/features/reports/screens/reports_screen.dart';
+import 'package:bizledger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:bizledger/features/profile/screens/profile_screen.dart';
 
 class MainShell extends ConsumerWidget {
@@ -18,11 +16,9 @@ class MainShell extends ConsumerWidget {
     return IndexedStack(
       index: selectedIndex,
       children: const [
-        DashboardScreen(),
-        SalesScreen(),
-        ProductsScreen(),
-        ReportsScreen(),
-        ProfileScreen(),
+        SalesScreen(),      //Index 0
+        DashboardScreen(),  //Index 1
+        ProfileScreen(),    //Index 2
       ],
     );
   }

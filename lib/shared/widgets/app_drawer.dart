@@ -3,6 +3,8 @@ import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
 import 'package:bizledger/features/expenses/screens/expenses_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer_header.dart';
+import 'package:bizledger/features/products/screens/products_screen.dart';
+import 'package:bizledger/features/reports/screens/reports_screen.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -18,31 +20,36 @@ class AppDrawer extends StatelessWidget {
             const AppDrawerHeader(
               businessName: 'BizLedger',
             ),
-
+            _DrawerMenuItem(
+              icon: Icons.inventory_2_outlined,
+              title: 'Inventory',
+              subtitle: 'Manage products & stock',
+              iconColor: AppTheme.primaryTeal,
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ProductsScreen()),
+                );
+              },
+            ),
+            _DrawerMenuItem(
+              icon: Icons.analytics_outlined,
+              title: 'Reports',
+              subtitle: 'Sales & profit insights',
+              iconColor: AppTheme.skyBlue,
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ReportsScreen()),
+                );
+              },
+            ),
             _DrawerMenuItem(
               icon: Icons.trending_down,
               title: 'Expenses',
               subtitle: 'Track costs',
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
               iconColor: AppTheme.coral,
               onTap: () {
                 Navigator.pop(context);
