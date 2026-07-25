@@ -1,3 +1,4 @@
+import 'package:bizledger/features/debts/screens/debt_detail_screen.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
@@ -260,10 +261,15 @@ class _DebtCard extends ConsumerWidget {
       onDismissed: (direction) {
         notifier.deleteDebt(debt.id);
       },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
+        child: GestureDetector(
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => DebtDetailScreen(debt: debt)),
+          ),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
@@ -274,7 +280,7 @@ class _DebtCard extends ConsumerWidget {
             ),
           ],
         ),
-        child: Column(
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -394,7 +400,8 @@ class _DebtCard extends ConsumerWidget {
             ],
           ],
         ),
-      ),
+        )
+      )
     );
   }
 }

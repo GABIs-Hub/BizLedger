@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/models/product_extensions.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
+import 'package:bizledger/features/products/screens/quick_add_product_sheet.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
@@ -17,11 +18,23 @@ class NewSaleScreen extends ConsumerStatefulWidget {
 class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
   String _paymentType = 'cash';
   final _customerNameController = TextEditingController();
+  final _searchController = TextEditingController();
   bool _isProcessing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Rebuilds the screen on every keystroke in the search bar so the
+    // filtered product list (and the "no matches" prompt) stay in
+    // sync as the user types — same reasoning as the onboarding
+    // screen's controller-driven rebuilds from Sprint 2.
+    _searchController.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
     _customerNameController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -39,7 +52,6 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
       return;
     }
 
-    // Validate customer name for credit sales
     if (_paymentType == 'credit' && _customerNameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -50,9 +62,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
       return;
     }
 
-    setState(() {
-      _isProcessing = true;
-    });
+    setState(() => _isProcessing = true);
 
     try {
       final actions = ref.read(saleActionsProvider);
@@ -60,16 +70,13 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
       await actions.completeSale(
         items: cart,
         paymentType: _paymentType,
-        customerName: _paymentType == 'credit'
-            ? _customerNameController.text.trim()
-            : null,
+        customerName:
+        _paymentType == 'credit' ? _customerNameController.text.trim() : null,
       );
 
-      // Clear cart
       ref.read(cartProvider.notifier).clear();
 
       if (mounted) {
-        // Show success and go back
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -82,27 +89,39 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
             ),
             backgroundColor: AppTheme.primaryTeal,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: AppTheme.coral,
-          ),
+          SnackBar(content: Text('Error: $e'), backgroundColor: AppTheme.coral),
         );
       }
     } finally {
-      if (mounted) {
-        setState(() {
-          _isProcessing = false;
-        });
-      }
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
+  /// Opens the quick-add sheet, and — if a product actually got
+  /// created — adds it straight to the cart and clears the search bar.
+  /// Returning `null` (user backed out of the sheet) does nothing,
+  /// which is correct: no product was created, so there's nothing to
+  /// add and no reason to disturb what the user had typed.
+  Future<void> _openQuickAdd(String initialName) async {
+    final product = await showModalBottomSheet<Product>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => QuickAddProductSheet(initialName: initialName),
+    );
+
+    if (product != null && mounted) {
+      ref.read(cartProvider.notifier).addProduct(product);
+      _searchController.clear();
     }
   }
 
@@ -111,6 +130,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     final productsAsync = ref.watch(productsStreamProvider);
     final cart = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
+    final query = _searchController.text.trim().toLowerCase();
 
     return Scaffold(
       appBar: AppBar(
@@ -129,10 +149,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                   child: Text(
                     '${cart.length} items',
                     style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
+                        color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                 ),
               ),
@@ -141,7 +158,30 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
       ),
       body: Column(
         children: [
-          // Products List
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: 'Search products or type a new name...',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () => _searchController.clear(),
+                )
+                    : null,
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
           Expanded(
             child: productsAsync.when(
               loading: () => const Center(
@@ -156,61 +196,72 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.inventory_2_outlined,
-                          size: 80,
-                          color: AppTheme.secondaryText.withValues(alpha: 0.5),
-                        ),
+                        Icon(Icons.inventory_2_outlined,
+                            size: 80,
+                            color: AppTheme.secondaryText.withValues(alpha: 0.5)),
                         const SizedBox(height: 24),
-                        Text(
-                          'No products available',
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
+                        Text('No products available',
+                            style: Theme.of(context).textTheme.headlineSmall),
                         const SizedBox(height: 8),
-                        Text(
-                          'Add products first to make a sale',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppTheme.secondaryText,
-                          ),
-                        ),
+                        Text('Add products first to make a sale',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: AppTheme.secondaryText)),
                       ],
                     ),
                   );
                 }
 
-                return ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: products.length,
-                  itemBuilder: (context, index) {
-                    final product = products[index];
-                    final inCart = cart.any((item) => item.product.id == product.id);
-                    final cartItem = cart.firstWhere(
-                          (item) => item.product.id == product.id,
-                      orElse: () => CartItem(product: product, quantity: 0),
-                    );
+                // The client-side filter this whole feature hinges on.
+                // `products` here is already the live, reactive list
+                // from productsStreamProvider — filtering it in Dart
+                // rather than re-querying Drift keeps this instant and
+                // avoids a second DB round-trip on every keystroke.
+                final filtered = query.isEmpty
+                    ? products
+                    : products
+                    .where((p) => p.name.toLowerCase().contains(query))
+                    .toList();
 
-                    return ProductSelectionCard(
-                      product: product,
-                      inCart: inCart,
-                      quantity: cartItem.quantity,
-                      onAdd: () => cartNotifier.addProduct(product),
-                      onIncrement: () => cartNotifier.updateQuantity(
-                        product,
-                        cartItem.quantity + 1,
+                final showQuickAddPrompt = query.isNotEmpty && filtered.isEmpty;
+
+                return ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    if (showQuickAddPrompt)
+                      _QuickAddPrompt(
+                        query: _searchController.text.trim(),
+                        onTap: () => _openQuickAdd(_searchController.text.trim()),
                       ),
-                      onDecrement: () => cartNotifier.updateQuantity(
-                        product,
-                        cartItem.quantity - 1,
+                    for (final product in filtered)
+                      Builder(
+                        builder: (context) {
+                          final inCart =
+                          cart.any((item) => item.product.id == product.id);
+                          final cartItem = cart.firstWhere(
+                                (item) => item.product.id == product.id,
+                            orElse: () => CartItem(product: product, quantity: 0),
+                          );
+
+                          return ProductSelectionCard(
+                            product: product,
+                            inCart: inCart,
+                            quantity: cartItem.quantity,
+                            onAdd: () => cartNotifier.addProduct(product),
+                            onIncrement: () => cartNotifier.updateQuantity(
+                                product, cartItem.quantity + 1),
+                            onDecrement: () => cartNotifier.updateQuantity(
+                                product, cartItem.quantity - 1),
+                            onRemove: () => cartNotifier.removeProduct(product),
+                          );
+                        },
                       ),
-                      onRemove: () => cartNotifier.removeProduct(product),
-                    );
-                  },
+                  ],
                 );
               },
             ),
           ),
-
-          // Cart Summary & Checkout
           if (cart.isNotEmpty)
             Container(
               decoration: BoxDecoration(
@@ -226,7 +277,6 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Cart Items Summary
                   Container(
                     constraints: const BoxConstraints(maxHeight: 150),
                     child: ListView.builder(
@@ -240,59 +290,46 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                  '${item.product.name} x${item.quantity}',
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                ),
+                                child: Text('${item.product.name} x${item.quantity}',
+                                    style: Theme.of(context).textTheme.bodyMedium),
                               ),
-                              Text(
-                                item.subtotal.toNaira,
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                              Text(item.subtotal.toNaira,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(fontWeight: FontWeight.w600)),
                             ],
                           ),
                         );
                       },
                     ),
                   ),
-
                   const Divider(height: 1),
-
-                  // Total
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Total',
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        Text('Total',
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.bold)),
                         Text(
                           cartNotifier.total.toNaira,
                           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryTeal,
-                          ),
+                              fontWeight: FontWeight.bold, color: AppTheme.primaryTeal),
                         ),
                       ],
                     ),
                   ),
-
-                  // Payment Type Selection
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Payment Method',
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
+                        Text('Payment Method',
+                            style: Theme.of(context).textTheme.labelLarge),
                         const SizedBox(height: 8),
                         Row(
                           children: [
@@ -330,8 +367,6 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                       ],
                     ),
                   ),
-
-                  // Customer Name (for credit sales)
                   if (_paymentType == 'credit')
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -345,8 +380,6 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                         textCapitalization: TextCapitalization.words,
                       ),
                     ),
-
-                  // Complete Sale Button
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: SizedBox(
@@ -371,9 +404,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                             Text(
                               'Complete Sale',
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
+                                  color: Colors.white, fontWeight: FontWeight.w600),
                             ),
                           ],
                         ),
@@ -389,7 +420,58 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
   }
 }
 
-// Product Selection Card Widget
+/// The affordance that replaces "type it and hope it exists" with
+/// "type it, and if it doesn't exist yet, create it in one tap." Only
+/// rendered when the search box has text AND nothing matched it.
+class _QuickAddPrompt extends StatelessWidget {
+  final String query;
+  final VoidCallback onTap;
+  const _QuickAddPrompt({required this.query, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: AppTheme.softTeal,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const Icon(Icons.add_circle_outline, color: AppTheme.primaryTeal),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: RichText(
+                    text: TextSpan(
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
+                          ?.copyWith(color: AppTheme.primaryText),
+                      children: [
+                        const TextSpan(text: 'No product found for '),
+                        TextSpan(
+                          text: '"$query"',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const TextSpan(text: '. Tap to add it.'),
+                      ],
+                    ),
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: AppTheme.primaryTeal),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class ProductSelectionCard extends StatelessWidget {
   final Product product;
   final bool inCart;
@@ -419,15 +501,12 @@ class ProductSelectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.white,
         borderRadius: BorderRadius.circular(16),
-        border: inCart
-            ? Border.all(color: AppTheme.primaryTeal, width: 2)
-            : null,
+        border: inCart ? Border.all(color: AppTheme.primaryTeal, width: 2) : null,
         boxShadow: [
           BoxShadow(
-            color: AppTheme.primaryText.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
+              color: AppTheme.primaryText.withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2)),
         ],
       ),
       child: ClipRRect(
@@ -440,7 +519,6 @@ class ProductSelectionCard extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  // Product Info
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,11 +526,10 @@ class ProductSelectionCard extends StatelessWidget {
                         Text(
                           product.name,
                           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: isOutOfStock
-                                ? AppTheme.secondaryText
-                                : AppTheme.primaryText,
-                          ),
+                              fontWeight: FontWeight.w600,
+                              color: isOutOfStock
+                                  ? AppTheme.secondaryText
+                                  : AppTheme.primaryText),
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -460,28 +537,23 @@ class ProductSelectionCard extends StatelessWidget {
                             Text(
                               product.sellingPrice.toNaira,
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                color: AppTheme.primaryTeal,
-                                fontWeight: FontWeight.bold,
-                              ),
+                                  color: AppTheme.primaryTeal, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(width: 12),
                             Text(
                               '${product.quantity} in stock',
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: isOutOfStock
-                                    ? AppTheme.coral
-                                    : product.isLowStock
-                                    ? AppTheme.gold
-                                    : AppTheme.secondaryText,
-                              ),
+                                  color: isOutOfStock
+                                      ? AppTheme.coral
+                                      : product.isLowStock
+                                      ? AppTheme.gold
+                                      : AppTheme.secondaryText),
                             ),
                           ],
                         ),
                       ],
                     ),
                   ),
-
-                  // Add/Quantity Controls
                   if (isOutOfStock)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -489,13 +561,9 @@ class ProductSelectionCard extends StatelessWidget {
                         color: AppTheme.coral.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Text(
-                        'Out of Stock',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppTheme.coral,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      child: Text('Out of Stock',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppTheme.coral, fontWeight: FontWeight.bold)),
                     )
                   else if (!inCart)
                     ElevatedButton(
@@ -523,9 +591,7 @@ class ProductSelectionCard extends StatelessWidget {
                           child: Text(
                             quantity.toString(),
                             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.primaryTeal,
-                            ),
+                                fontWeight: FontWeight.bold, color: AppTheme.primaryTeal),
                           ),
                         ),
                         IconButton(
@@ -545,7 +611,6 @@ class ProductSelectionCard extends StatelessWidget {
   }
 }
 
-// Payment Type Chip Widget
 class _PaymentTypeChip extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -570,25 +635,17 @@ class _PaymentTypeChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? color.withValues(alpha: 0.1) : AppTheme.background,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? color : AppTheme.border,
-            width: isSelected ? 2 : 1,
-          ),
+          border: Border.all(color: isSelected ? color : AppTheme.border, width: isSelected ? 2 : 1),
         ),
         child: Column(
           children: [
-            Icon(
-              icon,
-              color: isSelected ? color : AppTheme.secondaryText,
-              size: 24,
-            ),
+            Icon(icon, color: isSelected ? color : AppTheme.secondaryText, size: 24),
             const SizedBox(height: 4),
             Text(
               label,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: isSelected ? color : AppTheme.secondaryText,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              ),
+                  color: isSelected ? color : AppTheme.secondaryText,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
             ),
           ],
         ),
