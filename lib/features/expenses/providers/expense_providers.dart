@@ -17,8 +17,11 @@ final todaysExpensesProvider = StreamProvider<List<Expense>>((ref) {
   return ref.watch(expenseRepositoryProvider).watchTodaysExpenses();
 });
 
-final todaysTotalExpensesProvider = FutureProvider<double>((ref) async {
-  return await ref.watch(expenseRepositoryProvider).getTodaysTotalExpenses();
+final todaysTotalExpensesProvider = Provider<AsyncValue<double>>((ref) {
+  final expensesAsync = ref.watch(todaysExpensesProvider);
+  return expensesAsync.whenData(
+        (expenses) => expenses.fold(0.0, (sum, e) => sum + e.amount),
+  );
 });
 
 final expenseActionsProvider = Provider((ref) {

@@ -76,8 +76,11 @@ final paidDebtsProvider = StreamProvider<List<Debt>>((ref) {
   return ref.watch(debtRepositoryProvider).watchPaidDebts();
 });
 
-final totalUnpaidAmountProvider = FutureProvider<double>((ref) {
-  return ref.watch(debtRepositoryProvider).getTotalUnpaidAmount();
+final totalUnpaidAmountProvider = Provider<AsyncValue<double>>((ref) {
+  final debtsAsync = ref.watch(unpaidDebtsProvider);
+  return debtsAsync.whenData(
+        (debts) => debts.fold(0.0, (sum, d) => sum + d.amount),
+  );
 });
 
 class AddDebtNotifier extends AsyncNotifier<void> {

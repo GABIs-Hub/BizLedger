@@ -101,3 +101,12 @@ final expenseBreakdownProvider = StreamProvider<List<CategoryAmount>>((ref) {
   final (start, end) = ref.watch(reportDateRangeProvider);
   return ref.watch(reportRepositoryProvider).watchExpenseBreakdownByCategory(start, end);
 });
+
+final grossProfitForDateRangeProvider =
+StreamProvider.family<double, (DateTime, DateTime)>((ref, range) {
+  final (start, end) = range;
+
+  return ref
+      .watch(reportRepositoryProvider)
+      .watchGrossProfit(start, end);
+});

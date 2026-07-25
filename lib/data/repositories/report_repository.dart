@@ -113,4 +113,43 @@ class ReportRepository {
       return result;
     });
   }
+
+  /// Gross profit = Σ (sellingPrice − costPrice) × quantity, across every
+  /// sale item sold within [start, end).
+  ///
+  /// This is a genuine 3-way join — SaleItems has no date of its own (it
+  /// lives on the parent Sale), and it has no cost basis of its own
+  /// either (that lives on Product). Both joins are necessary just to
+  /// answer "how much did we actually make," which is exactly why this
+  /// number couldn't be derived by watching a single existing stream the
+  /// way todaysTotalProvider now can.
+  Stream<double> watchGrossProfit(DateTime start, DateTime end) {
+    final query = _db.select(_db.saleItems).join([
+      innerJoin(_db.sales, _db.sales.id.equalsExp(_db.saleItems.saleId)),
+      innerJoin(_db.products, _db.products.id.equalsExp(_db.saleItems.productId)),
+    ])
+      ..where(_db.sales.date.isBiggerOrEqualValue(start) &
+      _db.sales.date.isSmallerThanValue(end));
+
+    return query.watch().map((rows) {
+      double grossProfit = 0.0;
+
+      for (final row in rows) {
+        final item = row.readTable(_db.saleItems);
+        final product = row.readTable(_db.products);
+
+        // See the class-level note above: null cost is "unknown," never
+        // "zero." Assuming zero cost here would overstate profit on
+        // exactly the products we know the least about, which is the
+        // wrong direction to be wrong in for a bookkeeping app. We
+        // exclude the item rather than guess.
+        if (product.costPrice == null) continue;
+
+        grossProfit += (item.price - product.costPrice!) * item.quantity;
+      }
+
+      return grossProfit;
+    });
+  }
+
 }

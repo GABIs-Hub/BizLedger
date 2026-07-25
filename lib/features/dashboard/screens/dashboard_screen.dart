@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/providers/settings_provider.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
-
 import 'package:bizledger/data/local/app_database.dart';
-
 import 'package:bizledger/features/dashboard/providers/dashboard_providers.dart';
 import 'package:bizledger/features/sales/screens/sales_screen.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
 import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:bizledger/core/utils/date_range.dart';
+import 'package:bizledger/features/sales/providers/sale_providers.dart';
+import 'package:bizledger/features/products/providers/product_providers.dart';
+import 'package:bizledger/features/debts/providers/debt_provider.dart';
+import 'package:bizledger/features/reports/providers/report_providers.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -23,10 +25,25 @@ class DashboardScreen extends ConsumerWidget {
     final lowStockCountAsync = ref.watch(lowStockCountProvider);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      drawer: const AppDrawer(),
-      bottomNavigationBar: const AppBottomNavBar(),
-      body: CustomScrollView(
+        backgroundColor: AppTheme.background,
+        drawer: const AppDrawer(),
+        bottomNavigationBar: const AppBottomNavBar(),
+        body: RefreshIndicator(
+          color: AppTheme.primaryTeal,
+          onRefresh: () async {
+            // Invalidating a stream provider tears down and re-subscribes
+            // its underlying Drift .watch() query. Correctness doesn't
+            // depend on this (the streams already push updates on their
+            // own) — this exists purely so the pull gesture visibly "does
+            // something" for users who expect that affordance.
+            ref.invalidate(todaysSalesProvider);
+            ref.invalidate(todaysExpensesProvider);
+            ref.invalidate(unpaidDebtsProvider);
+            ref.invalidate(lowStockProductsProvider);
+            final (start, end) = DateRangeUtils.today();
+            // ref.invalidate(grossProfitForDateRangeProvider((start, end)));
+          },
+      child: CustomScrollView(
         slivers: [
           // Collapsing teal-gradient header, matching the design system's
           // "Gradient Use: Allowed only on the Primary Teal for dashboards" rule.
@@ -201,7 +218,8 @@ class DashboardScreen extends ConsumerWidget {
           ),
         ],
       ),
-    );
+    ),
+   );
   }
 }
 

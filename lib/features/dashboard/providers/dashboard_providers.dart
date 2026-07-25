@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:bizledger/data/local/app_database.dart';
-
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/features/expenses/providers/expense_providers.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
+import '../../../core/utils/date_range.dart';
+import '../../reports/providers/report_providers.dart';
 
 // ---------------------------------------------------------------------
 // This file deliberately contains ZERO repository or Isar imports.
@@ -37,23 +37,39 @@ final todaysSalesCountProvider = Provider<AsyncValue<int>>((ref) {
 /// Combines two independent FutureProviders by hand, since Riverpod has
 /// no built-in "zip two AsyncValues" helper.
 final todaysProfitProvider = Provider<AsyncValue<double>>((ref) {
-  final revenueAsync = ref.watch(todaysRevenueProvider);
-  final expensesAsync = ref.watch(todaysExpensesProvider);
+  final (start, end) = DateRangeUtils.today();
 
-  if (revenueAsync.isLoading && !revenueAsync.hasValue) {
+  final grossProfitAsync =
+  ref.watch(grossProfitForDateRangeProvider((start, end)));
+
+  final expensesAsync =
+  ref.watch(todaysExpensesProvider);
+
+  if (grossProfitAsync.isLoading && !grossProfitAsync.hasValue) {
     return const AsyncValue.loading();
   }
+
   if (expensesAsync.isLoading && !expensesAsync.hasValue) {
     return const AsyncValue.loading();
   }
-  if (revenueAsync.hasError) {
-    return AsyncValue.error(revenueAsync.error!, revenueAsync.stackTrace!);
-  }
-  if (expensesAsync.hasError) {
-    return AsyncValue.error(expensesAsync.error!, expensesAsync.stackTrace!);
+
+  if (grossProfitAsync.hasError) {
+    return AsyncValue.error(
+      grossProfitAsync.error!,
+      grossProfitAsync.stackTrace!,
+    );
   }
 
-  return AsyncValue.data(revenueAsync.value! - expensesAsync.value!);
+  if (expensesAsync.hasError) {
+    return AsyncValue.error(
+      expensesAsync.error!,
+      expensesAsync.stackTrace!,
+    );
+  }
+
+  return AsyncValue.data(
+    grossProfitAsync.value! - expensesAsync.value!,
+  );
 });
 
 /// Number of products at or below their low-stock threshold.
