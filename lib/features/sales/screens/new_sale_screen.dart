@@ -389,7 +389,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                                 color: AppTheme.skyBlue,
                                 isSelected: _paymentType == 'transfer',
                                 onTap: () => setState(() {
-                                  _paymentType = 'cash';
+                                  _paymentType = 'transfer';
                                   _isPartPayment = false;
                                   _partPaymentController.clear();
                                 }),
@@ -403,7 +403,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                                 color: AppTheme.gold,
                                 isSelected: _paymentType == 'credit',
                                 onTap: () => setState(() {
-                                  _paymentType = 'cash';
+                                  _paymentType = 'credit';
                                   _isPartPayment = false;
                                   _partPaymentController.clear();
                                 }),
