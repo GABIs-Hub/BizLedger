@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/data/local/database_provider.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/repositories/sale_repository.dart';
+import 'package:bizledger/features/debts/providers/debt_provider.dart';
 
 final saleRepositoryProvider = Provider<SaleRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return SaleRepository(db);
+  final debtRepository = ref.watch(debtRepositoryProvider);
+  final debtPaymentRepository = ref.watch(debtPaymentRepositoryProvider);
+  return SaleRepository(db, debtRepository, debtPaymentRepository);
 });
 
 final salesStreamProvider = StreamProvider<List<Sale>>((ref) {
@@ -90,6 +93,7 @@ class SaleActions {
     required List<CartItem> items,
     required String paymentType,
     String? customerName,
+    double? partPaymentAmount,
   }) async {
     if (items.isEmpty) {
       throw Exception('Cannot create sale with no items');
@@ -98,6 +102,7 @@ class SaleActions {
       items: items,
       paymentType: paymentType,
       customerName: customerName,
+      partPaymentAmount: partPaymentAmount,
     );
   }
 

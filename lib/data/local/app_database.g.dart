@@ -336,11 +336,11 @@ late final GeneratedColumn<String> productName = GeneratedColumn<String>('produc
 static const VerificationMeta _quantityMeta = const VerificationMeta('quantity');
 @override
 late final GeneratedColumn<int> quantity = GeneratedColumn<int>('quantity', aliasedName, false, type: DriftSqlType.int, requiredDuringInsert: true);
-static const VerificationMeta _priceMeta = const VerificationMeta('price');
+static const VerificationMeta _sellingPriceMeta = const VerificationMeta('sellingPrice');
 @override
-late final GeneratedColumn<double> price = GeneratedColumn<double>('price', aliasedName, false, type: DriftSqlType.double, requiredDuringInsert: true);
+late final GeneratedColumn<double> sellingPrice = GeneratedColumn<double>('selling_price', aliasedName, false, type: DriftSqlType.double, requiredDuringInsert: true);
 @override
-List<GeneratedColumn> get $columns => [id, saleId, productId, productName, quantity, price];
+List<GeneratedColumn> get $columns => [id, saleId, productId, productName, quantity, sellingPrice];
 @override
 String get aliasedName => _alias ?? actualTableName;
 @override
@@ -367,16 +367,16 @@ if (data.containsKey('quantity')) {
 context.handle(_quantityMeta, quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta));} else if (isInserting) {
 context.missing(_quantityMeta);
 }
-if (data.containsKey('price')) {
-context.handle(_priceMeta, price.isAcceptableOrUnknown(data['price']!, _priceMeta));} else if (isInserting) {
-context.missing(_priceMeta);
+if (data.containsKey('selling_price')) {
+context.handle(_sellingPriceMeta, sellingPrice.isAcceptableOrUnknown(data['selling_price']!, _sellingPriceMeta));} else if (isInserting) {
+context.missing(_sellingPriceMeta);
 }
 return context;
 }
 @override
 Set<GeneratedColumn> get $primaryKey => {id};
 @override SaleItem map(Map<String, dynamic> data, {String? tablePrefix})  {
-final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';return SaleItem(id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!, saleId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}sale_id'])!, productId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}product_id'])!, productName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}product_name'])!, quantity: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantity'])!, price: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}price'])!, );
+final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';return SaleItem(id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!, saleId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}sale_id'])!, productId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}product_id'])!, productName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}product_name'])!, quantity: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantity'])!, sellingPrice: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}selling_price'])!, );
 }
 @override
 $SaleItemsTable createAlias(String alias) {
@@ -387,54 +387,54 @@ final int saleId;
 final int productId;
 final String productName;
 final int quantity;
-final double price;
-const SaleItem({required this.id, required this.saleId, required this.productId, required this.productName, required this.quantity, required this.price});@override
+final double sellingPrice;
+const SaleItem({required this.id, required this.saleId, required this.productId, required this.productName, required this.quantity, required this.sellingPrice});@override
 Map<String, Expression> toColumns(bool nullToAbsent) {
 final map = <String, Expression> {};map['id'] = Variable<int>(id);
 map['sale_id'] = Variable<int>(saleId);
 map['product_id'] = Variable<int>(productId);
 map['product_name'] = Variable<String>(productName);
 map['quantity'] = Variable<int>(quantity);
-map['price'] = Variable<double>(price);
+map['selling_price'] = Variable<double>(sellingPrice);
 return map; 
 }
 SaleItemsCompanion toCompanion(bool nullToAbsent) {
-return SaleItemsCompanion(id: Value(id),saleId: Value(saleId),productId: Value(productId),productName: Value(productName),quantity: Value(quantity),price: Value(price),);
+return SaleItemsCompanion(id: Value(id),saleId: Value(saleId),productId: Value(productId),productName: Value(productName),quantity: Value(quantity),sellingPrice: Value(sellingPrice),);
 }
 factory SaleItem.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
 serializer ??= driftRuntimeOptions.defaultSerializer;
-return SaleItem(id: serializer.fromJson<int>(json['id']),saleId: serializer.fromJson<int>(json['saleId']),productId: serializer.fromJson<int>(json['productId']),productName: serializer.fromJson<String>(json['productName']),quantity: serializer.fromJson<int>(json['quantity']),price: serializer.fromJson<double>(json['price']),);}
+return SaleItem(id: serializer.fromJson<int>(json['id']),saleId: serializer.fromJson<int>(json['saleId']),productId: serializer.fromJson<int>(json['productId']),productName: serializer.fromJson<String>(json['productName']),quantity: serializer.fromJson<int>(json['quantity']),sellingPrice: serializer.fromJson<double>(json['sellingPrice']),);}
 @override Map<String, dynamic> toJson({ValueSerializer? serializer}) {
 serializer ??= driftRuntimeOptions.defaultSerializer;
 return <String, dynamic>{
-'id': serializer.toJson<int>(id),'saleId': serializer.toJson<int>(saleId),'productId': serializer.toJson<int>(productId),'productName': serializer.toJson<String>(productName),'quantity': serializer.toJson<int>(quantity),'price': serializer.toJson<double>(price),};}SaleItem copyWith({int? id,int? saleId,int? productId,String? productName,int? quantity,double? price}) => SaleItem(id: id ?? this.id,saleId: saleId ?? this.saleId,productId: productId ?? this.productId,productName: productName ?? this.productName,quantity: quantity ?? this.quantity,price: price ?? this.price,);SaleItem copyWithCompanion(SaleItemsCompanion data) {
+'id': serializer.toJson<int>(id),'saleId': serializer.toJson<int>(saleId),'productId': serializer.toJson<int>(productId),'productName': serializer.toJson<String>(productName),'quantity': serializer.toJson<int>(quantity),'sellingPrice': serializer.toJson<double>(sellingPrice),};}SaleItem copyWith({int? id,int? saleId,int? productId,String? productName,int? quantity,double? sellingPrice}) => SaleItem(id: id ?? this.id,saleId: saleId ?? this.saleId,productId: productId ?? this.productId,productName: productName ?? this.productName,quantity: quantity ?? this.quantity,sellingPrice: sellingPrice ?? this.sellingPrice,);SaleItem copyWithCompanion(SaleItemsCompanion data) {
 return SaleItem(
-id: data.id.present ? data.id.value : this.id,saleId: data.saleId.present ? data.saleId.value : this.saleId,productId: data.productId.present ? data.productId.value : this.productId,productName: data.productName.present ? data.productName.value : this.productName,quantity: data.quantity.present ? data.quantity.value : this.quantity,price: data.price.present ? data.price.value : this.price,);
+id: data.id.present ? data.id.value : this.id,saleId: data.saleId.present ? data.saleId.value : this.saleId,productId: data.productId.present ? data.productId.value : this.productId,productName: data.productName.present ? data.productName.value : this.productName,quantity: data.quantity.present ? data.quantity.value : this.quantity,sellingPrice: data.sellingPrice.present ? data.sellingPrice.value : this.sellingPrice,);
 }
 @override
-String toString() {return (StringBuffer('SaleItem(')..write('id: $id, ')..write('saleId: $saleId, ')..write('productId: $productId, ')..write('productName: $productName, ')..write('quantity: $quantity, ')..write('price: $price')..write(')')).toString();}
+String toString() {return (StringBuffer('SaleItem(')..write('id: $id, ')..write('saleId: $saleId, ')..write('productId: $productId, ')..write('productName: $productName, ')..write('quantity: $quantity, ')..write('sellingPrice: $sellingPrice')..write(')')).toString();}
 @override
- int get hashCode => Object.hash(id, saleId, productId, productName, quantity, price);@override
-bool operator ==(Object other) => identical(this, other) || (other is SaleItem && other.id == this.id && other.saleId == this.saleId && other.productId == this.productId && other.productName == this.productName && other.quantity == this.quantity && other.price == this.price);
+ int get hashCode => Object.hash(id, saleId, productId, productName, quantity, sellingPrice);@override
+bool operator ==(Object other) => identical(this, other) || (other is SaleItem && other.id == this.id && other.saleId == this.saleId && other.productId == this.productId && other.productName == this.productName && other.quantity == this.quantity && other.sellingPrice == this.sellingPrice);
 }class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
 final Value<int> id;
 final Value<int> saleId;
 final Value<int> productId;
 final Value<String> productName;
 final Value<int> quantity;
-final Value<double> price;
-const SaleItemsCompanion({this.id = const Value.absent(),this.saleId = const Value.absent(),this.productId = const Value.absent(),this.productName = const Value.absent(),this.quantity = const Value.absent(),this.price = const Value.absent(),});
-SaleItemsCompanion.insert({this.id = const Value.absent(),required int saleId,required int productId,required String productName,required int quantity,required double price,}): saleId = Value(saleId), productId = Value(productId), productName = Value(productName), quantity = Value(quantity), price = Value(price);
+final Value<double> sellingPrice;
+const SaleItemsCompanion({this.id = const Value.absent(),this.saleId = const Value.absent(),this.productId = const Value.absent(),this.productName = const Value.absent(),this.quantity = const Value.absent(),this.sellingPrice = const Value.absent(),});
+SaleItemsCompanion.insert({this.id = const Value.absent(),required int saleId,required int productId,required String productName,required int quantity,required double sellingPrice,}): saleId = Value(saleId), productId = Value(productId), productName = Value(productName), quantity = Value(quantity), sellingPrice = Value(sellingPrice);
 static Insertable<SaleItem> custom({Expression<int>? id, 
 Expression<int>? saleId, 
 Expression<int>? productId, 
 Expression<String>? productName, 
 Expression<int>? quantity, 
-Expression<double>? price, 
+Expression<double>? sellingPrice, 
 }) {
-return RawValuesInsertable({if (id != null)'id': id,if (saleId != null)'sale_id': saleId,if (productId != null)'product_id': productId,if (productName != null)'product_name': productName,if (quantity != null)'quantity': quantity,if (price != null)'price': price,});
-}SaleItemsCompanion copyWith({Value<int>? id, Value<int>? saleId, Value<int>? productId, Value<String>? productName, Value<int>? quantity, Value<double>? price}) {
-return SaleItemsCompanion(id: id ?? this.id,saleId: saleId ?? this.saleId,productId: productId ?? this.productId,productName: productName ?? this.productName,quantity: quantity ?? this.quantity,price: price ?? this.price,);
+return RawValuesInsertable({if (id != null)'id': id,if (saleId != null)'sale_id': saleId,if (productId != null)'product_id': productId,if (productName != null)'product_name': productName,if (quantity != null)'quantity': quantity,if (sellingPrice != null)'selling_price': sellingPrice,});
+}SaleItemsCompanion copyWith({Value<int>? id, Value<int>? saleId, Value<int>? productId, Value<String>? productName, Value<int>? quantity, Value<double>? sellingPrice}) {
+return SaleItemsCompanion(id: id ?? this.id,saleId: saleId ?? this.saleId,productId: productId ?? this.productId,productName: productName ?? this.productName,quantity: quantity ?? this.quantity,sellingPrice: sellingPrice ?? this.sellingPrice,);
 }
 @override
 Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -448,12 +448,12 @@ if (productName.present) {
 map['product_name'] = Variable<String>(productName.value);}
 if (quantity.present) {
 map['quantity'] = Variable<int>(quantity.value);}
-if (price.present) {
-map['price'] = Variable<double>(price.value);}
+if (sellingPrice.present) {
+map['selling_price'] = Variable<double>(sellingPrice.value);}
 return map; 
 }
 @override
-String toString() {return (StringBuffer('SaleItemsCompanion(')..write('id: $id, ')..write('saleId: $saleId, ')..write('productId: $productId, ')..write('productName: $productName, ')..write('quantity: $quantity, ')..write('price: $price')..write(')')).toString();}
+String toString() {return (StringBuffer('SaleItemsCompanion(')..write('id: $id, ')..write('saleId: $saleId, ')..write('productId: $productId, ')..write('productName: $productName, ')..write('quantity: $quantity, ')..write('sellingPrice: $sellingPrice')..write(')')).toString();}
 }
 class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense>{
 @override final GeneratedDatabase attachedDatabase;
@@ -891,11 +891,11 @@ late final GeneratedColumn<String> businessCategory = GeneratedColumn<String>('b
 static const VerificationMeta _ownerNameMeta = const VerificationMeta('ownerName');
 @override
 late final GeneratedColumn<String> ownerName = GeneratedColumn<String>('owner_name', aliasedName, true, type: DriftSqlType.string, requiredDuringInsert: false);
-static const VerificationMeta _businessFieldMeta = const VerificationMeta('businessField');
+static const VerificationMeta _businessTypeMeta = const VerificationMeta('businessType');
 @override
-late final GeneratedColumn<String> businessField = GeneratedColumn<String>('business_field', aliasedName, true, type: DriftSqlType.string, requiredDuringInsert: false);
+late final GeneratedColumn<String> businessType = GeneratedColumn<String>('business_type', aliasedName, true, type: DriftSqlType.string, requiredDuringInsert: false);
 @override
-List<GeneratedColumn> get $columns => [id, businessName, businessCategory, ownerName, businessField];
+List<GeneratedColumn> get $columns => [id, businessName, businessCategory, ownerName, businessType];
 @override
 String get aliasedName => _alias ?? actualTableName;
 @override
@@ -912,13 +912,13 @@ context.missing(_businessNameMeta);
 }
 if (data.containsKey('business_category')) {
 context.handle(_businessCategoryMeta, businessCategory.isAcceptableOrUnknown(data['business_category']!, _businessCategoryMeta));}if (data.containsKey('owner_name')) {
-context.handle(_ownerNameMeta, ownerName.isAcceptableOrUnknown(data['owner_name']!, _ownerNameMeta));}if (data.containsKey('business_field')) {
-context.handle(_businessFieldMeta, businessField.isAcceptableOrUnknown(data['business_field']!, _businessFieldMeta));}return context;
+context.handle(_ownerNameMeta, ownerName.isAcceptableOrUnknown(data['owner_name']!, _ownerNameMeta));}if (data.containsKey('business_type')) {
+context.handle(_businessTypeMeta, businessType.isAcceptableOrUnknown(data['business_type']!, _businessTypeMeta));}return context;
 }
 @override
 Set<GeneratedColumn> get $primaryKey => {id};
 @override BusinessProfileData map(Map<String, dynamic> data, {String? tablePrefix})  {
-final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';return BusinessProfileData(id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!, businessName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}business_name'])!, businessCategory: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}business_category']), ownerName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}owner_name']), businessField: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}business_field']), );
+final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';return BusinessProfileData(id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!, businessName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}business_name'])!, businessCategory: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}business_category']), ownerName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}owner_name']), businessType: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}business_type']), );
 }
 @override
 $BusinessProfileTable createAlias(String alias) {
@@ -928,51 +928,51 @@ final int id;
 final String businessName;
 final String? businessCategory;
 final String? ownerName;
-final String? businessField;
-const BusinessProfileData({required this.id, required this.businessName, this.businessCategory, this.ownerName, this.businessField});@override
+final String? businessType;
+const BusinessProfileData({required this.id, required this.businessName, this.businessCategory, this.ownerName, this.businessType});@override
 Map<String, Expression> toColumns(bool nullToAbsent) {
 final map = <String, Expression> {};map['id'] = Variable<int>(id);
 map['business_name'] = Variable<String>(businessName);
 if (!nullToAbsent || businessCategory != null){map['business_category'] = Variable<String>(businessCategory);
 }if (!nullToAbsent || ownerName != null){map['owner_name'] = Variable<String>(ownerName);
-}if (!nullToAbsent || businessField != null){map['business_field'] = Variable<String>(businessField);
+}if (!nullToAbsent || businessType != null){map['business_type'] = Variable<String>(businessType);
 }return map; 
 }
 BusinessProfileCompanion toCompanion(bool nullToAbsent) {
-return BusinessProfileCompanion(id: Value(id),businessName: Value(businessName),businessCategory: businessCategory == null && nullToAbsent ? const Value.absent() : Value(businessCategory),ownerName: ownerName == null && nullToAbsent ? const Value.absent() : Value(ownerName),businessField: businessField == null && nullToAbsent ? const Value.absent() : Value(businessField),);
+return BusinessProfileCompanion(id: Value(id),businessName: Value(businessName),businessCategory: businessCategory == null && nullToAbsent ? const Value.absent() : Value(businessCategory),ownerName: ownerName == null && nullToAbsent ? const Value.absent() : Value(ownerName),businessType: businessType == null && nullToAbsent ? const Value.absent() : Value(businessType),);
 }
 factory BusinessProfileData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
 serializer ??= driftRuntimeOptions.defaultSerializer;
-return BusinessProfileData(id: serializer.fromJson<int>(json['id']),businessName: serializer.fromJson<String>(json['businessName']),businessCategory: serializer.fromJson<String?>(json['businessCategory']),ownerName: serializer.fromJson<String?>(json['ownerName']),businessField: serializer.fromJson<String?>(json['businessField']),);}
+return BusinessProfileData(id: serializer.fromJson<int>(json['id']),businessName: serializer.fromJson<String>(json['businessName']),businessCategory: serializer.fromJson<String?>(json['businessCategory']),ownerName: serializer.fromJson<String?>(json['ownerName']),businessType: serializer.fromJson<String?>(json['businessType']),);}
 @override Map<String, dynamic> toJson({ValueSerializer? serializer}) {
 serializer ??= driftRuntimeOptions.defaultSerializer;
 return <String, dynamic>{
-'id': serializer.toJson<int>(id),'businessName': serializer.toJson<String>(businessName),'businessCategory': serializer.toJson<String?>(businessCategory),'ownerName': serializer.toJson<String?>(ownerName),'businessField': serializer.toJson<String?>(businessField),};}BusinessProfileData copyWith({int? id,String? businessName,Value<String?> businessCategory = const Value.absent(),Value<String?> ownerName = const Value.absent(),Value<String?> businessField = const Value.absent()}) => BusinessProfileData(id: id ?? this.id,businessName: businessName ?? this.businessName,businessCategory: businessCategory.present ? businessCategory.value : this.businessCategory,ownerName: ownerName.present ? ownerName.value : this.ownerName,businessField: businessField.present ? businessField.value : this.businessField,);BusinessProfileData copyWithCompanion(BusinessProfileCompanion data) {
+'id': serializer.toJson<int>(id),'businessName': serializer.toJson<String>(businessName),'businessCategory': serializer.toJson<String?>(businessCategory),'ownerName': serializer.toJson<String?>(ownerName),'businessType': serializer.toJson<String?>(businessType),};}BusinessProfileData copyWith({int? id,String? businessName,Value<String?> businessCategory = const Value.absent(),Value<String?> ownerName = const Value.absent(),Value<String?> businessType = const Value.absent()}) => BusinessProfileData(id: id ?? this.id,businessName: businessName ?? this.businessName,businessCategory: businessCategory.present ? businessCategory.value : this.businessCategory,ownerName: ownerName.present ? ownerName.value : this.ownerName,businessType: businessType.present ? businessType.value : this.businessType,);BusinessProfileData copyWithCompanion(BusinessProfileCompanion data) {
 return BusinessProfileData(
-id: data.id.present ? data.id.value : this.id,businessName: data.businessName.present ? data.businessName.value : this.businessName,businessCategory: data.businessCategory.present ? data.businessCategory.value : this.businessCategory,ownerName: data.ownerName.present ? data.ownerName.value : this.ownerName,businessField: data.businessField.present ? data.businessField.value : this.businessField,);
+id: data.id.present ? data.id.value : this.id,businessName: data.businessName.present ? data.businessName.value : this.businessName,businessCategory: data.businessCategory.present ? data.businessCategory.value : this.businessCategory,ownerName: data.ownerName.present ? data.ownerName.value : this.ownerName,businessType: data.businessType.present ? data.businessType.value : this.businessType,);
 }
 @override
-String toString() {return (StringBuffer('BusinessProfileData(')..write('id: $id, ')..write('businessName: $businessName, ')..write('businessCategory: $businessCategory, ')..write('ownerName: $ownerName, ')..write('businessField: $businessField')..write(')')).toString();}
+String toString() {return (StringBuffer('BusinessProfileData(')..write('id: $id, ')..write('businessName: $businessName, ')..write('businessCategory: $businessCategory, ')..write('ownerName: $ownerName, ')..write('businessType: $businessType')..write(')')).toString();}
 @override
- int get hashCode => Object.hash(id, businessName, businessCategory, ownerName, businessField);@override
-bool operator ==(Object other) => identical(this, other) || (other is BusinessProfileData && other.id == this.id && other.businessName == this.businessName && other.businessCategory == this.businessCategory && other.ownerName == this.ownerName && other.businessField == this.businessField);
+ int get hashCode => Object.hash(id, businessName, businessCategory, ownerName, businessType);@override
+bool operator ==(Object other) => identical(this, other) || (other is BusinessProfileData && other.id == this.id && other.businessName == this.businessName && other.businessCategory == this.businessCategory && other.ownerName == this.ownerName && other.businessType == this.businessType);
 }class BusinessProfileCompanion extends UpdateCompanion<BusinessProfileData> {
 final Value<int> id;
 final Value<String> businessName;
 final Value<String?> businessCategory;
 final Value<String?> ownerName;
-final Value<String?> businessField;
-const BusinessProfileCompanion({this.id = const Value.absent(),this.businessName = const Value.absent(),this.businessCategory = const Value.absent(),this.ownerName = const Value.absent(),this.businessField = const Value.absent(),});
-BusinessProfileCompanion.insert({this.id = const Value.absent(),required String businessName,this.businessCategory = const Value.absent(),this.ownerName = const Value.absent(),this.businessField = const Value.absent(),}): businessName = Value(businessName);
+final Value<String?> businessType;
+const BusinessProfileCompanion({this.id = const Value.absent(),this.businessName = const Value.absent(),this.businessCategory = const Value.absent(),this.ownerName = const Value.absent(),this.businessType = const Value.absent(),});
+BusinessProfileCompanion.insert({this.id = const Value.absent(),required String businessName,this.businessCategory = const Value.absent(),this.ownerName = const Value.absent(),this.businessType = const Value.absent(),}): businessName = Value(businessName);
 static Insertable<BusinessProfileData> custom({Expression<int>? id, 
 Expression<String>? businessName, 
 Expression<String>? businessCategory, 
 Expression<String>? ownerName, 
-Expression<String>? businessField, 
+Expression<String>? businessType, 
 }) {
-return RawValuesInsertable({if (id != null)'id': id,if (businessName != null)'business_name': businessName,if (businessCategory != null)'business_category': businessCategory,if (ownerName != null)'owner_name': ownerName,if (businessField != null)'business_field': businessField,});
-}BusinessProfileCompanion copyWith({Value<int>? id, Value<String>? businessName, Value<String?>? businessCategory, Value<String?>? ownerName, Value<String?>? businessField}) {
-return BusinessProfileCompanion(id: id ?? this.id,businessName: businessName ?? this.businessName,businessCategory: businessCategory ?? this.businessCategory,ownerName: ownerName ?? this.ownerName,businessField: businessField ?? this.businessField,);
+return RawValuesInsertable({if (id != null)'id': id,if (businessName != null)'business_name': businessName,if (businessCategory != null)'business_category': businessCategory,if (ownerName != null)'owner_name': ownerName,if (businessType != null)'business_type': businessType,});
+}BusinessProfileCompanion copyWith({Value<int>? id, Value<String>? businessName, Value<String?>? businessCategory, Value<String?>? ownerName, Value<String?>? businessType}) {
+return BusinessProfileCompanion(id: id ?? this.id,businessName: businessName ?? this.businessName,businessCategory: businessCategory ?? this.businessCategory,ownerName: ownerName ?? this.ownerName,businessType: businessType ?? this.businessType,);
 }
 @override
 Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -984,12 +984,156 @@ if (businessCategory.present) {
 map['business_category'] = Variable<String>(businessCategory.value);}
 if (ownerName.present) {
 map['owner_name'] = Variable<String>(ownerName.value);}
-if (businessField.present) {
-map['business_field'] = Variable<String>(businessField.value);}
+if (businessType.present) {
+map['business_type'] = Variable<String>(businessType.value);}
 return map; 
 }
 @override
-String toString() {return (StringBuffer('BusinessProfileCompanion(')..write('id: $id, ')..write('businessName: $businessName, ')..write('businessCategory: $businessCategory, ')..write('ownerName: $ownerName, ')..write('businessField: $businessField')..write(')')).toString();}
+String toString() {return (StringBuffer('BusinessProfileCompanion(')..write('id: $id, ')..write('businessName: $businessName, ')..write('businessCategory: $businessCategory, ')..write('ownerName: $ownerName, ')..write('businessType: $businessType')..write(')')).toString();}
+}
+class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting>{
+@override final GeneratedDatabase attachedDatabase;
+final String? _alias;
+$SettingsTable(this.attachedDatabase, [this._alias]);
+static const VerificationMeta _idMeta = const VerificationMeta('id');
+@override
+late final GeneratedColumn<int> id = GeneratedColumn<int>('id', aliasedName, false, type: DriftSqlType.int, requiredDuringInsert: true);
+static const VerificationMeta _blurAmountsMeta = const VerificationMeta('blurAmounts');
+@override
+late final GeneratedColumn<bool> blurAmounts = GeneratedColumn<bool>('blur_amounts', aliasedName, false, type: DriftSqlType.bool, requiredDuringInsert: true, defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("blur_amounts" IN (0, 1))'));
+static const VerificationMeta _darkModeMeta = const VerificationMeta('darkMode');
+@override
+late final GeneratedColumn<bool> darkMode = GeneratedColumn<bool>('dark_mode', aliasedName, false, type: DriftSqlType.bool, requiredDuringInsert: true, defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("dark_mode" IN (0, 1))'));
+static const VerificationMeta _currencyMeta = const VerificationMeta('currency');
+@override
+late final GeneratedColumn<String> currency = GeneratedColumn<String>('currency', aliasedName, false, type: DriftSqlType.string, requiredDuringInsert: true);
+static const VerificationMeta _notificationsMeta = const VerificationMeta('notifications');
+@override
+late final GeneratedColumn<bool> notifications = GeneratedColumn<bool>('notifications', aliasedName, false, type: DriftSqlType.bool, requiredDuringInsert: true, defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("notifications" IN (0, 1))'));
+static const VerificationMeta _biometricLockMeta = const VerificationMeta('biometricLock');
+@override
+late final GeneratedColumn<bool> biometricLock = GeneratedColumn<bool>('biometric_lock', aliasedName, false, type: DriftSqlType.bool, requiredDuringInsert: true, defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("biometric_lock" IN (0, 1))'));
+@override
+List<GeneratedColumn> get $columns => [id, blurAmounts, darkMode, currency, notifications, biometricLock];
+@override
+String get aliasedName => _alias ?? actualTableName;
+@override
+ String get actualTableName => $name;
+static const String $name = 'settings';
+@override
+VerificationContext validateIntegrity(Insertable<Setting> instance, {bool isInserting = false}) {
+final context = VerificationContext();
+final data = instance.toColumns(true);
+if (data.containsKey('id')) {
+context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));} else if (isInserting) {
+context.missing(_idMeta);
+}
+if (data.containsKey('blur_amounts')) {
+context.handle(_blurAmountsMeta, blurAmounts.isAcceptableOrUnknown(data['blur_amounts']!, _blurAmountsMeta));} else if (isInserting) {
+context.missing(_blurAmountsMeta);
+}
+if (data.containsKey('dark_mode')) {
+context.handle(_darkModeMeta, darkMode.isAcceptableOrUnknown(data['dark_mode']!, _darkModeMeta));} else if (isInserting) {
+context.missing(_darkModeMeta);
+}
+if (data.containsKey('currency')) {
+context.handle(_currencyMeta, currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta));} else if (isInserting) {
+context.missing(_currencyMeta);
+}
+if (data.containsKey('notifications')) {
+context.handle(_notificationsMeta, notifications.isAcceptableOrUnknown(data['notifications']!, _notificationsMeta));} else if (isInserting) {
+context.missing(_notificationsMeta);
+}
+if (data.containsKey('biometric_lock')) {
+context.handle(_biometricLockMeta, biometricLock.isAcceptableOrUnknown(data['biometric_lock']!, _biometricLockMeta));} else if (isInserting) {
+context.missing(_biometricLockMeta);
+}
+return context;
+}
+@override
+Set<GeneratedColumn> get $primaryKey => const {};@override Setting map(Map<String, dynamic> data, {String? tablePrefix})  {
+final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';return Setting(id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!, blurAmounts: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}blur_amounts'])!, darkMode: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}dark_mode'])!, currency: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}currency'])!, notifications: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}notifications'])!, biometricLock: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}biometric_lock'])!, );
+}
+@override
+$SettingsTable createAlias(String alias) {
+return $SettingsTable(attachedDatabase, alias);}}class Setting extends DataClass implements Insertable<Setting> 
+{
+final int id;
+final bool blurAmounts;
+final bool darkMode;
+final String currency;
+final bool notifications;
+final bool biometricLock;
+const Setting({required this.id, required this.blurAmounts, required this.darkMode, required this.currency, required this.notifications, required this.biometricLock});@override
+Map<String, Expression> toColumns(bool nullToAbsent) {
+final map = <String, Expression> {};map['id'] = Variable<int>(id);
+map['blur_amounts'] = Variable<bool>(blurAmounts);
+map['dark_mode'] = Variable<bool>(darkMode);
+map['currency'] = Variable<String>(currency);
+map['notifications'] = Variable<bool>(notifications);
+map['biometric_lock'] = Variable<bool>(biometricLock);
+return map; 
+}
+SettingsCompanion toCompanion(bool nullToAbsent) {
+return SettingsCompanion(id: Value(id),blurAmounts: Value(blurAmounts),darkMode: Value(darkMode),currency: Value(currency),notifications: Value(notifications),biometricLock: Value(biometricLock),);
+}
+factory Setting.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+serializer ??= driftRuntimeOptions.defaultSerializer;
+return Setting(id: serializer.fromJson<int>(json['id']),blurAmounts: serializer.fromJson<bool>(json['blurAmounts']),darkMode: serializer.fromJson<bool>(json['darkMode']),currency: serializer.fromJson<String>(json['currency']),notifications: serializer.fromJson<bool>(json['notifications']),biometricLock: serializer.fromJson<bool>(json['biometricLock']),);}
+@override Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+serializer ??= driftRuntimeOptions.defaultSerializer;
+return <String, dynamic>{
+'id': serializer.toJson<int>(id),'blurAmounts': serializer.toJson<bool>(blurAmounts),'darkMode': serializer.toJson<bool>(darkMode),'currency': serializer.toJson<String>(currency),'notifications': serializer.toJson<bool>(notifications),'biometricLock': serializer.toJson<bool>(biometricLock),};}Setting copyWith({int? id,bool? blurAmounts,bool? darkMode,String? currency,bool? notifications,bool? biometricLock}) => Setting(id: id ?? this.id,blurAmounts: blurAmounts ?? this.blurAmounts,darkMode: darkMode ?? this.darkMode,currency: currency ?? this.currency,notifications: notifications ?? this.notifications,biometricLock: biometricLock ?? this.biometricLock,);Setting copyWithCompanion(SettingsCompanion data) {
+return Setting(
+id: data.id.present ? data.id.value : this.id,blurAmounts: data.blurAmounts.present ? data.blurAmounts.value : this.blurAmounts,darkMode: data.darkMode.present ? data.darkMode.value : this.darkMode,currency: data.currency.present ? data.currency.value : this.currency,notifications: data.notifications.present ? data.notifications.value : this.notifications,biometricLock: data.biometricLock.present ? data.biometricLock.value : this.biometricLock,);
+}
+@override
+String toString() {return (StringBuffer('Setting(')..write('id: $id, ')..write('blurAmounts: $blurAmounts, ')..write('darkMode: $darkMode, ')..write('currency: $currency, ')..write('notifications: $notifications, ')..write('biometricLock: $biometricLock')..write(')')).toString();}
+@override
+ int get hashCode => Object.hash(id, blurAmounts, darkMode, currency, notifications, biometricLock);@override
+bool operator ==(Object other) => identical(this, other) || (other is Setting && other.id == this.id && other.blurAmounts == this.blurAmounts && other.darkMode == this.darkMode && other.currency == this.currency && other.notifications == this.notifications && other.biometricLock == this.biometricLock);
+}class SettingsCompanion extends UpdateCompanion<Setting> {
+final Value<int> id;
+final Value<bool> blurAmounts;
+final Value<bool> darkMode;
+final Value<String> currency;
+final Value<bool> notifications;
+final Value<bool> biometricLock;
+final Value<int> rowid;
+const SettingsCompanion({this.id = const Value.absent(),this.blurAmounts = const Value.absent(),this.darkMode = const Value.absent(),this.currency = const Value.absent(),this.notifications = const Value.absent(),this.biometricLock = const Value.absent(),this.rowid = const Value.absent(),});
+SettingsCompanion.insert({required int id,required bool blurAmounts,required bool darkMode,required String currency,required bool notifications,required bool biometricLock,this.rowid = const Value.absent(),}): id = Value(id), blurAmounts = Value(blurAmounts), darkMode = Value(darkMode), currency = Value(currency), notifications = Value(notifications), biometricLock = Value(biometricLock);
+static Insertable<Setting> custom({Expression<int>? id, 
+Expression<bool>? blurAmounts, 
+Expression<bool>? darkMode, 
+Expression<String>? currency, 
+Expression<bool>? notifications, 
+Expression<bool>? biometricLock, 
+Expression<int>? rowid, 
+}) {
+return RawValuesInsertable({if (id != null)'id': id,if (blurAmounts != null)'blur_amounts': blurAmounts,if (darkMode != null)'dark_mode': darkMode,if (currency != null)'currency': currency,if (notifications != null)'notifications': notifications,if (biometricLock != null)'biometric_lock': biometricLock,if (rowid != null)'rowid': rowid,});
+}SettingsCompanion copyWith({Value<int>? id, Value<bool>? blurAmounts, Value<bool>? darkMode, Value<String>? currency, Value<bool>? notifications, Value<bool>? biometricLock, Value<int>? rowid}) {
+return SettingsCompanion(id: id ?? this.id,blurAmounts: blurAmounts ?? this.blurAmounts,darkMode: darkMode ?? this.darkMode,currency: currency ?? this.currency,notifications: notifications ?? this.notifications,biometricLock: biometricLock ?? this.biometricLock,rowid: rowid ?? this.rowid,);
+}
+@override
+Map<String, Expression> toColumns(bool nullToAbsent) {
+final map = <String, Expression> {};if (id.present) {
+map['id'] = Variable<int>(id.value);}
+if (blurAmounts.present) {
+map['blur_amounts'] = Variable<bool>(blurAmounts.value);}
+if (darkMode.present) {
+map['dark_mode'] = Variable<bool>(darkMode.value);}
+if (currency.present) {
+map['currency'] = Variable<String>(currency.value);}
+if (notifications.present) {
+map['notifications'] = Variable<bool>(notifications.value);}
+if (biometricLock.present) {
+map['biometric_lock'] = Variable<bool>(biometricLock.value);}
+if (rowid.present) {
+map['rowid'] = Variable<int>(rowid.value);}
+return map; 
+}
+@override
+String toString() {return (StringBuffer('SettingsCompanion(')..write('id: $id, ')..write('blurAmounts: $blurAmounts, ')..write('darkMode: $darkMode, ')..write('currency: $currency, ')..write('notifications: $notifications, ')..write('biometricLock: $biometricLock, ')..write('rowid: $rowid')..write(')')).toString();}
 }
 abstract class _$AppDatabase extends GeneratedDatabase{
 _$AppDatabase(QueryExecutor e): super(e);
@@ -1001,10 +1145,11 @@ late final $ExpensesTable expenses = $ExpensesTable(this);
 late final $DebtsTable debts = $DebtsTable(this);
 late final $DebtPaymentsTable debtPayments = $DebtPaymentsTable(this);
 late final $BusinessProfileTable businessProfile = $BusinessProfileTable(this);
+late final $SettingsTable settings = $SettingsTable(this);
 @override
 Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
 @override
-List<DatabaseSchemaEntity> get allSchemaEntities => [products, sales, saleItems, expenses, debts, debtPayments, businessProfile];
+List<DatabaseSchemaEntity> get allSchemaEntities => [products, sales, saleItems, expenses, debts, debtPayments, businessProfile, settings];
 }
 typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({Value<int> id,required String name,required double sellingPrice,Value<double?> costPrice,required int quantity,Value<String> category,required int threshold,Value<bool> isSynced,Value<String?> supabaseId,});
 typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({Value<int> id,Value<String> name,Value<double> sellingPrice,Value<double?> costPrice,Value<int> quantity,Value<String> category,Value<int> threshold,Value<bool> isSynced,Value<String?> supabaseId,});
@@ -1479,8 +1624,8 @@ GeneratedColumn<String> get supabaseId => $composableBuilder(
     (Sale,$$SalesTableReferences),
     Sale,
     PrefetchHooks Function({bool saleItemsRefs})
-    >;typedef $$SaleItemsTableCreateCompanionBuilder = SaleItemsCompanion Function({Value<int> id,required int saleId,required int productId,required String productName,required int quantity,required double price,});
-typedef $$SaleItemsTableUpdateCompanionBuilder = SaleItemsCompanion Function({Value<int> id,Value<int> saleId,Value<int> productId,Value<String> productName,Value<int> quantity,Value<double> price,});
+    >;typedef $$SaleItemsTableCreateCompanionBuilder = SaleItemsCompanion Function({Value<int> id,required int saleId,required int productId,required String productName,required int quantity,required double sellingPrice,});
+typedef $$SaleItemsTableUpdateCompanionBuilder = SaleItemsCompanion Function({Value<int> id,Value<int> saleId,Value<int> productId,Value<String> productName,Value<int> quantity,Value<double> sellingPrice,});
       final class $$SaleItemsTableReferences extends BaseReferences<
         _$AppDatabase,
         $SaleItemsTable,
@@ -1532,8 +1677,8 @@ ColumnFilters<int> get quantity => $composableBuilder(
       builder: (column) => 
       ColumnFilters(column));
       
-ColumnFilters<double> get price => $composableBuilder(
-      column: $table.price,
+ColumnFilters<double> get sellingPrice => $composableBuilder(
+      column: $table.sellingPrice,
       builder: (column) => 
       ColumnFilters(column));
       
@@ -1585,8 +1730,8 @@ ColumnOrderings<int> get quantity => $composableBuilder(
       builder: (column) => 
       ColumnOrderings(column));
       
-ColumnOrderings<double> get price => $composableBuilder(
-      column: $table.price,
+ColumnOrderings<double> get sellingPrice => $composableBuilder(
+      column: $table.sellingPrice,
       builder: (column) => 
       ColumnOrderings(column));
       
@@ -1634,8 +1779,8 @@ GeneratedColumn<int> get quantity => $composableBuilder(
       column: $table.quantity,
       builder: (column) => column);
       
-GeneratedColumn<double> get price => $composableBuilder(
-      column: $table.price,
+GeneratedColumn<double> get sellingPrice => $composableBuilder(
+      column: $table.sellingPrice,
       builder: (column) => column);
       
         $$SalesTableAnnotationComposer get saleId {
@@ -1675,8 +1820,8 @@ GeneratedColumn<double> get price => $composableBuilder(
         createFilteringComposer: () => $$SaleItemsTableFilterComposer($db: db,$table:table),
         createOrderingComposer: () => $$SaleItemsTableOrderingComposer($db: db,$table:table),
         createComputedFieldComposer: () => $$SaleItemsTableAnnotationComposer($db: db,$table:table),
-        updateCompanionCallback: ({Value<int> id = const Value.absent(),Value<int> saleId = const Value.absent(),Value<int> productId = const Value.absent(),Value<String> productName = const Value.absent(),Value<int> quantity = const Value.absent(),Value<double> price = const Value.absent(),})=> SaleItemsCompanion(id: id,saleId: saleId,productId: productId,productName: productName,quantity: quantity,price: price,),
-        createCompanionCallback: ({Value<int> id = const Value.absent(),required int saleId,required int productId,required String productName,required int quantity,required double price,})=> SaleItemsCompanion.insert(id: id,saleId: saleId,productId: productId,productName: productName,quantity: quantity,price: price,),
+        updateCompanionCallback: ({Value<int> id = const Value.absent(),Value<int> saleId = const Value.absent(),Value<int> productId = const Value.absent(),Value<String> productName = const Value.absent(),Value<int> quantity = const Value.absent(),Value<double> sellingPrice = const Value.absent(),})=> SaleItemsCompanion(id: id,saleId: saleId,productId: productId,productName: productName,quantity: quantity,sellingPrice: sellingPrice,),
+        createCompanionCallback: ({Value<int> id = const Value.absent(),required int saleId,required int productId,required String productName,required int quantity,required double sellingPrice,})=> SaleItemsCompanion.insert(id: id,saleId: saleId,productId: productId,productName: productName,quantity: quantity,sellingPrice: sellingPrice,),
         withReferenceMapper: (p0) => p0
               .map(
                   (e) =>
@@ -2432,8 +2577,8 @@ GeneratedColumn<String> get note => $composableBuilder(
     (DebtPayment,$$DebtPaymentsTableReferences),
     DebtPayment,
     PrefetchHooks Function({bool debtId})
-    >;typedef $$BusinessProfileTableCreateCompanionBuilder = BusinessProfileCompanion Function({Value<int> id,required String businessName,Value<String?> businessCategory,Value<String?> ownerName,Value<String?> businessField,});
-typedef $$BusinessProfileTableUpdateCompanionBuilder = BusinessProfileCompanion Function({Value<int> id,Value<String> businessName,Value<String?> businessCategory,Value<String?> ownerName,Value<String?> businessField,});
+    >;typedef $$BusinessProfileTableCreateCompanionBuilder = BusinessProfileCompanion Function({Value<int> id,required String businessName,Value<String?> businessCategory,Value<String?> ownerName,Value<String?> businessType,});
+typedef $$BusinessProfileTableUpdateCompanionBuilder = BusinessProfileCompanion Function({Value<int> id,Value<String> businessName,Value<String?> businessCategory,Value<String?> ownerName,Value<String?> businessType,});
 class $$BusinessProfileTableFilterComposer extends Composer<
         _$AppDatabase,
         $BusinessProfileTable> {
@@ -2464,8 +2609,8 @@ ColumnFilters<String> get ownerName => $composableBuilder(
       builder: (column) => 
       ColumnFilters(column));
       
-ColumnFilters<String> get businessField => $composableBuilder(
-      column: $table.businessField,
+ColumnFilters<String> get businessType => $composableBuilder(
+      column: $table.businessType,
       builder: (column) => 
       ColumnFilters(column));
       
@@ -2500,8 +2645,8 @@ ColumnOrderings<String> get ownerName => $composableBuilder(
       builder: (column) => 
       ColumnOrderings(column));
       
-ColumnOrderings<String> get businessField => $composableBuilder(
-      column: $table.businessField,
+ColumnOrderings<String> get businessType => $composableBuilder(
+      column: $table.businessType,
       builder: (column) => 
       ColumnOrderings(column));
       
@@ -2532,8 +2677,8 @@ GeneratedColumn<String> get ownerName => $composableBuilder(
       column: $table.ownerName,
       builder: (column) => column);
       
-GeneratedColumn<String> get businessField => $composableBuilder(
-      column: $table.businessField,
+GeneratedColumn<String> get businessType => $composableBuilder(
+      column: $table.businessType,
       builder: (column) => column);
       
         }
@@ -2556,8 +2701,8 @@ GeneratedColumn<String> get businessField => $composableBuilder(
         createFilteringComposer: () => $$BusinessProfileTableFilterComposer($db: db,$table:table),
         createOrderingComposer: () => $$BusinessProfileTableOrderingComposer($db: db,$table:table),
         createComputedFieldComposer: () => $$BusinessProfileTableAnnotationComposer($db: db,$table:table),
-        updateCompanionCallback: ({Value<int> id = const Value.absent(),Value<String> businessName = const Value.absent(),Value<String?> businessCategory = const Value.absent(),Value<String?> ownerName = const Value.absent(),Value<String?> businessField = const Value.absent(),})=> BusinessProfileCompanion(id: id,businessName: businessName,businessCategory: businessCategory,ownerName: ownerName,businessField: businessField,),
-        createCompanionCallback: ({Value<int> id = const Value.absent(),required String businessName,Value<String?> businessCategory = const Value.absent(),Value<String?> ownerName = const Value.absent(),Value<String?> businessField = const Value.absent(),})=> BusinessProfileCompanion.insert(id: id,businessName: businessName,businessCategory: businessCategory,ownerName: ownerName,businessField: businessField,),
+        updateCompanionCallback: ({Value<int> id = const Value.absent(),Value<String> businessName = const Value.absent(),Value<String?> businessCategory = const Value.absent(),Value<String?> ownerName = const Value.absent(),Value<String?> businessType = const Value.absent(),})=> BusinessProfileCompanion(id: id,businessName: businessName,businessCategory: businessCategory,ownerName: ownerName,businessType: businessType,),
+        createCompanionCallback: ({Value<int> id = const Value.absent(),required String businessName,Value<String?> businessCategory = const Value.absent(),Value<String?> ownerName = const Value.absent(),Value<String?> businessType = const Value.absent(),})=> BusinessProfileCompanion.insert(id: id,businessName: businessName,businessCategory: businessCategory,ownerName: ownerName,businessType: businessType,),
         withReferenceMapper: (p0) => p0
               .map(
                   (e) =>
@@ -2578,6 +2723,166 @@ GeneratedColumn<String> get businessField => $composableBuilder(
     (BusinessProfileData,BaseReferences<_$AppDatabase,$BusinessProfileTable,BusinessProfileData>),
     BusinessProfileData,
     PrefetchHooks Function()
+    >;typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({required int id,required bool blurAmounts,required bool darkMode,required String currency,required bool notifications,required bool biometricLock,Value<int> rowid,});
+typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({Value<int> id,Value<bool> blurAmounts,Value<bool> darkMode,Value<String> currency,Value<bool> notifications,Value<bool> biometricLock,Value<int> rowid,});
+class $$SettingsTableFilterComposer extends Composer<
+        _$AppDatabase,
+        $SettingsTable> {
+        $$SettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+          ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id,
+      builder: (column) => 
+      ColumnFilters(column));
+      
+ColumnFilters<bool> get blurAmounts => $composableBuilder(
+      column: $table.blurAmounts,
+      builder: (column) => 
+      ColumnFilters(column));
+      
+ColumnFilters<bool> get darkMode => $composableBuilder(
+      column: $table.darkMode,
+      builder: (column) => 
+      ColumnFilters(column));
+      
+ColumnFilters<String> get currency => $composableBuilder(
+      column: $table.currency,
+      builder: (column) => 
+      ColumnFilters(column));
+      
+ColumnFilters<bool> get notifications => $composableBuilder(
+      column: $table.notifications,
+      builder: (column) => 
+      ColumnFilters(column));
+      
+ColumnFilters<bool> get biometricLock => $composableBuilder(
+      column: $table.biometricLock,
+      builder: (column) => 
+      ColumnFilters(column));
+      
+        }
+      class $$SettingsTableOrderingComposer extends Composer<
+        _$AppDatabase,
+        $SettingsTable> {
+        $$SettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+          ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id,
+      builder: (column) => 
+      ColumnOrderings(column));
+      
+ColumnOrderings<bool> get blurAmounts => $composableBuilder(
+      column: $table.blurAmounts,
+      builder: (column) => 
+      ColumnOrderings(column));
+      
+ColumnOrderings<bool> get darkMode => $composableBuilder(
+      column: $table.darkMode,
+      builder: (column) => 
+      ColumnOrderings(column));
+      
+ColumnOrderings<String> get currency => $composableBuilder(
+      column: $table.currency,
+      builder: (column) => 
+      ColumnOrderings(column));
+      
+ColumnOrderings<bool> get notifications => $composableBuilder(
+      column: $table.notifications,
+      builder: (column) => 
+      ColumnOrderings(column));
+      
+ColumnOrderings<bool> get biometricLock => $composableBuilder(
+      column: $table.biometricLock,
+      builder: (column) => 
+      ColumnOrderings(column));
+      
+        }
+      class $$SettingsTableAnnotationComposer extends Composer<
+        _$AppDatabase,
+        $SettingsTable> {
+        $$SettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+          GeneratedColumn<int> get id => $composableBuilder(
+      column: $table.id,
+      builder: (column) => column);
+      
+GeneratedColumn<bool> get blurAmounts => $composableBuilder(
+      column: $table.blurAmounts,
+      builder: (column) => column);
+      
+GeneratedColumn<bool> get darkMode => $composableBuilder(
+      column: $table.darkMode,
+      builder: (column) => column);
+      
+GeneratedColumn<String> get currency => $composableBuilder(
+      column: $table.currency,
+      builder: (column) => column);
+      
+GeneratedColumn<bool> get notifications => $composableBuilder(
+      column: $table.notifications,
+      builder: (column) => column);
+      
+GeneratedColumn<bool> get biometricLock => $composableBuilder(
+      column: $table.biometricLock,
+      builder: (column) => column);
+      
+        }
+      class $$SettingsTableTableManager extends RootTableManager    <_$AppDatabase,
+    $SettingsTable,
+    Setting,
+    $$SettingsTableFilterComposer,
+    $$SettingsTableOrderingComposer,
+    $$SettingsTableAnnotationComposer,
+    $$SettingsTableCreateCompanionBuilder,
+    $$SettingsTableUpdateCompanionBuilder,
+    (Setting,BaseReferences<_$AppDatabase,$SettingsTable,Setting>),
+    Setting,
+    PrefetchHooks Function()
+    > {
+    $$SettingsTableTableManager(_$AppDatabase db, $SettingsTable table) : super(
+      TableManagerState(
+        db: db,
+        table: table,
+        createFilteringComposer: () => $$SettingsTableFilterComposer($db: db,$table:table),
+        createOrderingComposer: () => $$SettingsTableOrderingComposer($db: db,$table:table),
+        createComputedFieldComposer: () => $$SettingsTableAnnotationComposer($db: db,$table:table),
+        updateCompanionCallback: ({Value<int> id = const Value.absent(),Value<bool> blurAmounts = const Value.absent(),Value<bool> darkMode = const Value.absent(),Value<String> currency = const Value.absent(),Value<bool> notifications = const Value.absent(),Value<bool> biometricLock = const Value.absent(),Value<int> rowid = const Value.absent(),})=> SettingsCompanion(id: id,blurAmounts: blurAmounts,darkMode: darkMode,currency: currency,notifications: notifications,biometricLock: biometricLock,rowid: rowid,),
+        createCompanionCallback: ({required int id,required bool blurAmounts,required bool darkMode,required String currency,required bool notifications,required bool biometricLock,Value<int> rowid = const Value.absent(),})=> SettingsCompanion.insert(id: id,blurAmounts: blurAmounts,darkMode: darkMode,currency: currency,notifications: notifications,biometricLock: biometricLock,rowid: rowid,),
+        withReferenceMapper: (p0) => p0
+              .map(
+                  (e) =>
+                     (e.readTable(table), BaseReferences(db, table, e))
+                  )
+              .toList(),
+        prefetchHooksCallback: null,
+        ));
+        }
+    typedef $$SettingsTableProcessedTableManager = ProcessedTableManager    <_$AppDatabase,
+    $SettingsTable,
+    Setting,
+    $$SettingsTableFilterComposer,
+    $$SettingsTableOrderingComposer,
+    $$SettingsTableAnnotationComposer,
+    $$SettingsTableCreateCompanionBuilder,
+    $$SettingsTableUpdateCompanionBuilder,
+    (Setting,BaseReferences<_$AppDatabase,$SettingsTable,Setting>),
+    Setting,
+    PrefetchHooks Function()
     >;class $AppDatabaseManager {
 final _$AppDatabase _db;
 $AppDatabaseManager(this._db);
@@ -2588,4 +2893,5 @@ $$ExpensesTableTableManager get expenses => $$ExpensesTableTableManager(_db, _db
 $$DebtsTableTableManager get debts => $$DebtsTableTableManager(_db, _db.debts);
 $$DebtPaymentsTableTableManager get debtPayments => $$DebtPaymentsTableTableManager(_db, _db.debtPayments);
 $$BusinessProfileTableTableManager get businessProfile => $$BusinessProfileTableTableManager(_db, _db.businessProfile);
+$$SettingsTableTableManager get settings => $$SettingsTableTableManager(_db, _db.settings);
 }

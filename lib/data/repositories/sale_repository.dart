@@ -1,11 +1,16 @@
 // lib/data/repositories/sale_repository.dart
 import 'package:drift/drift.dart';
 import 'package:bizledger/data/local/app_database.dart';
+import 'package:bizledger/data/repositories/debt_repository.dart';
+import 'package:bizledger/data/repositories/debt_payment_repository.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart'; // for CartItem
 
 class SaleRepository {
   final AppDatabase _db;
-  SaleRepository(this._db);
+  final DebtRepository _debtRepository;
+  final DebtPaymentRepository _debtPaymentRepository;
+
+  SaleRepository(this._db, this._debtRepository, this._debtPaymentRepository);
 
   Stream<List<Sale>> watchAllSales() {
     final query = _db.select(_db.sales)
@@ -37,32 +42,35 @@ class SaleRepository {
     return todays.fold<double>(0.0, (sum, e) => sum + e.total);
   }
 
-  /// In the Isar model, `sale.items` traveled attached to the Sale
-  /// object automatically (an `@embedded` value list). In Drift's
-  /// relational world, items are a genuinely separate table — there is
-  /// no "Sale with items baked in." Any screen that needs the line-item
-  /// breakdown for a specific sale calls this method separately.
   Stream<List<SaleItem>> watchItemsForSale(int saleId) {
     return (_db.select(_db.saleItems)..where((i) => i.saleId.equals(saleId))).watch();
   }
 
-  /// Creates a sale, its line items, and reduces stock for every
-  /// product sold — inside one transaction.
+  /// Creates a sale, its line items, reduces stock — and, if the sale
+  /// is on credit, also creates the corresponding Debt (plus a
+  /// DebtPayment if part of it was paid up front). All of it happens
+  /// inside ONE transaction.
   ///
-  /// Why a transaction specifically: this is 1 sale-row insert + N
-  /// item-row inserts + N stock updates, and they must all succeed or
-  /// all fail together. Without `_db.transaction()`, a crash mid-loop
-  /// could leave you with a sale recorded but stock never reduced — or
-  /// stock reduced with no sale record explaining why. For a
-  /// bookkeeping app, that's the kind of silent data corruption that's
-  /// far worse than a visible crash.
+  /// Why one transaction across repositories that "belong" to
+  /// different tables: a credit sale that succeeds while its debt
+  /// record fails to save is strictly worse than the sale never
+  /// happening — it means goods left the shop with no trace of who
+  /// owes for them. Wrapping everything atomically means either the
+  /// full credit transaction (sale + stock + debt + any part payment)
+  /// commits together, or none of it does; Drift automatically rolls
+  /// back every write in this callback if anything inside it throws.
   Future<Sale> createSale({
     required List<CartItem> items,
     required String paymentType,
     String? customerName,
+    double? partPaymentAmount,
   }) async {
     if (items.isEmpty) {
       throw Exception('Cannot create sale with no items');
+    }
+    if (paymentType == 'credit' &&
+        (customerName == null || customerName.trim().isEmpty)) {
+      throw Exception('Customer name is required for credit sales');
     }
 
     final total = items.fold(0.0, (sum, item) => sum + item.subtotal);
@@ -83,7 +91,7 @@ class SaleRepository {
             productId: item.product.id,
             productName: item.product.name,
             quantity: item.quantity,
-            price: item.product.sellingPrice,
+            sellingPrice: item.product.sellingPrice,
           ),
         );
 
@@ -95,16 +103,42 @@ class SaleRepository {
         );
       }
 
+      if (paymentType == 'credit') {
+        // A credit sale IS a debt, by definition — the customer walked
+        // away with goods before paying in full. We create it here,
+        // automatically, rather than relying on the cashier to
+        // separately remember to open the Debts screen afterward.
+        final debt = await _debtRepository.addDebt(
+          customerName: customerName!,
+          amount: total,
+          description: _buildCreditSaleDescription(items),
+        );
+
+        // A payment made at the point of sale is just a normal
+        // DebtPayment against the debt we just created. Reusing
+        // DebtPaymentRepository.recordPayment() here — rather than
+        // hand-rolling "insert payment, check if fully covered, maybe
+        // flip isPaid" again — means that rule lives in exactly one
+        // place in the codebase.
+        if (partPaymentAmount != null && partPaymentAmount > 0) {
+          await _debtPaymentRepository.recordPayment(
+            debtId: debt.id,
+            amount: partPaymentAmount,
+            note: 'Paid at time of sale',
+          );
+        }
+      }
+
       return (_db.select(_db.sales)..where((s) => s.id.equals(saleId))).getSingle();
     });
   }
 
+  String _buildCreditSaleDescription(List<CartItem> items) {
+    final summary = items.map((i) => '${i.product.name} x${i.quantity}').join(', ');
+    return 'Credit sale: $summary';
+  }
+
   Future<void> deleteSale(int id) async {
-    // Drift doesn't cascade-delete related rows automatically. Deleting
-    // only the Sale row would leave its SaleItems orphaned in the table
-    // forever — harmless in the sense that they won't crash anything,
-    // but they'd quietly pollute the data and mess up any future report
-    // that scans the whole SaleItems table. Delete both, in one transaction.
     await _db.transaction(() async {
       await (_db.delete(_db.saleItems)..where((i) => i.saleId.equals(id))).go();
       await (_db.delete(_db.sales)..where((s) => s.id.equals(id))).go();

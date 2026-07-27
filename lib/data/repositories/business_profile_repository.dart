@@ -34,7 +34,7 @@ class BusinessProfileRepository {
     required String businessName,
     String? businessCategory,
     String? ownerName,
-    String? businessField,
+    String? businessType,
   }) async {
     await _db.into(_db.businessProfile).insertOnConflictUpdate(
       BusinessProfileCompanion(
@@ -42,7 +42,7 @@ class BusinessProfileRepository {
         businessName: Value(businessName),
         businessCategory: Value(businessCategory),
         ownerName: Value(ownerName),
-        businessField: Value(businessField),
+        businessType: Value(businessType),
       ),
     );
   }

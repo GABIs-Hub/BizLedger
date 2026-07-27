@@ -14,7 +14,7 @@ import 'package:bizledger/core/utils/date_range.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
-import 'package:bizledger/features/reports/providers/report_providers.dart';
+// import 'package:bizledger/features/reports/providers/report_providers.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -40,7 +40,7 @@ class DashboardScreen extends ConsumerWidget {
             ref.invalidate(todaysExpensesProvider);
             ref.invalidate(unpaidDebtsProvider);
             ref.invalidate(lowStockProductsProvider);
-            final (start, end) = DateRangeUtils.today();
+            final (_, _) = DateRangeUtils.today();
             // ref.invalidate(grossProfitForDateRangeProvider((start, end)));
           },
       child: CustomScrollView(

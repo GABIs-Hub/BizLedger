@@ -88,7 +88,7 @@ class OnboardingController extends StateNotifier<OnboardingControllerState> {
       businessName: trimmedName,
       businessCategory: _nullIfEmpty(state.data.businessCategory),
       ownerName: _nullIfEmpty(state.data.ownerName),
-      businessField: _nullIfEmpty(state.data.businessField),
+      businessType: _nullIfEmpty(state.data.businessField),
     );
 
     final settings = _ref.read(settingsServiceProvider);

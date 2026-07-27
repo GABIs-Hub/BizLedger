@@ -88,7 +88,7 @@ class ReportRepository {
         summaries[item.productName] = ProductSalesSummary(
           productName: item.productName,
           quantitySold: (existing?.quantitySold ?? 0) + item.quantity,
-          revenue: (existing?.revenue ?? 0) + (item.price * item.quantity),
+          revenue: (existing?.revenue ?? 0) + (item.sellingPrice * item.quantity),
         );
       }
       final sorted = summaries.values.toList()
@@ -145,7 +145,7 @@ class ReportRepository {
         // exclude the item rather than guess.
         if (product.costPrice == null) continue;
 
-        grossProfit += (item.price - product.costPrice!) * item.quantity;
+        grossProfit += (item.sellingPrice - product.costPrice!) * item.quantity;
       }
 
       return grossProfit;

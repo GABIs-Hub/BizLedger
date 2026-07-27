@@ -7,6 +7,7 @@ import 'package:bizledger/features/products/screens/quick_add_product_sheet.dart
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
+import 'package:flutter/services.dart';
 
 class NewSaleScreen extends ConsumerStatefulWidget {
   const NewSaleScreen({super.key});
@@ -20,6 +21,8 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
   final _customerNameController = TextEditingController();
   final _searchController = TextEditingController();
   bool _isProcessing = false;
+  bool _isPartPayment = false;
+  final _partPaymentController = TextEditingController();
 
   @override
   void initState() {
@@ -35,6 +38,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
   void dispose() {
     _customerNameController.dispose();
     _searchController.dispose();
+    _partPaymentController.dispose();
     super.dispose();
   }
 
@@ -52,6 +56,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
       return;
     }
 
+    // Validate customer name for credit sales
     if (_paymentType == 'credit' && _customerNameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -62,7 +67,35 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
       return;
     }
 
-    setState(() => _isProcessing = true);
+    // A part payment only makes sense on a credit sale — this whole
+    // block is a no-op (partPaymentAmount stays null) for cash/transfer.
+    double? partPaymentAmount;
+    if (_paymentType == 'credit' && _isPartPayment) {
+      final parsed = double.tryParse(_partPaymentController.text.trim());
+      if (parsed == null || parsed <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Enter a valid part payment amount'),
+            backgroundColor: AppTheme.coral,
+          ),
+        );
+        return;
+      }
+      if (parsed > saleTotal) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Part payment cannot exceed the sale total'),
+            backgroundColor: AppTheme.coral,
+          ),
+        );
+        return;
+      }
+      partPaymentAmount = parsed;
+    }
+
+    setState(() {
+      _isProcessing = true;
+    });
 
     try {
       final actions = ref.read(saleActionsProvider);
@@ -70,8 +103,10 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
       await actions.completeSale(
         items: cart,
         paymentType: _paymentType,
-        customerName:
-        _paymentType == 'credit' ? _customerNameController.text.trim() : null,
+        customerName: _paymentType == 'credit'
+            ? _customerNameController.text.trim()
+            : null,
+        partPaymentAmount: partPaymentAmount,
       );
 
       ref.read(cartProvider.notifier).clear();
@@ -339,7 +374,11 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                                 icon: Icons.payments_outlined,
                                 color: AppTheme.primaryTeal,
                                 isSelected: _paymentType == 'cash',
-                                onTap: () => setState(() => _paymentType = 'cash'),
+                                onTap: () => setState(() {
+                                  _paymentType = 'cash';
+                                  _isPartPayment = false;
+                                  _partPaymentController.clear();
+                                }),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -349,7 +388,11 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                                 icon: Icons.account_balance_outlined,
                                 color: AppTheme.skyBlue,
                                 isSelected: _paymentType == 'transfer',
-                                onTap: () => setState(() => _paymentType = 'transfer'),
+                                onTap: () => setState(() {
+                                  _paymentType = 'cash';
+                                  _isPartPayment = false;
+                                  _partPaymentController.clear();
+                                }),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -359,7 +402,11 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                                 icon: Icons.credit_card_outlined,
                                 color: AppTheme.gold,
                                 isSelected: _paymentType == 'credit',
-                                onTap: () => setState(() => _paymentType = 'credit'),
+                                onTap: () => setState(() {
+                                  _paymentType = 'cash';
+                                  _isPartPayment = false;
+                                  _partPaymentController.clear();
+                                }),
                               ),
                             ),
                           ],
@@ -367,7 +414,8 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                       ],
                     ),
                   ),
-                  if (_paymentType == 'credit')
+                  // Customer name (for credit sales) and part payment amount (if applicable)
+                  if (_paymentType == 'credit') ...[
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                       child: TextFormField(
@@ -380,6 +428,63 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                         textCapitalization: TextCapitalization.words,
                       ),
                     ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Is this a part payment?',
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _YesNoChip(
+                                  label: 'Yes',
+                                  isSelected: _isPartPayment,
+                                  onTap: () => setState(() => _isPartPayment = true),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _YesNoChip(
+                                  label: 'No',
+                                  isSelected: !_isPartPayment,
+                                  onTap: () => setState(() {
+                                    _isPartPayment = false;
+                                    _partPaymentController.clear();
+                                  }),
+                                ),
+                              ),
+                            ],
+                          ),
+                          // Only asked once "Yes" is picked — this is
+                          // the subsection you described: the amount
+                          // field doesn't exist in the tree at all
+                          // (not just hidden) until it's relevant.
+                          if (_isPartPayment) ...[
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _partPaymentController,
+                              autofocus: true,
+                              keyboardType:
+                              const TextInputType.numberWithOptions(decimal: true),
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(
+                                    RegExp(r'^\d+\.?\d{0,2}')),
+                              ],
+                              decoration: const InputDecoration(
+                                labelText: 'Amount Paid Now (₦)',
+                                prefixIcon: Icon(Icons.payments_outlined),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: SizedBox(
@@ -604,6 +709,49 @@ class ProductSelectionCard extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A minimal binary chip — kept separate from `_PaymentTypeChip`
+/// (which requires an icon) rather than bending that widget's
+/// signature to make icons optional just for this one use.
+class _YesNoChip extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _YesNoChip({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppTheme.primaryTeal.withValues(alpha: 0.1)
+              : AppTheme.background,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? AppTheme.primaryTeal : AppTheme.border,
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? AppTheme.primaryTeal : AppTheme.secondaryText,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
         ),
       ),

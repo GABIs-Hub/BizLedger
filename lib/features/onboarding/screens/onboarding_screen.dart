@@ -93,7 +93,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _handleBack() {
-    final step = ref.read(onboardingControllerProvider).currentStep;
+    final _ = ref.read(onboardingControllerProvider).currentStep;
     ref.read(onboardingControllerProvider.notifier).previousStep();
     // Repopulate the (now-visible) previous step's field with whatever
     // was already typed, since AnimatedSwitcher would otherwise show
