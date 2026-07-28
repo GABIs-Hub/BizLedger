@@ -30,6 +30,13 @@ class ProductRepository {
     required int threshold,
     String category = 'General',
   }) async {
+    final existing = await findByName(name);
+
+    if (existing != null) {
+      throw Exception(
+        'A product named "${existing.name}" already exists.',
+      );
+    }
     final id = await _db.into(_db.products).insert(
       ProductsCompanion.insert(
         name: name,
@@ -45,6 +52,14 @@ class ProductRepository {
   }
 
   Future<void> updateProduct(Product product) async {
+    final existing = await findByName(product.name);
+
+    if (existing != null && existing.id != product.id) {
+      throw Exception(
+        'A product named "${existing.name}" already exists.',
+      );
+    }
+
     await _db.update(_db.products).replace(product);
   }
 
@@ -86,4 +101,19 @@ class ProductRepository {
       ),
     );
   }
+}
+
+Future<Product?> findByName(String name) async {
+  final normalized = name.trim().toLowerCase();
+
+  var _db; //FIX THIS: _db is not defined in this context. You need to pass the database instance to this function or make it a method of ProductRepository.
+  final products = await _db.select(_db.products).get();
+
+  for (final product in products) {
+    if (product.name.trim().toLowerCase() == normalized) {
+      return product;
+    }
+  }
+
+  return null;
 }

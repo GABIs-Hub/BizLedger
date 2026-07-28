@@ -63,27 +63,33 @@ final totalExpensesForRangeProvider = StreamProvider<double>((ref) {
   return ref.watch(reportRepositoryProvider).watchTotalExpenses(start, end);
 });
 
-/// Same manual AsyncValue-combining pattern as the Dashboard's
-/// todaysProfitProvider — same reasoning applies here: no built-in
-/// "zip two AsyncValues" helper exists in Riverpod, so loading/error
-/// states are checked by hand before subtracting the two real values.
+/// BUG FIX (#6): previously subtracted expenses from RAW REVENUE
+/// (totalRevenueForRangeProvider), which ignores cost-of-goods-sold
+/// entirely. That made Reports' "Profit" KPI disagree with the
+/// Dashboard's "Today's Profit" card — which already used gross profit
+/// (see dashboard_providers.dart's todaysProfitProvider) — for the
+/// exact same day. Both screens now compute profit the same way:
+/// gross profit (revenue minus cost-of-goods-sold, via
+/// ReportRepository.watchGrossProfit) minus expenses. Same inputs,
+/// same formula, same number everywhere "Profit" is shown.
 final netProfitForRangeProvider = Provider<AsyncValue<double>>((ref) {
-  final revenueAsync = ref.watch(totalRevenueForRangeProvider);
+  final range = ref.watch(reportDateRangeProvider);
+  final grossProfitAsync = ref.watch(grossProfitForDateRangeProvider(range));
   final expensesAsync = ref.watch(totalExpensesForRangeProvider);
 
-  if (revenueAsync.isLoading && !revenueAsync.hasValue) {
+  if (grossProfitAsync.isLoading && !grossProfitAsync.hasValue) {
     return const AsyncValue.loading();
   }
   if (expensesAsync.isLoading && !expensesAsync.hasValue) {
     return const AsyncValue.loading();
   }
-  if (revenueAsync.hasError) {
-    return AsyncValue.error(revenueAsync.error!, revenueAsync.stackTrace!);
+  if (grossProfitAsync.hasError) {
+    return AsyncValue.error(grossProfitAsync.error!, grossProfitAsync.stackTrace!);
   }
   if (expensesAsync.hasError) {
     return AsyncValue.error(expensesAsync.error!, expensesAsync.stackTrace!);
   }
-  return AsyncValue.data(revenueAsync.value! - expensesAsync.value!);
+  return AsyncValue.data(grossProfitAsync.value! - expensesAsync.value!);
 });
 
 final dailyRevenueForRangeProvider = StreamProvider<List<DailyAmount>>((ref) {

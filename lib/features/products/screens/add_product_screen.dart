@@ -119,7 +119,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               children: [
                 const Icon(Icons.error_outline, color: Colors.white),
                 const SizedBox(width: 12),
-                Expanded(child: Text('Error: $e')),
+                Expanded(
+                    child: Text(
+                        e.toString().replaceFirst(('Exception: '), ''),
+                    ),
+                ),
               ],
             ),
             backgroundColor: AppTheme.coral,
@@ -283,16 +287,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           if (sellingPrice <= 0) {
                             return 'Must be > 0';
                           }
-
-                          final costPrice =
-                          double.tryParse(
-                              _costPriceController.text);
-
-                          if (costPrice != null &&
-                              sellingPrice < costPrice) {
-                            return 'Below cost';
-                          }
-
                           return null;
                         },
                       ),
@@ -511,7 +505,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     text:
                     'Selling price is automatically calculated using the default '
                         '${(_defaultProfitMargin * 100).toInt()}% profit margin. '
-                        'You can still edit it before saving, but it cannot be lower than the cost price.',
+                        'You can still edit it before saving. If the selling price is below cost, BizLedger will ask you to confirm the loss before continuing.',
                   ),
                 ],
               ),
