@@ -25,9 +25,9 @@ class SalesScreen extends ConsumerWidget {
         leading: const AppRouteLeading(hasDrawer: true),
         actions: [
           IconButton(
-          icon: const Icon(Icons.filter_list),
-          tooltip: 'Sort sales',
-          onPressed: () => _showSalesSortSheet(context, ref, selectedSort),
+            icon: const Icon(Icons.filter_list),
+            tooltip: 'Sort sales',
+            onPressed: () => _showSalesSortSheet(context, ref, selectedSort),
           ),
         ],
       ),
@@ -213,28 +213,34 @@ Future<void> _showSalesSortSheet(
     context: context,
     showDragHandle: true,
     builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Sort sales',
-                style: Theme.of(context).textTheme.titleLarge,
+      child: RadioGroup<SalesSort>(
+        groupValue: selectedSort,
+        onChanged: (value) {
+          if (value != null) {
+            Navigator.pop(context, value);
+          }
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Sort sales',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
             ),
-          ),
-          for (final option in SalesSort.values)
-            RadioListTile<SalesSort>(
-              value: option,
-              groupValue: selectedSort,
-              title: Text(option.label),
-              onChanged: (value) => Navigator.pop(context, value),
-            ),
-          const SizedBox(height: 8),
-        ],
+            for (final option in SalesSort.values)
+              RadioListTile<SalesSort>(
+                value: option,
+                title: Text(option.label),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     ),
   );
