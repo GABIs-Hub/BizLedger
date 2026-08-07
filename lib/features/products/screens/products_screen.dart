@@ -319,9 +319,10 @@ class ProductCard extends ConsumerWidget {
                     ),
                   ),
 
-                  // Delete button
+                  // Archive button: historical sales must keep their product
+                  // reference, so products are hidden rather than deleted.
                   IconButton(
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(Icons.archive_outlined),
                     color: AppTheme.coral,
                     onPressed: () async {
                       final confirmed = await showDialog<bool>(
@@ -331,11 +332,11 @@ class ProductCard extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           title: Text(
-                            'Delete Product',
+                             'Archive Product',
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
                           content: Text(
-                            'Are you sure you want to delete ${product.name}? This action cannot be undone.',
+                             'Archive ${product.name}? It will be removed from active inventory, but historical sales will be preserved.',
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           actions: [
@@ -348,7 +349,7 @@ class ProductCard extends ConsumerWidget {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.coral,
                               ),
-                              child: const Text('Delete'),
+                               child: const Text('Archive'),
                             ),
                           ],
                         ),
@@ -359,7 +360,7 @@ class ProductCard extends ConsumerWidget {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('${product.name} deleted'),
+                             content: Text('${product.name} archived'),
                               backgroundColor: AppTheme.primaryTeal,
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(
