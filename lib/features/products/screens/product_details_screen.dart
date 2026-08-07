@@ -125,27 +125,58 @@ class _ProductDetailsBody extends ConsumerWidget {
           const SizedBox(height: 16),
           _StockHistoryCard(productId: product.id),
           const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => _StockAdjustmentSheet(product: product),
+          if (product.isArchived)
+            const _ArchivedProductNotice()
+          else ...[
+            FilledButton.icon(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => _StockAdjustmentSheet(product: product),
+              ),
+              icon: const Icon(Icons.inventory_2_outlined),
+              label: const Text('Adjust Stock'),
             ),
-            icon: const Icon(Icons.inventory_2_outlined),
-            label: const Text('Adjust Stock'),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () async {
-              await Navigator.push<void>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => AddProductScreen(product: product),
-                ),
-              );
-            },
-            icon: const Icon(Icons.edit_outlined),
-            label: const Text('Edit Product'),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () async {
+                await Navigator.push<void>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AddProductScreen(product: product),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('Edit Product'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ArchivedProductNotice extends StatelessWidget {
+  const _ArchivedProductNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.gold.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppTheme.gold.withValues(alpha: 0.3)),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.archive_outlined, color: AppTheme.gold),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'This product is archived. Restore it from the Archived inventory list before editing or adjusting stock.',
+            ),
           ),
         ],
       ),

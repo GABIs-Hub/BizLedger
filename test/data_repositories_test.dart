@@ -305,6 +305,34 @@ void main() {
     expect(archived.isArchived, isTrue);
   });
 
+  test(
+    'restoring an archived product returns it to active inventory unchanged',
+    () async {
+      final product = await products.createProduct(
+        name: 'Oil',
+        sellingPrice: 1800,
+        costPrice: 1400,
+        quantity: 7,
+        threshold: 2,
+      );
+
+      await products.deleteProduct(product.id);
+      expect(await products.watchArchivedProducts().first, hasLength(1));
+
+      await products.restoreProduct(product.id);
+
+      final restored = await (database.select(
+        database.products,
+      )..where((p) => p.id.equals(product.id))).getSingle();
+      expect(restored.isArchived, isFalse);
+      expect(restored.quantity, 7);
+      expect(restored.sellingPrice, 1800);
+      expect(restored.costPrice, 1400);
+      expect(await products.watchArchivedProducts().first, isEmpty);
+      expect(await products.watchAllProducts().first, hasLength(1));
+    },
+  );
+
   test('manual stock changes record a signed adjustment and reason', () async {
     final product = await products.createProduct(
       name: 'Flour',

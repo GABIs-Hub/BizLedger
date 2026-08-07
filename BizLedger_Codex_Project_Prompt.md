@@ -1123,7 +1123,6 @@ The following product-details work remains:
 - stock-adjustment history provider
 - stock-history list showing reason, signed quantity delta, and date/time
 - loading, empty, and error states for stock history
-- archived-product management and restore workflow
 
 Restocking must add to existing quantity.
 
@@ -1153,6 +1152,7 @@ The following functionality is currently implemented and should be preserved:
 - Product creation and repository-backed product updates.
 - Product editing for name, prices, category, and low-stock threshold without
   changing quantity.
+- Active/archived inventory views with archived-product review and restore.
 - Active-product and low-stock streams.
 - Product archiving instead of physical deletion.
 - Add-stock and remove-stock operations with positive-quantity validation.
@@ -1184,13 +1184,10 @@ the current product backlog, ordered by impact on correctness and usability.
 
 ### Priority 0 — complete local inventory and sales workflows
 
-1. **Archived-product handling and restore.** Archiving protects historical
-   sales, but owners need a deliberate way to review and restore archived
-   products before the inventory lifecycle is complete.
-2. **Direct sale-quantity entry.** Repeated tapping is slow for real shops;
+1. **Direct sale-quantity entry.** Repeated tapping is slow for real shops;
    users need editable integer quantities while retaining increment/decrement
    controls.
-3. **Inventory and sales regression coverage.** Add targeted tests for product
+2. **Inventory and sales regression coverage.** Add targeted tests for product
    updates, archived-product behavior, stock transactions, and quantity-entry
    boundaries.
 

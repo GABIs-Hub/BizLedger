@@ -111,9 +111,10 @@ class ProductRepository {
   }
 
   Future<void> restoreProduct(int id) async {
-    final updated = await (_db.update(_db.products)
-          ..where((p) => p.id.equals(id) & p.isArchived.equals(true)))
-        .write(const ProductsCompanion(isArchived: Value(false)));
+    final updated =
+        await (_db.update(_db.products)
+              ..where((p) => p.id.equals(id) & p.isArchived.equals(true)))
+            .write(const ProductsCompanion(isArchived: Value(false)));
     if (updated != 1) {
       throw StateError('Archived product not found.');
     }

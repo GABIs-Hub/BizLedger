@@ -4,7 +4,6 @@ import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/models/product_extensions.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
-import '../widgets/add_stock_sheet.dart';
 import 'add_product_screen.dart';
 import 'product_details_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
@@ -52,149 +51,159 @@ class ProductsScreen extends ConsumerWidget {
                 ),
               ],
               selected: {selectedFilter},
-              onSelectionChanged: (selection) => ref
-                  .read(productListFilterProvider.notifier)
-                  .state = selection.first,
+              onSelectionChanged: (selection) =>
+                  ref.read(productListFilterProvider.notifier).state =
+                      selection.first,
             ),
           ),
           Expanded(
             child: productsAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppTheme.primaryTeal),
-        ),
-        error: (error, stack) => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.error_outline, size: 64, color: AppTheme.coral),
-              const SizedBox(height: 16),
-              Text(
-                'Something went wrong',
-                style: Theme.of(context).textTheme.headlineSmall,
+              loading: () => const Center(
+                child: CircularProgressIndicator(color: AppTheme.primaryTeal),
               ),
-              const SizedBox(height: 8),
-              Text(
-                error.toString(),
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: AppTheme.secondaryText),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-        data: (products) {
-          if (products.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.inventory_2_outlined,
-                    size: 80,
-                    color: AppTheme.secondaryText.withValues(alpha: 0.5),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    showArchived ? 'No archived products' : 'No products yet',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    showArchived
-                        ? 'Archived products will appear here'
-                        : 'Add your first product to get started',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppTheme.secondaryText,
+              error: (error, stack) => Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.error_outline, size: 64, color: AppTheme.coral),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Something went wrong',
+                      style: Theme.of(context).textTheme.headlineSmall,
                     ),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          // Count low stock products
-          final lowStockCount = showArchived
-              ? 0
-              : products.where((p) => p.isLowStock).length;
-
-          return Column(
-            children: [
-              // Low stock warning banner
-              if (lowStockCount > 0)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                  decoration: BoxDecoration(
-                    color: AppTheme.coral.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppTheme.coral.withValues(alpha: 0.2),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.warning_amber_rounded,
-                        color: AppTheme.coral,
-                        size: 24,
+                    const SizedBox(height: 8),
+                    Text(
+                      error.toString(),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppTheme.secondaryText,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          '$lowStockCount ${lowStockCount == 1 ? "product is" : "products are"} running low on stock',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+              data: (products) {
+                if (products.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.inventory_2_outlined,
+                          size: 80,
+                          color: AppTheme.secondaryText.withValues(alpha: 0.5),
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          showArchived
+                              ? 'No archived products'
+                              : 'No products yet',
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          showArchived
+                              ? 'Archived products will appear here'
+                              : 'Add your first product to get started',
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: AppTheme.coral,
-                                fontWeight: FontWeight.w600,
+                              ?.copyWith(color: AppTheme.secondaryText),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                // Count low stock products
+                final lowStockCount = showArchived
+                    ? 0
+                    : products.where((p) => p.isLowStock).length;
+
+                return Column(
+                  children: [
+                    // Low stock warning banner
+                    if (lowStockCount > 0)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                        decoration: BoxDecoration(
+                          color: AppTheme.coral.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppTheme.coral.withValues(alpha: 0.2),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.warning_amber_rounded,
+                              color: AppTheme.coral,
+                              size: 24,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                '$lowStockCount ${lowStockCount == 1 ? "product is" : "products are"} running low on stock',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: AppTheme.coral,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                               ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
 
-              // Products list
-              Expanded(
-                child: ListView.builder(
-                  itemCount: products.length,
-                  padding: const EdgeInsets.all(16),
-                  itemBuilder: (context, index) {
-                    final product = products[index];
-                    return ProductCard(
-                      product: product,
-                      isArchived: showArchived,
-                    );
-                  },
-                ),
-              ),
-            ],
-          );
-          },
-        ),
+                    // Products list
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: products.length,
+                        padding: const EdgeInsets.all(16),
+                        itemBuilder: (context, index) {
+                          final product = products[index];
+                          return ProductCard(
+                            product: product,
+                            isArchived: showArchived,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
       floatingActionButton: showArchived
           ? null
           : FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const AddProductScreen()),
-          );
-        },
-        icon: const Icon(Icons.add),
-        label: const Text('Add Product'),
-      ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const AddProductScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('Add Product'),
+            ),
     );
   }
 }
 
 class ProductCard extends ConsumerWidget {
   final Product product;
+  final bool isArchived;
 
-  const ProductCard({super.key, required this.product});
+  const ProductCard({
+    super.key,
+    required this.product,
+    this.isArchived = false,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -358,11 +367,15 @@ class ProductCard extends ConsumerWidget {
                     ),
                   ),
 
-                  // Archive button: historical sales must keep their product
-                  // reference, so products are hidden rather than deleted.
+                  // Archived products can be restored without changing their
+                  // quantity, pricing, or historical references.
                   IconButton(
-                    icon: const Icon(Icons.archive_outlined),
-                    color: AppTheme.coral,
+                    icon: Icon(
+                      isArchived
+                          ? Icons.unarchive_outlined
+                          : Icons.archive_outlined,
+                    ),
+                    color: isArchived ? AppTheme.primaryTeal : AppTheme.coral,
                     onPressed: () async {
                       final confirmed = await showDialog<bool>(
                         context: context,
@@ -371,11 +384,13 @@ class ProductCard extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           title: Text(
-                             'Archive Product',
+                            isArchived ? 'Restore Product' : 'Archive Product',
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
                           content: Text(
-                             'Archive ${product.name}? It will be removed from active inventory, but historical sales will be preserved.',
+                            isArchived
+                                ? 'Restore ${product.name} to active inventory? Its stock, pricing, and history will be preserved.'
+                                : 'Archive ${product.name}? It will be removed from active inventory, but historical sales will be preserved.',
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           actions: [
@@ -386,20 +401,30 @@ class ProductCard extends ConsumerWidget {
                             ElevatedButton(
                               onPressed: () => Navigator.pop(context, true),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppTheme.coral,
+                                backgroundColor: isArchived
+                                    ? AppTheme.primaryTeal
+                                    : AppTheme.coral,
                               ),
-                               child: const Text('Archive'),
+                              child: Text(isArchived ? 'Restore' : 'Archive'),
                             ),
                           ],
                         ),
                       );
 
                       if (confirmed == true) {
-                        await actions.deleteProduct(product.id);
+                        if (isArchived) {
+                          await actions.restoreProduct(product.id);
+                        } else {
+                          await actions.deleteProduct(product.id);
+                        }
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                             content: Text('${product.name} archived'),
+                              content: Text(
+                                isArchived
+                                    ? '${product.name} restored'
+                                    : '${product.name} archived',
+                              ),
                               backgroundColor: AppTheme.primaryTeal,
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(
