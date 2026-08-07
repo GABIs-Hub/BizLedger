@@ -17,7 +17,7 @@ class AppBottomNavBar extends ConsumerWidget {
     return BottomNavigationBar(
       currentIndex: selectedIndex,
       onTap: (index) =>
-      ref.read(selectedTabIndexProvider.notifier).state = index,
+          ref.read(selectedTabIndexProvider.notifier).state = index,
       items: const [
         BottomNavigationBarItem(
           icon: Icon(Icons.receipt_long_outlined),

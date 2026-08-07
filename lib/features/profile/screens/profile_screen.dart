@@ -41,8 +41,11 @@ class ProfileScreen extends ConsumerWidget {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.store,
-                      color: AppTheme.primaryTeal, size: 30),
+                  child: const Icon(
+                    Icons.store,
+                    color: AppTheme.primaryTeal,
+                    size: 30,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -52,17 +55,18 @@ class ProfileScreen extends ConsumerWidget {
                       Text(
                         businessName,
                         style: AppTheme.brandFont(
-                            fontSize: 20, color: Colors.white),
+                          fontSize: 20,
+                          color: Colors.white,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Tap edit to update your business name',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(color: Colors.white70),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.copyWith(color: Colors.white70),
                       ),
                     ],
                   ),
@@ -116,10 +120,9 @@ class ProfileScreen extends ConsumerWidget {
           Center(
             child: Text(
               'BizLedger v1.0.0',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: AppTheme.secondaryText),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppTheme.secondaryText),
             ),
           ),
           const SizedBox(height: 16),
@@ -129,7 +132,10 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Future<void> _showEditNameDialog(
-      BuildContext context, WidgetRef ref, String currentName) async {
+    BuildContext context,
+    WidgetRef ref,
+    String currentName,
+  ) async {
     final controller = TextEditingController(text: currentName);
     final formKey = GlobalKey<FormState>();
 
@@ -137,8 +143,10 @@ class ProfileScreen extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Edit Business Name',
-            style: Theme.of(context).textTheme.headlineSmall),
+        title: Text(
+          'Edit Business Name',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
         content: Form(
           key: formKey,
           child: TextFormField(
@@ -163,8 +171,9 @@ class ProfileScreen extends ConsumerWidget {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style:
-            ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryTeal),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryTeal,
+            ),
             onPressed: () {
               if (formKey.currentState!.validate()) {
                 Navigator.pop(context, controller.text.trim());
@@ -184,7 +193,9 @@ class ProfileScreen extends ConsumerWidget {
             content: const Text('Business name updated'),
             backgroundColor: AppTheme.primaryTeal,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
       }
@@ -246,19 +257,23 @@ class _ProfileTile extends StatelessWidget {
         ),
         child: ListTile(
           leading: Icon(icon, color: AppTheme.primaryTeal),
-          title: Text(title,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyLarge
-                  ?.copyWith(fontWeight: FontWeight.w600)),
-          subtitle: Text(subtitle,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: AppTheme.secondaryText)),
+          title: Text(
+            title,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(
+            subtitle,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppTheme.secondaryText),
+          ),
           trailing: enabled ? const Icon(Icons.chevron_right, size: 20) : null,
           onTap: enabled ? onTap : null,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
       ),
     );

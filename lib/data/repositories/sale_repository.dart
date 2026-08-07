@@ -14,7 +14,9 @@ class SaleRepository {
 
   Stream<List<Sale>> watchAllSales() {
     final query = _db.select(_db.sales)
-      ..orderBy([(s) => OrderingTerm(expression: s.date, mode: OrderingMode.desc)]);
+      ..orderBy([
+        (s) => OrderingTerm(expression: s.date, mode: OrderingMode.desc),
+      ]);
     return query.watch();
   }
 
@@ -23,10 +25,14 @@ class SaleRepository {
     final startOfDay = DateTime(start.year, start.month, start.day);
     final endOfDay = startOfDay.add(const Duration(days: 1));
     return (_db.select(_db.sales)
-      ..where((s) =>
-      s.date.isBiggerOrEqualValue(startOfDay) &
-      s.date.isSmallerThanValue(endOfDay))
-      ..orderBy([(s) => OrderingTerm(expression: s.date, mode: OrderingMode.desc)]))
+          ..where(
+            (s) =>
+                s.date.isBiggerOrEqualValue(startOfDay) &
+                s.date.isSmallerThanValue(endOfDay),
+          )
+          ..orderBy([
+            (s) => OrderingTerm(expression: s.date, mode: OrderingMode.desc),
+          ]))
         .watch();
   }
 
@@ -34,16 +40,20 @@ class SaleRepository {
     final start = DateTime.now();
     final startOfDay = DateTime(start.year, start.month, start.day);
     final endOfDay = startOfDay.add(const Duration(days: 1));
-    final todays = await (_db.select(_db.sales)
-      ..where((s) =>
-      s.date.isBiggerOrEqualValue(startOfDay) &
-      s.date.isSmallerThanValue(endOfDay)))
-        .get();
+    final todays =
+        await (_db.select(_db.sales)..where(
+              (s) =>
+                  s.date.isBiggerOrEqualValue(startOfDay) &
+                  s.date.isSmallerThanValue(endOfDay),
+            ))
+            .get();
     return todays.fold<double>(0.0, (sum, e) => sum + e.total);
   }
 
   Stream<List<SaleItem>> watchItemsForSale(int saleId) {
-    return (_db.select(_db.saleItems)..where((i) => i.saleId.equals(saleId))).watch();
+    return (_db.select(
+      _db.saleItems,
+    )..where((i) => i.saleId.equals(saleId))).watch();
   }
 
   /// Creates a sale, its line items, reduces stock — and, if the sale
@@ -79,38 +89,47 @@ class SaleRepository {
     }
     if (partPaymentAmount != null &&
         (partPaymentAmount <= 0 || partPaymentAmount > total)) {
-      throw ArgumentError('Part payment must be greater than zero and no more than the sale total.');
+      throw ArgumentError(
+        'Part payment must be greater than zero and no more than the sale total.',
+      );
     }
 
     return _db.transaction(() async {
-      final saleId = await _db.into(_db.sales).insert(
-        SalesCompanion.insert(
-          total: total,
-          paymentType: paymentType,
-          customerName: Value(customerName),
-        ),
-      );
-
-      for (final item in items) {
-        await _db.into(_db.saleItems).insert(
-          SaleItemsCompanion.insert(
-            saleId: saleId,
-            productId: item.product.id,
-            productName: item.product.name,
-            quantity: item.quantity,
-            sellingPrice: item.product.sellingPrice,
-            costPrice: Value(item.product.costPrice),
-          ),
-        );
-
-        final updated = await (_db.update(_db.products)
-              ..where((p) => p.id.equals(item.product.id) &
-                  p.quantity.isBiggerOrEqualValue(item.quantity)))
-            .write(
-          ProductsCompanion.custom(
-            quantity: _db.products.quantity - Variable(item.quantity),
+      final saleId = await _db
+          .into(_db.sales)
+          .insert(
+            SalesCompanion.insert(
+              total: total,
+              paymentType: paymentType,
+              customerName: Value(customerName),
             ),
           );
+
+      for (final item in items) {
+        await _db
+            .into(_db.saleItems)
+            .insert(
+              SaleItemsCompanion.insert(
+                saleId: saleId,
+                productId: item.product.id,
+                productName: item.product.name,
+                quantity: item.quantity,
+                sellingPrice: item.product.sellingPrice,
+                costPrice: Value(item.product.costPrice),
+              ),
+            );
+
+        final updated =
+            await (_db.update(_db.products)..where(
+                  (p) =>
+                      p.id.equals(item.product.id) &
+                      p.quantity.isBiggerOrEqualValue(item.quantity),
+                ))
+                .write(
+                  ProductsCompanion.custom(
+                    quantity: _db.products.quantity - Variable(item.quantity),
+                  ),
+                );
         if (updated != 1) {
           throw StateError('Insufficient stock for ${item.product.name}.');
         }
@@ -142,12 +161,16 @@ class SaleRepository {
         }
       }
 
-      return (_db.select(_db.sales)..where((s) => s.id.equals(saleId))).getSingle();
+      return (_db.select(
+        _db.sales,
+      )..where((s) => s.id.equals(saleId))).getSingle();
     });
   }
 
   String _buildCreditSaleDescription(List<CartItem> items) {
-    final summary = items.map((i) => '${i.product.name} x${i.quantity}').join(', ');
+    final summary = items
+        .map((i) => '${i.product.name} x${i.quantity}')
+        .join(', ');
     return 'Credit sale: $summary';
   }
 

@@ -3,10 +3,7 @@ class DailyAmount {
   final DateTime date;
   final double amount;
 
-  const DailyAmount({
-    required this.date,
-    required this.amount,
-  });
+  const DailyAmount({required this.date, required this.amount});
 }
 
 /// One product's aggregated sales performance within a date range.
@@ -31,8 +28,5 @@ class CategoryAmount {
   final String category;
   final double amount;
 
-  const CategoryAmount({
-    required this.category,
-    required this.amount,
-  });
+  const CategoryAmount({required this.category, required this.amount});
 }

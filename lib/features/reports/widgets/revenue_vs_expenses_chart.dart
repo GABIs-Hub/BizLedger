@@ -22,7 +22,8 @@ class RevenueVsExpensesChart extends ConsumerWidget {
         error: (e, _) => const ReportEmptyMessage('Could not load comparison'),
         data: (revenue) => expensesAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => const ReportEmptyMessage('Could not load comparison'),
+          error: (e, _) =>
+              const ReportEmptyMessage('Could not load comparison'),
           data: (expenses) {
             if (revenue == 0 && expenses == 0) {
               return const ReportEmptyMessage('No activity in this period yet');
@@ -37,12 +38,15 @@ class RevenueVsExpensesChart extends ConsumerWidget {
                 gridData: const FlGridData(show: false),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
-                  leftTitles:
-                  const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles:
-                  const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles:
-                  const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
@@ -57,22 +61,28 @@ class RevenueVsExpensesChart extends ConsumerWidget {
                   ),
                 ),
                 barGroups: [
-                  BarChartGroupData(x: 0, barRods: [
-                    BarChartRodData(
-                      toY: revenue,
-                      color: AppTheme.primaryTeal,
-                      width: 32,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ]),
-                  BarChartGroupData(x: 1, barRods: [
-                    BarChartRodData(
-                      toY: expenses,
-                      color: AppTheme.coral,
-                      width: 32,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ]),
+                  BarChartGroupData(
+                    x: 0,
+                    barRods: [
+                      BarChartRodData(
+                        toY: revenue,
+                        color: AppTheme.primaryTeal,
+                        width: 32,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ],
+                  ),
+                  BarChartGroupData(
+                    x: 1,
+                    barRods: [
+                      BarChartRodData(
+                        toY: expenses,
+                        color: AppTheme.coral,
+                        width: 32,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             );

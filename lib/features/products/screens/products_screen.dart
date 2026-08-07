@@ -32,19 +32,13 @@ class ProductsScreen extends ConsumerWidget {
       drawer: const AppDrawer(),
       body: productsAsync.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(
-            color: AppTheme.primaryTeal,
-          ),
+          child: CircularProgressIndicator(color: AppTheme.primaryTeal),
         ),
         error: (error, stack) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.error_outline,
-                size: 64,
-                color: AppTheme.coral,
-              ),
+              Icon(Icons.error_outline, size: 64, color: AppTheme.coral),
               const SizedBox(height: 16),
               Text(
                 'Something went wrong',
@@ -53,9 +47,9 @@ class ProductsScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 error.toString(),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppTheme.secondaryText,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: AppTheme.secondaryText),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -90,8 +84,7 @@ class ProductsScreen extends ConsumerWidget {
           }
 
           // Count low stock products
-          final lowStockCount =
-              products.where((p) => p.isLowStock).length;
+          final lowStockCount = products.where((p) => p.isLowStock).length;
 
           return Column(
             children: [
@@ -120,11 +113,11 @@ class ProductsScreen extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           '$lowStockCount ${lowStockCount == 1 ? "product is" : "products are"} running low on stock',
-                          style:
-                          Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppTheme.coral,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: AppTheme.coral,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                     ],
@@ -150,9 +143,7 @@ class ProductsScreen extends ConsumerWidget {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => const AddProductScreen(),
-            ),
+            MaterialPageRoute(builder: (context) => const AddProductScreen()),
           );
         },
         icon: const Icon(Icons.add),
@@ -193,8 +184,7 @@ class ProductCard extends ConsumerWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      ProductDetailsScreen(product: product),
+                  builder: (context) => ProductDetailsScreen(product: product),
                 ),
               );
             },
@@ -219,26 +209,27 @@ class ProductCard extends ConsumerWidget {
                       children: [
                         Text(
                           product.quantity.toString(),
-                          style:
-                          Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            color: product.isOutOfStock
-                                ? AppTheme.secondaryText
-                                : product.isLowStock
-                                ? AppTheme.coral
-                                : AppTheme.primaryTeal,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                color: product.isOutOfStock
+                                    ? AppTheme.secondaryText
+                                    : product.isLowStock
+                                    ? AppTheme.coral
+                                    : AppTheme.primaryTeal,
+                                fontWeight: FontWeight.bold,
+                              ),
                         ),
                         Text(
                           'stock',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontSize: 10,
-                            color: product.isOutOfStock
-                                ? AppTheme.secondaryText
-                                : product.isLowStock
-                                ? AppTheme.coral
-                                : AppTheme.primaryTeal,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                fontSize: 10,
+                                color: product.isOutOfStock
+                                    ? AppTheme.secondaryText
+                                    : product.isLowStock
+                                    ? AppTheme.coral
+                                    : AppTheme.primaryTeal,
+                              ),
                         ),
                       ],
                     ),
@@ -252,10 +243,11 @@ class ProductCard extends ConsumerWidget {
                       children: [
                         Text(
                           product.name,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.primaryText,
-                          ),
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.primaryText,
+                              ),
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -271,14 +263,12 @@ class ProductCard extends ConsumerWidget {
                               ),
                               child: Text(
                                 product.category,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
+                                style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(
-                                  color: AppTheme.darkTeal,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 11,
-                                ),
+                                      color: AppTheme.darkTeal,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 11,
+                                    ),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -307,10 +297,10 @@ class ProductCard extends ConsumerWidget {
                                           .textTheme
                                           .bodySmall
                                           ?.copyWith(
-                                        color: AppTheme.coral,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 11,
-                                      ),
+                                            color: AppTheme.coral,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 11,
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -320,11 +310,11 @@ class ProductCard extends ConsumerWidget {
                         const SizedBox(height: 8),
                         Text(
                           product.sellingPrice.toNaira,
-                          style:
-                          Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            color: AppTheme.primaryTeal,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                color: AppTheme.primaryTeal,
+                                fontWeight: FontWeight.bold,
+                              ),
                         ),
                       ],
                     ),

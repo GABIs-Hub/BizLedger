@@ -79,7 +79,8 @@ class Debts extends Table {
   TextColumn get customerName => text()();
   RealColumn get amount => real()();
   TextColumn get description => text()();
-  DateTimeColumn get dateCreated => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get dateCreated =>
+      dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get dateDue => dateTime().nullable()();
   BoolColumn get isPaid => boolean().withDefault(const Constant(false))();
   DateTimeColumn get datePaid => dateTime().nullable()();
@@ -124,7 +125,6 @@ class BusinessProfile extends Table {
 }
 
 class Settings extends Table {
-
   IntColumn get id => integer()();
 
   BoolColumn get blurAmounts => boolean()();
@@ -136,21 +136,25 @@ class Settings extends Table {
   BoolColumn get notifications => boolean()();
 
   BoolColumn get biometricLock => boolean()();
-
 }
 
-@DriftDatabase(tables: [
-  Products,
-  Sales,
-  SaleItems,
-  Expenses,
-  Debts,
-  DebtPayments,
-  BusinessProfile,
-  Settings
-])
+@DriftDatabase(
+  tables: [
+    Products,
+    Sales,
+    SaleItems,
+    Expenses,
+    Debts,
+    DebtPayments,
+    BusinessProfile,
+    Settings,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
+
+  /// In-memory constructor for repository and migration tests.
+  AppDatabase.forTesting(super.executor);
 
   @override
   int get schemaVersion => 3;

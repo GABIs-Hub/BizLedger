@@ -94,9 +94,9 @@ class SalesScreen extends ConsumerWidget {
                   ),
                   error: (error, stack) => Text(
                     'Error loading total',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.white70,
-                    ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
                   ),
                   data: (total) => Text(
                     total.toNaira,
@@ -139,11 +139,7 @@ class SalesScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.error_outline,
-                      size: 64,
-                      color: AppTheme.coral,
-                    ),
+                    Icon(Icons.error_outline, size: 64, color: AppTheme.coral),
                     const SizedBox(height: 16),
                     Text(
                       'Something went wrong',
@@ -171,10 +167,8 @@ class SalesScreen extends ConsumerWidget {
                         const SizedBox(height: 8),
                         Text(
                           'Record your first sale to get started',
-                          style:
-                          Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppTheme.secondaryText,
-                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppTheme.secondaryText),
                         ),
                       ],
                     ),
@@ -198,9 +192,7 @@ class SalesScreen extends ConsumerWidget {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => const NewSaleScreen(),
-            ),
+            MaterialPageRoute(builder: (context) => const NewSaleScreen()),
           );
         },
         icon: const Icon(Icons.add),
@@ -354,55 +346,64 @@ class SaleCard extends ConsumerWidget {
           ),
           children: [
             const Divider(height: 24),
-            ...ref.watch(saleItemsProvider(sale.id)).when(
-              data: (items) => items.map((item) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: AppTheme.primaryTeal,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        item.productName,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppTheme.primaryText,
+            ...ref
+                .watch(saleItemsProvider(sale.id))
+                .when(
+                  data: (items) => items
+                      .map(
+                        (item) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: const BoxDecoration(
+                                  color: AppTheme.primaryTeal,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  item.productName,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(color: AppTheme.primaryText),
+                                ),
+                              ),
+                              Text(
+                                'x${item.quantity}',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: AppTheme.secondaryText,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                              ),
+                            ],
+                          ),
                         ),
+                      )
+                      .toList(),
+                  loading: () => [
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       ),
                     ),
-                    Text(
-                      'x${item.quantity}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppTheme.secondaryText,
-                        fontWeight: FontWeight.w500,
+                  ],
+                  error: (e, _) => [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Text(
+                        'Could not load items',
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.copyWith(color: AppTheme.coral),
                       ),
                     ),
                   ],
                 ),
-              )).toList(),
-              loading: () => [
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                ),
-              ],
-              error: (e, _) => [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Text('Could not load items',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: AppTheme.coral)),
-                ),
-              ],
-            ),
             const Divider(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

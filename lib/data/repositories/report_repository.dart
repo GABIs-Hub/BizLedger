@@ -15,29 +15,35 @@ class ReportRepository {
   ReportRepository(this._db);
 
   Stream<List<Sale>> _watchSalesInRange(DateTime start, DateTime end) {
-    return (_db.select(_db.sales)
-      ..where((s) =>
-      s.date.isBiggerOrEqualValue(start) &
-      s.date.isSmallerThanValue(end)))
+    return (_db.select(_db.sales)..where(
+          (s) =>
+              s.date.isBiggerOrEqualValue(start) &
+              s.date.isSmallerThanValue(end),
+        ))
         .watch();
   }
 
   Stream<List<Expense>> _watchExpensesInRange(DateTime start, DateTime end) {
-    return (_db.select(_db.expenses)
-      ..where((e) =>
-      e.date.isBiggerOrEqualValue(start) &
-      e.date.isSmallerThanValue(end)))
+    return (_db.select(_db.expenses)..where(
+          (e) =>
+              e.date.isBiggerOrEqualValue(start) &
+              e.date.isSmallerThanValue(end),
+        ))
         .watch();
   }
 
   Stream<double> watchTotalRevenue(DateTime start, DateTime end) {
-    return _watchSalesInRange(start, end)
-        .map((sales) => sales.fold<double>(0.0, (sum, s) => sum + s.total));
+    return _watchSalesInRange(
+      start,
+      end,
+    ).map((sales) => sales.fold<double>(0.0, (sum, s) => sum + s.total));
   }
 
   Stream<double> watchTotalExpenses(DateTime start, DateTime end) {
-    return _watchExpensesInRange(start, end)
-        .map((expenses) => expenses.fold<double>(0.0, (sum, e) => sum + e.amount));
+    return _watchExpensesInRange(
+      start,
+      end,
+    ).map((expenses) => expenses.fold<double>(0.0, (sum, e) => sum + e.amount));
   }
 
   /// Groups sales by calendar day, in Dart rather than SQL.
@@ -55,10 +61,11 @@ class ReportRepository {
         final day = DateTime(sale.date.year, sale.date.month, sale.date.day);
         totals[day] = (totals[day] ?? 0) + sale.total;
       }
-      final result = totals.entries
-          .map((e) => DailyAmount(date: e.key, amount: e.value))
-          .toList()
-        ..sort((a, b) => a.date.compareTo(b.date));
+      final result =
+          totals.entries
+              .map((e) => DailyAmount(date: e.key, amount: e.value))
+              .toList()
+            ..sort((a, b) => a.date.compareTo(b.date));
       return result;
     });
   }
@@ -70,15 +77,17 @@ class ReportRepository {
   /// row, so filtering "items sold this week" means joining SaleItems
   /// to Sales first, then filtering on Sales.date.
   Stream<List<ProductSalesSummary>> watchTopSellingProducts(
-      DateTime start,
-      DateTime end, {
-        int limit = 5,
-      }) {
-    final query = _db.select(_db.saleItems).join([
-      innerJoin(_db.sales, _db.sales.id.equalsExp(_db.saleItems.saleId)),
-    ])
-      ..where(_db.sales.date.isBiggerOrEqualValue(start) &
-      _db.sales.date.isSmallerThanValue(end));
+    DateTime start,
+    DateTime end, {
+    int limit = 5,
+  }) {
+    final query =
+        _db.select(_db.saleItems).join([
+          innerJoin(_db.sales, _db.sales.id.equalsExp(_db.saleItems.saleId)),
+        ])..where(
+          _db.sales.date.isBiggerOrEqualValue(start) &
+              _db.sales.date.isSmallerThanValue(end),
+        );
 
     return query.watch().map((rows) {
       final summaries = <String, ProductSalesSummary>{};
@@ -88,7 +97,8 @@ class ReportRepository {
         summaries[item.productName] = ProductSalesSummary(
           productName: item.productName,
           quantitySold: (existing?.quantitySold ?? 0) + item.quantity,
-          revenue: (existing?.revenue ?? 0) + (item.sellingPrice * item.quantity),
+          revenue:
+              (existing?.revenue ?? 0) + (item.sellingPrice * item.quantity),
         );
       }
       final sorted = summaries.values.toList()
@@ -98,18 +108,20 @@ class ReportRepository {
   }
 
   Stream<List<CategoryAmount>> watchExpenseBreakdownByCategory(
-      DateTime start,
-      DateTime end,
-      ) {
+    DateTime start,
+    DateTime end,
+  ) {
     return _watchExpensesInRange(start, end).map((expenses) {
       final totals = <String, double>{};
       for (final expense in expenses) {
-        totals[expense.category] = (totals[expense.category] ?? 0) + expense.amount;
+        totals[expense.category] =
+            (totals[expense.category] ?? 0) + expense.amount;
       }
-      final result = totals.entries
-          .map((e) => CategoryAmount(category: e.key, amount: e.value))
-          .toList()
-        ..sort((a, b) => b.amount.compareTo(a.amount));
+      final result =
+          totals.entries
+              .map((e) => CategoryAmount(category: e.key, amount: e.value))
+              .toList()
+            ..sort((a, b) => b.amount.compareTo(a.amount));
       return result;
     });
   }
@@ -124,11 +136,13 @@ class ReportRepository {
   /// number couldn't be derived by watching a single existing stream the
   /// way todaysTotalProvider now can.
   Stream<double> watchGrossProfit(DateTime start, DateTime end) {
-    final query = _db.select(_db.saleItems).join([
-      innerJoin(_db.sales, _db.sales.id.equalsExp(_db.saleItems.saleId)),
-    ])
-      ..where(_db.sales.date.isBiggerOrEqualValue(start) &
-      _db.sales.date.isSmallerThanValue(end));
+    final query =
+        _db.select(_db.saleItems).join([
+          innerJoin(_db.sales, _db.sales.id.equalsExp(_db.saleItems.saleId)),
+        ])..where(
+          _db.sales.date.isBiggerOrEqualValue(start) &
+              _db.sales.date.isSmallerThanValue(end),
+        );
 
     return query.watch().map((rows) {
       double grossProfit = 0.0;
@@ -144,5 +158,4 @@ class ReportRepository {
       return grossProfit;
     });
   }
-
 }

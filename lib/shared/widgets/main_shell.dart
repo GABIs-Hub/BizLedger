@@ -16,9 +16,9 @@ class MainShell extends ConsumerWidget {
     return IndexedStack(
       index: selectedIndex,
       children: const [
-        SalesScreen(),      //Index 0
-        DashboardScreen(),  //Index 1
-        ProfileScreen(),    //Index 2
+        SalesScreen(), //Index 0
+        DashboardScreen(), //Index 1
+        ProfileScreen(), //Index 2
       ],
     );
   }

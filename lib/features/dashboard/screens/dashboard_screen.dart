@@ -25,201 +25,199 @@ class DashboardScreen extends ConsumerWidget {
     final lowStockCountAsync = ref.watch(lowStockCountProvider);
 
     return Scaffold(
-        backgroundColor: AppTheme.background,
-        drawer: const AppDrawer(),
-        bottomNavigationBar: const AppBottomNavBar(),
-        body: RefreshIndicator(
-          color: AppTheme.primaryTeal,
-          onRefresh: () async {
-            // Invalidating a stream provider tears down and re-subscribes
-            // its underlying Drift .watch() query. Correctness doesn't
-            // depend on this (the streams already push updates on their
-            // own) — this exists purely so the pull gesture visibly "does
-            // something" for users who expect that affordance.
-            ref.invalidate(todaysSalesProvider);
-            ref.invalidate(todaysExpensesProvider);
-            ref.invalidate(unpaidDebtsProvider);
-            ref.invalidate(lowStockProductsProvider);
-            final (_, _) = DateRangeUtils.today();
-            // ref.invalidate(grossProfitForDateRangeProvider((start, end)));
-          },
-      child: CustomScrollView(
-        slivers: [
-          // Collapsing teal-gradient header, matching the design system's
-          // "Gradient Use: Allowed only on the Primary Teal for dashboards" rule.
-          SliverAppBar(
-            expandedHeight: 160,
-            pinned: true,
-            backgroundColor: AppTheme.primaryTeal,
-            flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
-              title: Text(
-                businessName,
-                style: AppTheme.brandFont(fontSize: 18, color: Colors.white),
-              ),
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppTheme.primaryTeal, AppTheme.darkTeal],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+      backgroundColor: AppTheme.background,
+      drawer: const AppDrawer(),
+      bottomNavigationBar: const AppBottomNavBar(),
+      body: RefreshIndicator(
+        color: AppTheme.primaryTeal,
+        onRefresh: () async {
+          // Invalidating a stream provider tears down and re-subscribes
+          // its underlying Drift .watch() query. Correctness doesn't
+          // depend on this (the streams already push updates on their
+          // own) — this exists purely so the pull gesture visibly "does
+          // something" for users who expect that affordance.
+          ref.invalidate(todaysSalesProvider);
+          ref.invalidate(todaysExpensesProvider);
+          ref.invalidate(unpaidDebtsProvider);
+          ref.invalidate(lowStockProductsProvider);
+          final (_, _) = DateRangeUtils.today();
+          // ref.invalidate(grossProfitForDateRangeProvider((start, end)));
+        },
+        child: CustomScrollView(
+          slivers: [
+            // Collapsing teal-gradient header, matching the design system's
+            // "Gradient Use: Allowed only on the Primary Teal for dashboards" rule.
+            SliverAppBar(
+              expandedHeight: 160,
+              pinned: true,
+              backgroundColor: AppTheme.primaryTeal,
+              flexibleSpace: FlexibleSpaceBar(
+                titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
+                title: Text(
+                  businessName,
+                  style: AppTheme.brandFont(fontSize: 18, color: Colors.white),
+                ),
+                background: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [AppTheme.primaryTeal, AppTheme.darkTeal],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
 
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Low-stock alert banner — same visual pattern as ProductsScreen,
-                  // so a user recognizes it instantly on either screen.
-                  lowStockCountAsync.when(
-                    loading: () => const SizedBox.shrink(),
-                    error: (_, __) => const SizedBox.shrink(),
-                    data: (count) => count > 0
-                        ? _LowStockBanner(count: count)
-                        : const SizedBox.shrink(),
-                  ),
-
-                  Text(
-                    'Today\'s Overview',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 12),
-
-                  // 2x2 KPI grid per the UI/UX spec.
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 1.4,
-                    children: [
-                      _StatCard<double>(
-                        label: "Today's Revenue",
-                        icon: Icons.trending_up,
-                        color: AppTheme.primaryTeal,
-                        value: ref.watch(todaysRevenueProvider),
-                        formatter: (v) => v.toNaira,
-                      ),
-                      _StatCard<int>(
-                        label: "Today's Sales",
-                        icon: Icons.receipt_long_outlined,
-                        color: AppTheme.skyBlue,
-                        value: ref.watch(todaysSalesCountProvider),
-                        formatter: (v) => v.toString(),
-                      ),
-                      _StatCard<double>(
-                        label: "Today's Profit",
-                        icon: Icons.savings_outlined,
-                        color: AppTheme.darkTeal,
-                        value: ref.watch(todaysProfitProvider),
-                        formatter: (v) => v.toNaira,
-                      ),
-                      _StatCard<double>(
-                        label: 'Outstanding Debt',
-                        icon: Icons.credit_card_outlined,
-                        color: AppTheme.gold,
-                        value: ref.watch(totalOutstandingDebtProvider),
-                        formatter: (v) => v.toNaira,
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 24),
-                  _SectionHeader(
-                    title: 'Recent Sales',
-                    onSeeAll: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SalesScreen()),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Low-stock alert banner — same visual pattern as ProductsScreen,
+                    // so a user recognizes it instantly on either screen.
+                    lowStockCountAsync.when(
+                      loading: () => const SizedBox.shrink(),
+                      error: (_, __) => const SizedBox.shrink(),
+                      data: (count) => count > 0
+                          ? _LowStockBanner(count: count)
+                          : const SizedBox.shrink(),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Consumer(
-                    builder: (context, ref, _) {
-                      final recentSalesAsync =
-                      ref.watch(recentSalesForDashboardProvider);
-                      return recentSalesAsync.when(
-                        loading: () => const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24),
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: AppTheme.primaryTeal,
+
+                    Text(
+                      'Today\'s Overview',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 12),
+
+                    // 2x2 KPI grid per the UI/UX spec.
+                    GridView.count(
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 1.4,
+                      children: [
+                        _StatCard<double>(
+                          label: "Today's Revenue",
+                          icon: Icons.trending_up,
+                          color: AppTheme.primaryTeal,
+                          value: ref.watch(todaysRevenueProvider),
+                          formatter: (v) => v.toNaira,
+                        ),
+                        _StatCard<int>(
+                          label: "Today's Sales",
+                          icon: Icons.receipt_long_outlined,
+                          color: AppTheme.skyBlue,
+                          value: ref.watch(todaysSalesCountProvider),
+                          formatter: (v) => v.toString(),
+                        ),
+                        _StatCard<double>(
+                          label: "Today's Profit",
+                          icon: Icons.savings_outlined,
+                          color: AppTheme.darkTeal,
+                          value: ref.watch(todaysProfitProvider),
+                          formatter: (v) => v.toNaira,
+                        ),
+                        _StatCard<double>(
+                          label: 'Outstanding Debt',
+                          icon: Icons.credit_card_outlined,
+                          color: AppTheme.gold,
+                          value: ref.watch(totalOutstandingDebtProvider),
+                          formatter: (v) => v.toNaira,
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 24),
+                    _SectionHeader(
+                      title: 'Recent Sales',
+                      onSeeAll: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SalesScreen()),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final recentSalesAsync = ref.watch(
+                          recentSalesForDashboardProvider,
+                        );
+                        return recentSalesAsync.when(
+                          loading: () => const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24),
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: AppTheme.primaryTeal,
+                              ),
                             ),
                           ),
-                        ),
-                        error: (e, _) => Text(
-                          'Could not load recent sales',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(color: AppTheme.coral),
-                        ),
-                        data: (sales) => sales.isEmpty
-                            ? _EmptyRow(text: 'No sales recorded yet')
-                            : Column(
-                          children: sales
-                              .map((s) => _RecentSaleTile(sale: s))
-                              .toList(),
-                        ),
-                      );
-                    },
-                  ),
-
-                  const SizedBox(height: 24),
-                  _SectionHeader(
-                    title: 'Outstanding Debts',
-                    onSeeAll: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const DebtsScreen()),
+                          error: (e, _) => Text(
+                            'Could not load recent sales',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: AppTheme.coral),
+                          ),
+                          data: (sales) => sales.isEmpty
+                              ? _EmptyRow(text: 'No sales recorded yet')
+                              : Column(
+                                  children: sales
+                                      .map((s) => _RecentSaleTile(sale: s))
+                                      .toList(),
+                                ),
+                        );
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Consumer(
-                    builder: (context, ref, _) {
-                      final recentDebtsAsync =
-                      ref.watch(recentDebtsForDashboardProvider);
-                      return recentDebtsAsync.when(
-                        loading: () => const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24),
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: AppTheme.primaryTeal,
+
+                    const SizedBox(height: 24),
+                    _SectionHeader(
+                      title: 'Outstanding Debts',
+                      onSeeAll: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const DebtsScreen()),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final recentDebtsAsync = ref.watch(
+                          recentDebtsForDashboardProvider,
+                        );
+                        return recentDebtsAsync.when(
+                          loading: () => const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24),
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: AppTheme.primaryTeal,
+                              ),
                             ),
                           ),
-                        ),
-                        error: (e, _) => Text(
-                          'Could not load debts',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(color: AppTheme.coral),
-                        ),
-                        data: (debts) => debts.isEmpty
-                            ? _EmptyRow(text: 'No outstanding debts 🎉')
-                            : Column(
-                          children: debts
-                              .map((d) => _RecentDebtTile(debt: d))
-                              .toList(),
-                        ),
-                      );
-                    },
-                  ),
+                          error: (e, _) => Text(
+                            'Could not load debts',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: AppTheme.coral),
+                          ),
+                          data: (debts) => debts.isEmpty
+                              ? _EmptyRow(text: 'No outstanding debts 🎉')
+                              : Column(
+                                  children: debts
+                                      .map((d) => _RecentDebtTile(debt: d))
+                                      .toList(),
+                                ),
+                        );
+                      },
+                    ),
 
-                  const SizedBox(height: 24),
-                ],
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-   );
+    );
   }
 }
 
@@ -274,13 +272,16 @@ class _StatCard<T> extends StatelessWidget {
               width: 22,
               child: CircularProgressIndicator(strokeWidth: 2, color: color),
             ),
-            error: (_, __) =>
-            const Icon(Icons.error_outline, color: AppTheme.coral, size: 20),
+            error: (_, __) => const Icon(
+              Icons.error_outline,
+              color: AppTheme.coral,
+              size: 20,
+            ),
             data: (v) => Text(
               formatter(v),
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -288,10 +289,9 @@ class _StatCard<T> extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             label,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: AppTheme.secondaryText),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppTheme.secondaryText),
           ),
         ],
       ),
@@ -344,10 +344,7 @@ class _SectionHeader extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(title, style: Theme.of(context).textTheme.headlineSmall),
-        TextButton(
-          onPressed: onSeeAll,
-          child: const Text('See all'),
-        ),
+        TextButton(onPressed: onSeeAll, child: const Text('See all')),
       ],
     );
   }
@@ -363,10 +360,9 @@ class _EmptyRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Text(
         text,
-        style: Theme.of(context)
-            .textTheme
-            .bodyMedium
-            ?.copyWith(color: AppTheme.secondaryText),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(color: AppTheme.secondaryText),
       ),
     );
   }
@@ -402,8 +398,11 @@ class _RecentSaleTile extends StatelessWidget {
               color: AppTheme.primaryTeal.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.receipt_long_outlined,
-                color: AppTheme.primaryTeal, size: 20),
+            child: const Icon(
+              Icons.receipt_long_outlined,
+              color: AppTheme.primaryTeal,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -412,17 +411,15 @@ class _RecentSaleTile extends StatelessWidget {
               children: [
                 Text(
                   sale.total.toNaira,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyLarge
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
                   dateFormat.format(sale.date),
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: AppTheme.secondaryText),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppTheme.secondaryText,
+                  ),
                 ),
               ],
             ),
@@ -473,17 +470,15 @@ class _RecentDebtTile extends StatelessWidget {
               children: [
                 Text(
                   debt.customerName,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyLarge
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
                   'Added ${dateFormat.format(debt.dateCreated)}',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: AppTheme.secondaryText),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppTheme.secondaryText,
+                  ),
                 ),
               ],
             ),

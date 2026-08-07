@@ -17,9 +17,7 @@ class AppDrawer extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            const AppDrawerHeader(
-              businessName: 'BizLedger',
-            ),
+            const AppDrawerHeader(businessName: 'BizLedger'),
             _DrawerMenuItem(
               icon: Icons.inventory_2_outlined,
               title: 'Inventory',
@@ -55,9 +53,7 @@ class AppDrawer extends StatelessWidget {
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const ExpensesScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const ExpensesScreen()),
                 );
               },
             ),
@@ -71,9 +67,7 @@ class AppDrawer extends StatelessWidget {
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const DebtsScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const DebtsScreen()),
                 );
               },
             ),
@@ -136,10 +130,7 @@ class _DrawerMenuItem extends StatelessWidget {
     final color = iconColor ?? AppTheme.primaryTeal;
 
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 4,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: Container(
         width: 40,
         height: 40,
@@ -147,11 +138,7 @@ class _DrawerMenuItem extends StatelessWidget {
           color: color.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(
-          icon,
-          size: 22,
-          color: color,
-        ),
+        child: Icon(icon, size: 22, color: color),
       ),
       title: Text(
         title,
@@ -162,9 +149,9 @@ class _DrawerMenuItem extends StatelessWidget {
       ),
       subtitle: Text(
         subtitle,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: AppTheme.secondaryText,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: AppTheme.secondaryText),
       ),
       trailing: Icon(
         Icons.chevron_right,

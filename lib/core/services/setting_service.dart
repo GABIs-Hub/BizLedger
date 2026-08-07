@@ -8,7 +8,8 @@ class SettingsService {
 
   SettingsService(this._prefs);
 
-  String get businessName => _prefs.getString(_businessNameKey) ?? 'My Business';
+  String get businessName =>
+      _prefs.getString(_businessNameKey) ?? 'My Business';
 
   bool get isOnboarded => _prefs.getBool(_isOnboardedKey) ?? false;
 

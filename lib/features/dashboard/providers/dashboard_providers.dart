@@ -39,11 +39,11 @@ final todaysSalesCountProvider = Provider<AsyncValue<int>>((ref) {
 final todaysProfitProvider = Provider<AsyncValue<double>>((ref) {
   final (start, end) = DateRangeUtils.today();
 
-  final grossProfitAsync =
-  ref.watch(grossProfitForDateRangeProvider((start, end)));
+  final grossProfitAsync = ref.watch(
+    grossProfitForDateRangeProvider((start, end)),
+  );
 
-  final expensesAsync =
-  ref.watch(todaysExpensesProvider);
+  final expensesAsync = ref.watch(todaysExpensesProvider);
 
   if (grossProfitAsync.isLoading && !grossProfitAsync.hasValue) {
     return const AsyncValue.loading();
@@ -61,15 +61,10 @@ final todaysProfitProvider = Provider<AsyncValue<double>>((ref) {
   }
 
   if (expensesAsync.hasError) {
-    return AsyncValue.error(
-      expensesAsync.error!,
-      expensesAsync.stackTrace!,
-    );
+    return AsyncValue.error(expensesAsync.error!, expensesAsync.stackTrace!);
   }
 
-  return AsyncValue.data(
-    grossProfitAsync.value! - expensesAsync.value!,
-  );
+  return AsyncValue.data(grossProfitAsync.value! - expensesAsync.value!);
 });
 
 /// Number of products at or below their low-stock threshold.
@@ -81,8 +76,7 @@ final lowStockCountProvider = Provider<AsyncValue<int>>((ref) {
 /// The 5 most recent sales for the "Recent Activity" feed.
 /// [salesStreamProvider] is already sorted newest-first at the
 /// repository level, so we only need to take the top 5.
-final recentSalesForDashboardProvider =
-Provider<AsyncValue<List<Sale>>>((ref) {
+final recentSalesForDashboardProvider = Provider<AsyncValue<List<Sale>>>((ref) {
   final salesAsync = ref.watch(salesStreamProvider);
   return salesAsync.whenData((sales) => sales.take(5).toList());
 });
@@ -91,8 +85,7 @@ Provider<AsyncValue<List<Sale>>>((ref) {
 /// Unlike sales, [unpaidDebtsProvider] is NOT pre-sorted by the
 /// repository (DebtRepository.watchUnpaidDebts has no .sortBy call),
 /// so we sort by creation date, newest first, ourselves.
-final recentDebtsForDashboardProvider =
-Provider<AsyncValue<List<Debt>>>((ref) {
+final recentDebtsForDashboardProvider = Provider<AsyncValue<List<Debt>>>((ref) {
   final debtsAsync = ref.watch(unpaidDebtsProvider);
   return debtsAsync.whenData((debts) {
     final sorted = [...debts]

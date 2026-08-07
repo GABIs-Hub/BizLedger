@@ -3,12 +3,7 @@
 /// The ordered steps in the onboarding wizard. Because this is a plain
 /// Dart enum, `OnboardingStep.values` already gives us the ordered
 /// list and `.index` gives us position — no need to hand-roll either.
-enum OnboardingStep {
-  businessName,
-  businessCategory,
-  ownerName,
-  businessField,
-}
+enum OnboardingStep { businessName, businessCategory, ownerName, businessField }
 
 /// The answers collected across all steps so far.
 ///

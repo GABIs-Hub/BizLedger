@@ -8,12 +8,16 @@ class DebtRepository {
 
   Stream<List<Debt>> watchAllDebts() {
     final query = _db.select(_db.debts)
-      ..orderBy([(d) => OrderingTerm(expression: d.dateCreated, mode: OrderingMode.desc)]);
+      ..orderBy([
+        (d) => OrderingTerm(expression: d.dateCreated, mode: OrderingMode.desc),
+      ]);
     return query.watch();
   }
 
   Stream<List<Debt>> watchUnpaidDebts() {
-    return (_db.select(_db.debts)..where((d) => d.isPaid.equals(false))).watch();
+    return (_db.select(
+      _db.debts,
+    )..where((d) => d.isPaid.equals(false))).watch();
   }
 
   Stream<List<Debt>> watchPaidDebts() {
@@ -21,8 +25,9 @@ class DebtRepository {
   }
 
   Future<double> getTotalUnpaidAmount() async {
-    final debts =
-        await (_db.select(_db.debts)..where((d) => d.isPaid.equals(false))).get();
+    final debts = await (_db.select(
+      _db.debts,
+    )..where((d) => d.isPaid.equals(false))).get();
     final payments = await _db.select(_db.debtPayments).get();
     final paidByDebt = <int, double>{};
     for (final payment in payments) {
@@ -41,14 +46,16 @@ class DebtRepository {
     required String description,
     DateTime? dateDue,
   }) async {
-    final id = await _db.into(_db.debts).insert(
-      DebtsCompanion.insert(
-        customerName: customerName,
-        amount: amount,
-        description: description,
-        dateDue: Value(dateDue),
-      ),
-    );
+    final id = await _db
+        .into(_db.debts)
+        .insert(
+          DebtsCompanion.insert(
+            customerName: customerName,
+            amount: amount,
+            description: description,
+            dateDue: Value(dateDue),
+          ),
+        );
     return (_db.select(_db.debts)..where((d) => d.id.equals(id))).getSingle();
   }
 

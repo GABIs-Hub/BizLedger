@@ -36,14 +36,16 @@ class BusinessProfileRepository {
     String? ownerName,
     String? businessType,
   }) async {
-    await _db.into(_db.businessProfile).insertOnConflictUpdate(
-      BusinessProfileCompanion(
-        id: const Value(kBusinessProfileId),
-        businessName: Value(businessName),
-        businessCategory: Value(businessCategory),
-        ownerName: Value(ownerName),
-        businessType: Value(businessType),
-      ),
-    );
+    await _db
+        .into(_db.businessProfile)
+        .insertOnConflictUpdate(
+          BusinessProfileCompanion(
+            id: const Value(kBusinessProfileId),
+            businessName: Value(businessName),
+            businessCategory: Value(businessCategory),
+            ownerName: Value(ownerName),
+            businessType: Value(businessType),
+          ),
+        );
   }
 }

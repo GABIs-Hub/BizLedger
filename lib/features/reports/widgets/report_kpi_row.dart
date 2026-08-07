@@ -77,10 +77,9 @@ class _KpiCard extends StatelessWidget {
         children: [
           Text(
             label,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: AppTheme.secondaryText),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppTheme.secondaryText),
           ),
           const SizedBox(height: 4),
           value.when(
@@ -89,8 +88,11 @@ class _KpiCard extends StatelessWidget {
               width: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            error: (_, __) => const Icon(Icons.error_outline,
-                color: AppTheme.coral, size: 18),
+            error: (_, __) => const Icon(
+              Icons.error_outline,
+              color: AppTheme.coral,
+              size: 18,
+            ),
             data: (v) => Text(
               '₦${NumberFormat.compact().format(v)}',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(

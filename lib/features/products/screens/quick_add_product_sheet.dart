@@ -120,7 +120,7 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
                 prefixIcon: Icon(Icons.inventory_2_outlined),
               ),
               validator: (v) =>
-              (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  (v == null || v.trim().isEmpty) ? 'Required' : null,
             ),
             const SizedBox(height: 16),
             Row(
@@ -128,12 +128,17 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
                 Expanded(
                   child: TextFormField(
                     controller: _sellingPriceController,
-                    keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d+\.?\d{0,2}'),
+                      ),
                     ],
-                    decoration: const InputDecoration(labelText: 'Selling Price (₦)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Selling Price (₦)',
+                    ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return 'Required';
                       final p = double.tryParse(v.trim());
@@ -146,12 +151,17 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
                 Expanded(
                   child: TextFormField(
                     controller: _costPriceController,
-                    keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d+\.?\d{0,2}'),
+                      ),
                     ],
-                    decoration: const InputDecoration(labelText: 'Cost (optional)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Cost (optional)',
+                    ),
                     validator: (v) {
                       // Genuinely optional — empty is valid. Only
                       // reject it if something was typed and it's junk.
@@ -186,17 +196,25 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
               height: 52,
               child: ElevatedButton(
                 onPressed: _isSaving ? null : _save,
-                style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryTeal),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryTeal,
+                ),
                 child: _isSaving
                     ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                      color: Colors.white, strokeWidth: 2),
-                )
-                    : Text('Add & Continue Sale',
-                    style: GoogleFonts.inter(
-                        color: Colors.white, fontWeight: FontWeight.w600)),
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Text(
+                        'Add & Continue Sale',
+                        style: GoogleFonts.inter(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
               ),
             ),
           ],

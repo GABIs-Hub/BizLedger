@@ -60,8 +60,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     final sellingPrice = cost * (1 + _defaultProfitMargin);
 
-    _sellingPriceController.text =
-        sellingPrice.toStringAsFixed(2);
+    _sellingPriceController.text = sellingPrice.toStringAsFixed(2);
   }
 
   Future<void> _saveProduct() async {
@@ -78,12 +77,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
       await actions.addProduct(
         name: _nameController.text.trim(),
-        sellingPrice: double.parse(
-            _sellingPriceController.text,
-        ),
-        costPrice: double.parse(
-            _costPriceController.text,
-        ),
+        sellingPrice: double.parse(_sellingPriceController.text),
+        costPrice: double.parse(_costPriceController.text),
         quantity: int.parse(_quantityController.text),
         threshold: int.parse(_thresholdController.text),
         category: _categoryController.text.trim().isEmpty
@@ -120,9 +115,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 const Icon(Icons.error_outline, color: Colors.white),
                 const SizedBox(width: 12),
                 Expanded(
-                    child: Text(
-                        e.toString().replaceFirst(('Exception: '), ''),
-                    ),
+                  child: Text(e.toString().replaceFirst(('Exception: '), '')),
                 ),
               ],
             ),
@@ -170,9 +163,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             const SizedBox(height: 8),
             Text(
               'Fill in the information below to add a new product',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppTheme.secondaryText,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppTheme.secondaryText),
             ),
             const SizedBox(height: 24),
 
@@ -183,7 +176,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               controller: _nameController,
               decoration: const InputDecoration(
                 hintText: 'e.g., Rice, Beans, Oil',
-                prefixIcon: Icon(Icons.inventory_2_outlined, color: AppTheme.primaryTeal),
+                prefixIcon: Icon(
+                  Icons.inventory_2_outlined,
+                  color: AppTheme.primaryTeal,
+                ),
               ),
               textCapitalization: TextCapitalization.words,
               validator: (value) {
@@ -214,8 +210,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             color: AppTheme.primaryTeal,
                           ),
                         ),
-                        keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         inputFormatters: [
                           FilteringTextInputFormatter.allow(
                             RegExp(r'^\d+\.?\d{0,2}'),
@@ -265,8 +262,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             color: AppTheme.gold,
                           ),
                         ),
-                        keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         inputFormatters: [
                           FilteringTextInputFormatter.allow(
                             RegExp(r'^\d+\.?\d{0,2}'),
@@ -277,8 +275,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             return 'Required';
                           }
 
-                          final sellingPrice =
-                          double.tryParse(value);
+                          final sellingPrice = double.tryParse(value);
 
                           if (sellingPrice == null) {
                             return 'Invalid';
@@ -316,7 +313,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         controller: _quantityController,
                         decoration: const InputDecoration(
                           hintText: '0',
-                          prefixIcon: Icon(Icons.numbers, color: AppTheme.primaryTeal),
+                          prefixIcon: Icon(
+                            Icons.numbers,
+                            color: AppTheme.primaryTeal,
+                          ),
                         ),
                         keyboardType: TextInputType.number,
                         inputFormatters: [
@@ -348,7 +348,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         controller: _thresholdController,
                         decoration: const InputDecoration(
                           hintText: '5',
-                          prefixIcon: Icon(Icons.warning_amber_rounded, color: AppTheme.coral),
+                          prefixIcon: Icon(
+                            Icons.warning_amber_rounded,
+                            color: AppTheme.coral,
+                          ),
                         ),
                         keyboardType: TextInputType.number,
                         inputFormatters: [
@@ -377,9 +380,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               decoration: BoxDecoration(
                 color: AppTheme.skyBlue.withValues(),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: AppTheme.skyBlue.withValues(),
-                ),
+                border: Border.all(color: AppTheme.skyBlue.withValues()),
               ),
               child: Row(
                 children: [
@@ -410,16 +411,19 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               controller: _categoryController,
               decoration: const InputDecoration(
                 hintText: 'e.g., Food, Drinks, Supplies',
-                prefixIcon: Icon(Icons.category_outlined, color: AppTheme.primaryTeal),
+                prefixIcon: Icon(
+                  Icons.category_outlined,
+                  color: AppTheme.primaryTeal,
+                ),
               ),
               textCapitalization: TextCapitalization.words,
             ),
             const SizedBox(height: 8),
             Text(
               'Leave empty to use "General" category',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppTheme.secondaryText,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppTheme.secondaryText),
             ),
             const SizedBox(height: 32),
 
@@ -430,27 +434,30 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 onPressed: _isLoading ? null : _saveProduct,
                 child: _isLoading
                     ? const SizedBox(
-                  height: 24,
-                  width: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                  ),
-                )
+                        height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
+                        ),
+                      )
                     : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.add_circle_outline),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Add Product',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.add_circle_outline),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Add Product',
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ],
@@ -468,15 +475,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       ),
     );
   }
+
   Widget _buildProfitHelperCard() {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppTheme.softTeal,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: AppTheme.primaryTeal.withValues(alpha: 0.25),
-        ),
+        border: Border.all(color: AppTheme.primaryTeal.withValues(alpha: 0.25)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -497,13 +503,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 children: [
                   const TextSpan(
                     text: 'Smart Pricing\n',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   TextSpan(
                     text:
-                    'Selling price is automatically calculated using the default '
+                        'Selling price is automatically calculated using the default '
                         '${(_defaultProfitMargin * 100).toInt()}% profit margin. '
                         'You can still edit it before saving. If the selling price is below cost, BizLedger will ask you to confirm the loss before continuing.',
                   ),

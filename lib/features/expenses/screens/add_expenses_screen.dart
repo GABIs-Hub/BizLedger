@@ -143,9 +143,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
             const SizedBox(height: 8),
             Text(
               'Record a business expense to track your costs',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppTheme.secondaryText,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppTheme.secondaryText),
             ),
             const SizedBox(height: 24),
 
@@ -156,10 +156,15 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               controller: _amountController,
               decoration: const InputDecoration(
                 hintText: '0.00',
-                prefixIcon: Icon(Icons.currency_exchange, color: AppTheme.coral),
+                prefixIcon: Icon(
+                  Icons.currency_exchange,
+                  color: AppTheme.coral,
+                ),
                 prefixText: '₦ ',
               ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
               ],
@@ -184,13 +189,13 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
             DropdownButtonFormField<String>(
               initialValue: _selectedCategory,
               decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.category_outlined, color: AppTheme.coral),
+                prefixIcon: Icon(
+                  Icons.category_outlined,
+                  color: AppTheme.coral,
+                ),
               ),
               items: _categories.map((category) {
-                return DropdownMenuItem(
-                  value: category,
-                  child: Text(category),
-                );
+                return DropdownMenuItem(value: category, child: Text(category));
               }).toList(),
               onChanged: (value) {
                 if (value != null) {
@@ -238,7 +243,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                     icon: Icons.account_balance_outlined,
                     isSelected: _paymentMethod == 'transfer',
                     onTap: () => setState(() {
-                      _paymentMethod = _paymentMethod == 'transfer' ? null : 'transfer';
+                      _paymentMethod = _paymentMethod == 'transfer'
+                          ? null
+                          : 'transfer';
                     }),
                   ),
                 ),
@@ -256,27 +263,30 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                 ),
                 child: _isLoading
                     ? const SizedBox(
-                  height: 24,
-                  width: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                  ),
-                )
+                        height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
+                        ),
+                      )
                     : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.add_circle_outline),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Add Expense',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.add_circle_outline),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Add Expense',
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ],
@@ -317,7 +327,9 @@ class _PaymentChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.coral.withValues(alpha: 0.1) : AppTheme.background,
+          color: isSelected
+              ? AppTheme.coral.withValues(alpha: 0.1)
+              : AppTheme.background,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? AppTheme.coral : AppTheme.border,

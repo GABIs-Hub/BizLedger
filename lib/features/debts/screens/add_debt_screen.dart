@@ -108,10 +108,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
         ),
         title: Text(
           'Record a Debt',
-          style: GoogleFonts.montaga(
-            color: Colors.white,
-            fontSize: 20,
-          ),
+          style: GoogleFonts.montaga(color: Colors.white, fontSize: 20),
         ),
       ),
       body: SingleChildScrollView(
@@ -141,7 +138,9 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
                 controller: _amountController,
                 hint: 'e.g. 5,000',
                 icon: Icons.payments_outlined,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                 ],
@@ -257,8 +256,11 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.calendar_month_outlined,
-                color: AppTheme.primaryTeal, size: 20),
+            const Icon(
+              Icons.calendar_month_outlined,
+              color: AppTheme.primaryTeal,
+              size: 20,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -276,8 +278,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
             if (_selectedDueDate != null)
               GestureDetector(
                 onTap: () => setState(() => _selectedDueDate = null),
-                child: const Icon(Icons.close,
-                    color: Colors.grey, size: 18),
+                child: const Icon(Icons.close, color: Colors.grey, size: 18),
               ),
           ],
         ),
@@ -301,21 +302,21 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
         ),
         child: _isSubmitting
             ? const SizedBox(
-          height: 20,
-          width: 20,
-          child: CircularProgressIndicator(
-            color: Colors.white,
-            strokeWidth: 2,
-          ),
-        )
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              )
             : Text(
-          'Save Debt Record',
-          style: GoogleFonts.inter(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
+                'Save Debt Record',
+                style: GoogleFonts.inter(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                ),
+              ),
       ),
     );
   }

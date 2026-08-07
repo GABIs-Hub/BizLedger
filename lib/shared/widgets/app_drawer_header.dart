@@ -20,10 +20,7 @@ class AppDrawerHeader extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppTheme.primaryTeal,
-            AppTheme.darkTeal,
-          ],
+          colors: [AppTheme.primaryTeal, AppTheme.darkTeal],
         ),
       ),
       child: Column(
@@ -50,20 +47,14 @@ class AppDrawerHeader extends StatelessWidget {
             businessName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTheme.brandFont(
-              fontSize: 26,
-              color: Colors.white,
-            ),
+            style: AppTheme.brandFont(fontSize: 26, color: Colors.white),
           ),
 
           const SizedBox(height: 6),
 
           Text(
             subtitle,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 14,
-            ),
+            style: const TextStyle(color: Colors.white70, fontSize: 14),
           ),
         ],
       ),

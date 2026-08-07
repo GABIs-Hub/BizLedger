@@ -25,7 +25,7 @@ class ReportRangeSelector extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: GestureDetector(
               onTap: () =>
-              ref.read(selectedReportRangeProvider.notifier).state = range,
+                  ref.read(selectedReportRangeProvider.notifier).state = range,
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(

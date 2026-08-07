@@ -19,8 +19,9 @@ extension ReportRangeLabel on ReportRange {
 }
 
 /// Which preset range is currently selected on the Reports screen.
-final selectedReportRangeProvider =
-StateProvider<ReportRange>((ref) => ReportRange.today);
+final selectedReportRangeProvider = StateProvider<ReportRange>(
+  (ref) => ReportRange.today,
+);
 
 /// Converts the selected enum into a concrete [start, end) DateTime pair.
 ///
@@ -39,7 +40,7 @@ final reportDateRangeProvider = Provider<(DateTime, DateTime)>((ref) {
     case ReportRange.today:
       return (today, today.add(const Duration(days: 1)));
     case ReportRange.thisWeek:
-    // DateTime.weekday: Monday = 1 ... Sunday = 7.
+      // DateTime.weekday: Monday = 1 ... Sunday = 7.
       final startOfWeek = today.subtract(Duration(days: today.weekday - 1));
       return (startOfWeek, today.add(const Duration(days: 1)));
     case ReportRange.thisMonth:
@@ -84,7 +85,10 @@ final netProfitForRangeProvider = Provider<AsyncValue<double>>((ref) {
     return const AsyncValue.loading();
   }
   if (grossProfitAsync.hasError) {
-    return AsyncValue.error(grossProfitAsync.error!, grossProfitAsync.stackTrace!);
+    return AsyncValue.error(
+      grossProfitAsync.error!,
+      grossProfitAsync.stackTrace!,
+    );
   }
   if (expensesAsync.hasError) {
     return AsyncValue.error(expensesAsync.error!, expensesAsync.stackTrace!);
@@ -97,22 +101,25 @@ final dailyRevenueForRangeProvider = StreamProvider<List<DailyAmount>>((ref) {
   return ref.watch(reportRepositoryProvider).watchDailyRevenue(start, end);
 });
 
-final topSellingProductsProvider =
-StreamProvider<List<ProductSalesSummary>>((ref) {
+final topSellingProductsProvider = StreamProvider<List<ProductSalesSummary>>((
+  ref,
+) {
   final (start, end) = ref.watch(reportDateRangeProvider);
-  return ref.watch(reportRepositoryProvider).watchTopSellingProducts(start, end);
+  return ref
+      .watch(reportRepositoryProvider)
+      .watchTopSellingProducts(start, end);
 });
 
 final expenseBreakdownProvider = StreamProvider<List<CategoryAmount>>((ref) {
   final (start, end) = ref.watch(reportDateRangeProvider);
-  return ref.watch(reportRepositoryProvider).watchExpenseBreakdownByCategory(start, end);
+  return ref
+      .watch(reportRepositoryProvider)
+      .watchExpenseBreakdownByCategory(start, end);
 });
 
 final grossProfitForDateRangeProvider =
-StreamProvider.family<double, (DateTime, DateTime)>((ref, range) {
-  final (start, end) = range;
+    StreamProvider.family<double, (DateTime, DateTime)>((ref, range) {
+      final (start, end) = range;
 
-  return ref
-      .watch(reportRepositoryProvider)
-      .watchGrossProfit(start, end);
-});
+      return ref.watch(reportRepositoryProvider).watchGrossProfit(start, end);
+    });

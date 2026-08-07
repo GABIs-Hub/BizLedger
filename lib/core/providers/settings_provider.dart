@@ -16,7 +16,7 @@ class BusinessNameNotifier extends StateNotifier<String> {
   final SettingsService _settingsService;
 
   BusinessNameNotifier(this._settingsService)
-      : super(_settingsService.businessName);
+    : super(_settingsService.businessName);
 
   Future<void> updateName(String newName) async {
     await _settingsService.saveBusinessName(newName);
@@ -25,10 +25,10 @@ class BusinessNameNotifier extends StateNotifier<String> {
 }
 
 final businessNameProvider =
-StateNotifierProvider<BusinessNameNotifier, String>((ref) {
-  final settingsService = ref.watch(settingsServiceProvider);
-  return BusinessNameNotifier(settingsService);
-});
+    StateNotifierProvider<BusinessNameNotifier, String>((ref) {
+      final settingsService = ref.watch(settingsServiceProvider);
+      return BusinessNameNotifier(settingsService);
+    });
 
 final isOnboardedProvider = Provider<bool>((ref) {
   return ref.watch(settingsServiceProvider).isOnboarded;

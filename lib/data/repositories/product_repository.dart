@@ -17,9 +17,11 @@ class ProductRepository {
   /// of products this makes no practical difference; it's still the
   /// more correct place for the filter to live once inventories grow.
   Stream<List<Product>> watchLowStockProducts() {
-    return (_db.select(_db.products)
-      ..where((p) => p.quantity.isSmallerOrEqual(p.threshold) &
-          p.quantity.isBiggerThanValue(0)))
+    return (_db.select(_db.products)..where(
+          (p) =>
+              p.quantity.isSmallerOrEqual(p.threshold) &
+              p.quantity.isBiggerThanValue(0),
+        ))
         .watch();
   }
 
@@ -45,22 +47,23 @@ class ProductRepository {
     final existing = await _findByNormalizedName(normalizedName);
 
     if (existing != null) {
-      throw Exception(
-        'A product named "${existing.name}" already exists.',
-      );
+      throw Exception('A product named "${existing.name}" already exists.');
     }
-    final id = await _db.into(_db.products).insert(
-      ProductsCompanion.insert(
-        name: name.trim(),
-        sellingPrice: sellingPrice,
-        costPrice: Value(costPrice),
-        quantity: quantity,
-        threshold: threshold,
-        category: Value(category),
-      ),
-    );
-    return (_db.select(_db.products)..where((p) => p.id.equals(id)))
-        .getSingle();
+    final id = await _db
+        .into(_db.products)
+        .insert(
+          ProductsCompanion.insert(
+            name: name.trim(),
+            sellingPrice: sellingPrice,
+            costPrice: Value(costPrice),
+            quantity: quantity,
+            threshold: threshold,
+            category: Value(category),
+          ),
+        );
+    return (_db.select(
+      _db.products,
+    )..where((p) => p.id.equals(id))).getSingle();
   }
 
   Future<void> updateProduct(Product product) async {
@@ -73,14 +76,12 @@ class ProductRepository {
     final existing = await _findByNormalizedName(_normalizeName(product.name));
 
     if (existing != null && existing.id != product.id) {
-      throw Exception(
-        'A product named "${existing.name}" already exists.',
-      );
+      throw Exception('A product named "${existing.name}" already exists.');
     }
 
-    await _db.update(_db.products).replace(
-      product.copyWith(name: _normalizeName(product.name)),
-    );
+    await _db
+        .update(_db.products)
+        .replace(product.copyWith(name: product.name.trim()));
   }
 
   Future<void> deleteProduct(int id) async {
@@ -108,14 +109,17 @@ class ProductRepository {
     if (amount <= 0) {
       throw ArgumentError('Stock reduction must be greater than zero.');
     }
-    final updated = await (_db.update(_db.products)
-          ..where((p) => p.id.equals(productId) &
-              p.quantity.isBiggerOrEqualValue(amount)))
-        .write(
-      ProductsCompanion.custom(
-        quantity: _db.products.quantity - Variable(amount),
-        ),
-    );
+    final updated =
+        await (_db.update(_db.products)..where(
+              (p) =>
+                  p.id.equals(productId) &
+                  p.quantity.isBiggerOrEqualValue(amount),
+            ))
+            .write(
+              ProductsCompanion.custom(
+                quantity: _db.products.quantity - Variable(amount),
+              ),
+            );
     if (updated != 1) {
       throw StateError('Insufficient stock or product not found.');
     }
@@ -125,8 +129,9 @@ class ProductRepository {
     if (amount <= 0) {
       throw ArgumentError('Stock addition must be greater than zero.');
     }
-    await (_db.update(_db.products)..where((p) => p.id.equals(productId)))
-        .write(
+    await (_db.update(
+      _db.products,
+    )..where((p) => p.id.equals(productId))).write(
       ProductsCompanion.custom(
         quantity: _db.products.quantity + Variable(amount),
       ),

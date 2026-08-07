@@ -8,7 +8,9 @@ class ExpenseRepository {
 
   Stream<List<Expense>> watchAllExpenses() {
     final query = _db.select(_db.expenses)
-      ..orderBy([(e) => OrderingTerm(expression: e.date, mode: OrderingMode.desc)]);
+      ..orderBy([
+        (e) => OrderingTerm(expression: e.date, mode: OrderingMode.desc),
+      ]);
     return query.watch();
   }
 
@@ -17,10 +19,14 @@ class ExpenseRepository {
     final startOfDay = DateTime(start.year, start.month, start.day);
     final endOfDay = startOfDay.add(const Duration(days: 1));
     return (_db.select(_db.expenses)
-      ..where((e) =>
-      e.date.isBiggerOrEqualValue(startOfDay) &
-      e.date.isSmallerThanValue(endOfDay))
-      ..orderBy([(e) => OrderingTerm(expression: e.date, mode: OrderingMode.desc)]))
+          ..where(
+            (e) =>
+                e.date.isBiggerOrEqualValue(startOfDay) &
+                e.date.isSmallerThanValue(endOfDay),
+          )
+          ..orderBy([
+            (e) => OrderingTerm(expression: e.date, mode: OrderingMode.desc),
+          ]))
         .watch();
   }
 
@@ -28,11 +34,13 @@ class ExpenseRepository {
     final start = DateTime.now();
     final startOfDay = DateTime(start.year, start.month, start.day);
     final endOfDay = startOfDay.add(const Duration(days: 1));
-    final todays = await (_db.select(_db.expenses)
-      ..where((e) =>
-      e.date.isBiggerOrEqualValue(startOfDay) &
-      e.date.isSmallerThanValue(endOfDay)))
-        .get();
+    final todays =
+        await (_db.select(_db.expenses)..where(
+              (e) =>
+                  e.date.isBiggerOrEqualValue(startOfDay) &
+                  e.date.isSmallerThanValue(endOfDay),
+            ))
+            .get();
     return todays.fold<double>(0.0, (sum, e) => sum + e.amount);
   }
 
@@ -48,15 +56,19 @@ class ExpenseRepository {
     String? description,
     String? paymentMethod,
   }) async {
-    final id = await _db.into(_db.expenses).insert(
-      ExpensesCompanion.insert(
-        amount: amount,
-        category: category,
-        description: Value(description),
-        paymentMethod: Value(paymentMethod),
-      ),
-    );
-    return (_db.select(_db.expenses)..where((e) => e.id.equals(id))).getSingle();
+    final id = await _db
+        .into(_db.expenses)
+        .insert(
+          ExpensesCompanion.insert(
+            amount: amount,
+            category: category,
+            description: Value(description),
+            paymentMethod: Value(paymentMethod),
+          ),
+        );
+    return (_db.select(
+      _db.expenses,
+    )..where((e) => e.id.equals(id))).getSingle();
   }
 
   Future<void> updateExpense(Expense expense) async {

@@ -69,9 +69,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _commitCurrentField(
-      OnboardingStep step,
-      OnboardingController controller,
-      ) {
+    OnboardingStep step,
+    OnboardingController controller,
+  ) {
     final text = _controllers[step]!.text;
     switch (step) {
       case OnboardingStep.businessName:
@@ -106,8 +106,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final state = ref.watch(onboardingControllerProvider);
     // Keep the visible TextField in sync with provider state whenever
     // we land on a step (covers back-navigation and first entry).
-    _controllers[state.currentStep]!.text =
-        _valueFor(state.data, state.currentStep);
+    _controllers[state.currentStep]!.text = _valueFor(
+      state.data,
+      state.currentStep,
+    );
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -169,20 +171,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                       child: _isSubmitting
                           ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
                           : Text(
-                        state.isLastStep ? 'Get Started' : 'Next',
-                        style: GoogleFonts.inter(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                              state.isLastStep ? 'Get Started' : 'Next',
+                              style: GoogleFonts.inter(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -288,11 +290,17 @@ class _StepCard extends StatelessWidget {
           decoration: InputDecoration(
             hintText: config.hint,
             hintStyle: GoogleFonts.inter(color: Colors.grey.shade400),
-            prefixIcon: Icon(config.icon, color: AppTheme.primaryTeal, size: 20),
+            prefixIcon: Icon(
+              config.icon,
+              color: AppTheme.primaryTeal,
+              size: 20,
+            ),
             filled: true,
             fillColor: Colors.white,
-            contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide.none,
@@ -303,8 +311,10 @@ class _StepCard extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide:
-              const BorderSide(color: AppTheme.primaryTeal, width: 1.5),
+              borderSide: const BorderSide(
+                color: AppTheme.primaryTeal,
+                width: 1.5,
+              ),
             ),
           ),
         ),

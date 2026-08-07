@@ -5,7 +5,7 @@ import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/expenses/providers/expense_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/expenses/screens/add_expenses_screen.dart';
-import  'package:bizledger/shared/widgets/app_drawer.dart';
+import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 
 class ExpensesScreen extends ConsumerWidget {
@@ -92,9 +92,9 @@ class ExpensesScreen extends ConsumerWidget {
                   ),
                   error: (error, stack) => Text(
                     'Error loading total',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.white70,
-                    ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
                   ),
                   data: (total) => Text(
                     total.toNaira,
@@ -169,9 +169,8 @@ class ExpensesScreen extends ConsumerWidget {
                         const SizedBox(height: 8),
                         Text(
                           'Record your first expense to track costs',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppTheme.secondaryText,
-                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppTheme.secondaryText),
                         ),
                       ],
                     ),
@@ -195,9 +194,7 @@ class ExpensesScreen extends ConsumerWidget {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => const AddExpenseScreen(),
-            ),
+            MaterialPageRoute(builder: (context) => const AddExpenseScreen()),
           );
         },
         backgroundColor: AppTheme.coral,
@@ -298,19 +295,19 @@ class ExpenseCard extends ConsumerWidget {
                       children: [
                         Text(
                           expense.category,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.primaryText,
-                          ),
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.primaryText,
+                              ),
                         ),
                         const SizedBox(height: 4),
                         Row(
                           children: [
                             Text(
                               dateFormat.format(expense.date),
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppTheme.secondaryText,
-                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: AppTheme.secondaryText),
                             ),
                             if (isToday) ...[
                               const SizedBox(width: 8),
@@ -325,12 +322,13 @@ class ExpenseCard extends ConsumerWidget {
                                 ),
                                 child: Text(
                                   'TODAY',
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: AppTheme.coral,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 0.5,
-                                  ),
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: AppTheme.coral,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: 0.5,
+                                      ),
                                 ),
                               ),
                             ],
@@ -340,9 +338,8 @@ class ExpenseCard extends ConsumerWidget {
                           const SizedBox(height: 4),
                           Text(
                             expense.description!,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppTheme.secondaryText,
-                            ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: AppTheme.secondaryText),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -375,11 +372,12 @@ class ExpenseCard extends ConsumerWidget {
                           ),
                           child: Text(
                             expense.paymentMethod!.toUpperCase(),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppTheme.secondaryText,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: AppTheme.secondaryText,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                ),
                           ),
                         ),
                       ],
@@ -429,7 +427,9 @@ class ExpenseCard extends ConsumerWidget {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('${expense.category} expense deleted'),
+                              content: Text(
+                                '${expense.category} expense deleted',
+                              ),
                               backgroundColor: AppTheme.coral,
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(

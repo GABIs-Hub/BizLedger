@@ -84,12 +84,14 @@ class OnboardingController extends StateNotifier<OnboardingControllerState> {
   Future<void> submit() async {
     final trimmedName = state.data.businessName.trim();
 
-    await _ref.read(businessProfileRepositoryProvider).saveProfile(
-      businessName: trimmedName,
-      businessCategory: _nullIfEmpty(state.data.businessCategory),
-      ownerName: _nullIfEmpty(state.data.ownerName),
-      businessType: _nullIfEmpty(state.data.businessField),
-    );
+    await _ref
+        .read(businessProfileRepositoryProvider)
+        .saveProfile(
+          businessName: trimmedName,
+          businessCategory: _nullIfEmpty(state.data.businessCategory),
+          ownerName: _nullIfEmpty(state.data.ownerName),
+          businessType: _nullIfEmpty(state.data.businessField),
+        );
 
     final settings = _ref.read(settingsServiceProvider);
     await settings.saveBusinessName(trimmedName);
@@ -103,6 +105,6 @@ class OnboardingController extends StateNotifier<OnboardingControllerState> {
 }
 
 final onboardingControllerProvider =
-StateNotifierProvider<OnboardingController, OnboardingControllerState>(
+    StateNotifierProvider<OnboardingController, OnboardingControllerState>(
       (ref) => OnboardingController(ref),
-);
+    );

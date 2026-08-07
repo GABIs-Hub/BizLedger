@@ -42,10 +42,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
         elevation: 0,
         title: Text(
           'Customer Debts',
-          style: GoogleFonts.montaga(
-            color: Colors.white,
-            fontSize: 20,
-          ),
+          style: GoogleFonts.montaga(color: Colors.white, fontSize: 20),
         ),
         bottom: TabBar(
           controller: _tabController,
@@ -105,9 +102,8 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
         ),
       ),
       child: totalUnpaid.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: Colors.white),
-        ),
+        loading: () =>
+            const Center(child: CircularProgressIndicator(color: Colors.white)),
         error: (e, _) => Text(
           'Could not load total',
           style: GoogleFonts.inter(color: Colors.white70),
@@ -117,10 +113,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
           children: [
             Text(
               'Total Outstanding',
-              style: GoogleFonts.inter(
-                color: Colors.white70,
-                fontSize: 13,
-              ),
+              style: GoogleFonts.inter(color: Colors.white70, fontSize: 13),
             ),
             const SizedBox(height: 4),
             Text(
@@ -142,10 +135,7 @@ class _DebtList extends ConsumerWidget {
   final StreamProvider<List<Debt>> provider;
   final bool isPaidList;
 
-  const _DebtList({
-    required this.provider,
-    required this.isPaidList,
-  });
+  const _DebtList({required this.provider, required this.isPaidList});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -189,10 +179,7 @@ class _DebtList extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             isPaidList ? 'No cleared debts yet' : 'No outstanding debts',
-            style: GoogleFonts.inter(
-              color: Colors.grey,
-              fontSize: 16,
-            ),
+            style: GoogleFonts.inter(color: Colors.grey, fontSize: 16),
           ),
         ],
       ),
@@ -231,10 +218,7 @@ class _DebtCard extends ConsumerWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
-            title: Text(
-              'Delete Debt?',
-              style: GoogleFonts.montaga(),
-            ),
+            title: Text('Delete Debt?', style: GoogleFonts.montaga()),
             content: Text(
               'This will permanently remove ${debt.customerName}\'s debt record.',
               style: GoogleFonts.inter(),
@@ -261,147 +245,160 @@ class _DebtCard extends ConsumerWidget {
       onDismissed: (direction) {
         notifier.deleteDebt(debt.id);
       },
-        child: GestureDetector(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => DebtDetailScreen(debt: debt)),
-          ),
-          child: Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+      child: GestureDetector(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => DebtDetailScreen(debt: debt)),
         ),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: AppTheme.softTeal,
-                  child: Text(
-                    debt.customerName[0].toUpperCase(),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: AppTheme.softTeal,
+                    child: Text(
+                      debt.customerName[0].toUpperCase(),
+                      style: GoogleFonts.montaga(
+                        color: AppTheme.primaryTeal,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          debt.customerName,
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                          ),
+                        ),
+                        Text(
+                          debt.description,
+                          style: GoogleFonts.inter(
+                            color: Colors.grey,
+                            fontSize: 12,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    debt.amount.toNaira,
                     style: GoogleFonts.montaga(
-                      color: AppTheme.primaryTeal,
+                      color: isPaidList ? Colors.green : AppTheme.coral,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        debt.customerName,
-                        style: GoogleFonts.inter(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                        ),
-                      ),
-                      Text(
-                        debt.description,
-                        style: GoogleFonts.inter(
-                          color: Colors.grey,
-                          fontSize: 12,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  debt.amount.toNaira,
-                  style: GoogleFonts.montaga(
-                    color: isPaidList ? Colors.green : AppTheme.coral,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Icon(Icons.calendar_today,
-                    size: 12, color: Colors.grey.shade400),
-                const SizedBox(width: 4),
-                Text(
-                  'Added: ${dateFormat.format(debt.dateCreated)}',
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    color: Colors.grey.shade400,
-                  ),
-                ),
-                if (debt.dateDue != null) ...[
-                  const SizedBox(width: 12),
-                  Icon(Icons.timer_outlined,
-                      size: 12, color: Colors.orange.shade300),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Due: ${dateFormat.format(debt.dateDue!)}',
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
-                      color: Colors.orange.shade400,
-                    ),
-                  ),
                 ],
-              ],
-            ),
-            if (!isPaidList) ...[
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () => notifier.markAsPaid(debt.id),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryTeal,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                  ),
-                  icon: const Icon(Icons.check, color: Colors.white, size: 16),
-                  label: Text(
-                    'Mark as Paid',
-                    style: GoogleFonts.inter(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
               ),
-            ],
-            if (isPaidList && debt.datePaid != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Row(
                 children: [
-                  const Icon(Icons.check_circle,
-                      size: 12, color: Colors.green),
+                  Icon(
+                    Icons.calendar_today,
+                    size: 12,
+                    color: Colors.grey.shade400,
+                  ),
                   const SizedBox(width: 4),
                   Text(
-                    'Paid on ${dateFormat.format(debt.datePaid!)}',
+                    'Added: ${dateFormat.format(debt.dateCreated)}',
                     style: GoogleFonts.inter(
                       fontSize: 11,
-                      color: Colors.green,
+                      color: Colors.grey.shade400,
                     ),
                   ),
+                  if (debt.dateDue != null) ...[
+                    const SizedBox(width: 12),
+                    Icon(
+                      Icons.timer_outlined,
+                      size: 12,
+                      color: Colors.orange.shade300,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Due: ${dateFormat.format(debt.dateDue!)}',
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        color: Colors.orange.shade400,
+                      ),
+                    ),
+                  ],
                 ],
               ),
+              if (!isPaidList) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => notifier.markAsPaid(debt.id),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryTeal,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                    icon: const Icon(
+                      Icons.check,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                    label: Text(
+                      'Mark as Paid',
+                      style: GoogleFonts.inter(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              if (isPaidList && debt.datePaid != null) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.check_circle,
+                      size: 12,
+                      color: Colors.green,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Paid on ${dateFormat.format(debt.datePaid!)}',
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        color: Colors.green,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
-          ],
+          ),
         ),
-        )
-      )
+      ),
     );
   }
 }

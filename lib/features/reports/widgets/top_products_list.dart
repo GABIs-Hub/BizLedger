@@ -20,15 +20,18 @@ class TopProductsList extends ConsumerWidget {
       error: (e, _) => const ReportEmptyMessage('Could not load products'),
       data: (products) {
         if (products.isEmpty) {
-          return const ReportEmptyMessage('No products sold in this period yet');
+          return const ReportEmptyMessage(
+            'No products sold in this period yet',
+          );
         }
 
         final topQuantity = products.first.quantitySold;
 
         return Column(
           children: products.map((product) {
-            final ratio =
-            topQuantity == 0 ? 0.0 : product.quantitySold / topQuantity;
+            final ratio = topQuantity == 0
+                ? 0.0
+                : product.quantitySold / topQuantity;
 
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
@@ -53,17 +56,15 @@ class TopProductsList extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           product.productName,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                       Text(
                         '${product.quantitySold} sold',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(color: AppTheme.secondaryText),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppTheme.secondaryText,
+                        ),
                       ),
                     ],
                   ),
@@ -74,8 +75,9 @@ class TopProductsList extends ConsumerWidget {
                       value: ratio,
                       minHeight: 6,
                       backgroundColor: AppTheme.border,
-                      valueColor:
-                      const AlwaysStoppedAnimation(AppTheme.primaryTeal),
+                      valueColor: const AlwaysStoppedAnimation(
+                        AppTheme.primaryTeal,
+                      ),
                     ),
                   ),
                 ],

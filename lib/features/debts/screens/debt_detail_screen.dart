@@ -45,8 +45,10 @@ class DebtDetailScreen extends ConsumerWidget {
                 child: CircularProgressIndicator(color: AppTheme.primaryTeal),
               ),
               error: (e, _) => Center(
-                child: Text('Could not load payments: $e',
-                    style: GoogleFonts.inter(color: AppTheme.coral)),
+                child: Text(
+                  'Could not load payments: $e',
+                  style: GoogleFonts.inter(color: AppTheme.coral),
+                ),
               ),
               data: (payments) {
                 if (payments.isEmpty) {
@@ -75,15 +77,17 @@ class DebtDetailScreen extends ConsumerWidget {
       floatingActionButton: outstandingAsync.maybeWhen(
         data: (outstanding) => outstanding > 0
             ? FloatingActionButton.extended(
-          onPressed: () => _showRecordPaymentSheet(context, outstanding),
-          backgroundColor: AppTheme.primaryTeal,
-          icon: const Icon(Icons.add, color: Colors.white),
-          label: Text(
-            'Record Payment',
-            style: GoogleFonts.inter(
-                color: Colors.white, fontWeight: FontWeight.w600),
-          ),
-        )
+                onPressed: () => _showRecordPaymentSheet(context, outstanding),
+                backgroundColor: AppTheme.primaryTeal,
+                icon: const Icon(Icons.add, color: Colors.white),
+                label: Text(
+                  'Record Payment',
+                  style: GoogleFonts.inter(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              )
             : null,
         orElse: () => null,
       ),
@@ -122,29 +126,44 @@ class _BalanceBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Original Debt',
-              style: GoogleFonts.inter(color: Colors.white70, fontSize: 13)),
-          Text(debt.amount.toNaira,
-              style: GoogleFonts.inter(
-                  color: Colors.white70,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            'Original Debt',
+            style: GoogleFonts.inter(color: Colors.white70, fontSize: 13),
+          ),
+          Text(
+            debt.amount.toNaira,
+            style: GoogleFonts.inter(
+              color: Colors.white70,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 16),
-          Text('Outstanding Balance',
-              style: GoogleFonts.inter(color: Colors.white70, fontSize: 13)),
+          Text(
+            'Outstanding Balance',
+            style: GoogleFonts.inter(color: Colors.white70, fontSize: 13),
+          ),
           const SizedBox(height: 2),
           outstandingAsync.when(
             loading: () => const SizedBox(
               height: 32,
               width: 32,
-              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+              child: CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2,
+              ),
             ),
-            error: (_, __) => Text('—',
-                style: GoogleFonts.montaga(color: Colors.white, fontSize: 28)),
+            error: (_, __) => Text(
+              '—',
+              style: GoogleFonts.montaga(color: Colors.white, fontSize: 28),
+            ),
             data: (v) => Text(
               v.toNaira,
               style: GoogleFonts.montaga(
-                  color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+                color: Colors.white,
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -167,9 +186,10 @@ class _PaymentTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2)),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Row(
@@ -178,7 +198,9 @@ class _PaymentTile extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-                color: AppTheme.softTeal, borderRadius: BorderRadius.circular(10)),
+              color: AppTheme.softTeal,
+              borderRadius: BorderRadius.circular(10),
+            ),
             child: const Icon(Icons.check, color: AppTheme.primaryTeal),
           ),
           const SizedBox(width: 12),
@@ -186,8 +208,10 @@ class _PaymentTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(payment.amount.toNaira,
-                    style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+                Text(
+                  payment.amount.toNaira,
+                  style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                ),
                 Text(
                   DateFormat('MMM d, yyyy · hh:mm a').format(payment.date),
                   style: GoogleFonts.inter(fontSize: 12, color: Colors.grey),
@@ -198,7 +222,9 @@ class _PaymentTile extends StatelessWidget {
                     child: Text(
                       payment.note!,
                       style: GoogleFonts.inter(
-                          fontSize: 12, color: Colors.grey.shade600),
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                   ),
               ],
@@ -237,13 +263,15 @@ class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSubmitting = true);
 
-    await ref.read(recordDebtPaymentProvider.notifier).recordPayment(
-      debtId: widget.debt.id,
-      amount: double.parse(_amountController.text.trim()),
-      note: _noteController.text.trim().isEmpty
-          ? null
-          : _noteController.text.trim(),
-    );
+    await ref
+        .read(recordDebtPaymentProvider.notifier)
+        .recordPayment(
+          debtId: widget.debt.id,
+          amount: double.parse(_amountController.text.trim()),
+          note: _noteController.text.trim().isEmpty
+              ? null
+              : _noteController.text.trim(),
+        );
 
     if (!mounted) return;
 
@@ -291,13 +319,17 @@ class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
           children: [
             Text('Record Payment', style: GoogleFonts.montaga(fontSize: 20)),
             const SizedBox(height: 4),
-            Text('Outstanding: ${widget.outstanding.toNaira}',
-                style: GoogleFonts.inter(color: Colors.grey)),
+            Text(
+              'Outstanding: ${widget.outstanding.toNaira}',
+              style: GoogleFonts.inter(color: Colors.grey),
+            ),
             const SizedBox(height: 20),
             TextFormField(
               controller: _amountController,
               autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
               ],
@@ -308,7 +340,8 @@ class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
               validator: (val) {
                 if (val == null || val.trim().isEmpty) return 'Enter an amount';
                 final parsed = double.tryParse(val.trim());
-                if (parsed == null || parsed <= 0) return 'Enter a valid amount';
+                if (parsed == null || parsed <= 0)
+                  return 'Enter a valid amount';
                 // A payment larger than what's actually owed is almost
                 // certainly a typo — better to catch it here than let
                 // the outstanding balance go negative silently.
@@ -332,17 +365,25 @@ class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
               height: 52,
               child: ElevatedButton(
                 onPressed: _isSubmitting ? null : _submit,
-                style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryTeal),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryTeal,
+                ),
                 child: _isSubmitting
                     ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                      color: Colors.white, strokeWidth: 2),
-                )
-                    : Text('Confirm Payment',
-                    style: GoogleFonts.inter(
-                        color: Colors.white, fontWeight: FontWeight.w600)),
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Text(
+                        'Confirm Payment',
+                        style: GoogleFonts.inter(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
               ),
             ),
           ],

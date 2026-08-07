@@ -48,7 +48,9 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
   CartNotifier() : super([]);
 
   void addProduct(Product product) {
-    final existingIndex = state.indexWhere((item) => item.product.id == product.id);
+    final existingIndex = state.indexWhere(
+      (item) => item.product.id == product.id,
+    );
     if (existingIndex >= 0) {
       final existing = state[existingIndex];
       state = [
@@ -111,7 +113,9 @@ class SaleActions {
   }
 }
 
-final saleItemsProvider =
-StreamProvider.family<List<SaleItem>, int>((ref, saleId) {
+final saleItemsProvider = StreamProvider.family<List<SaleItem>, int>((
+  ref,
+  saleId,
+) {
   return ref.watch(saleRepositoryProvider).watchItemsForSale(saleId);
 });

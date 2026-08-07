@@ -19,8 +19,10 @@ final debtPaymentRepositoryProvider = Provider<DebtPaymentRepository>((ref) {
 /// are different streams — Riverpod caches one stream per distinct
 /// [debtId] passed in, the same pattern [saleItemsProvider] already
 /// uses for per-sale line items.
-final debtPaymentsProvider =
-StreamProvider.family<List<DebtPayment>, int>((ref, debtId) {
+final debtPaymentsProvider = StreamProvider.family<List<DebtPayment>, int>((
+  ref,
+  debtId,
+) {
   return ref.watch(debtPaymentRepositoryProvider).watchPaymentsForDebt(debtId);
 });
 
@@ -29,8 +31,10 @@ StreamProvider.family<List<DebtPayment>, int>((ref, debtId) {
 /// because it derives from [debtPaymentsProvider] rather than querying
 /// independently — same "single source of truth" reasoning already
 /// used in dashboard_providers.dart.
-final outstandingBalanceProvider =
-Provider.family<AsyncValue<double>, Debt>((ref, debt) {
+final outstandingBalanceProvider = Provider.family<AsyncValue<double>, Debt>((
+  ref,
+  debt,
+) {
   final paymentsAsync = ref.watch(debtPaymentsProvider(debt.id));
   return paymentsAsync.whenData((payments) {
     final totalPaid = payments.fold<double>(0.0, (sum, p) => sum + p.amount);
@@ -50,19 +54,17 @@ class RecordDebtPaymentNotifier extends AsyncNotifier<void> {
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      await ref.read(debtPaymentRepositoryProvider).recordPayment(
-        debtId: debtId,
-        amount: amount,
-        note: note,
-      );
+      await ref
+          .read(debtPaymentRepositoryProvider)
+          .recordPayment(debtId: debtId, amount: amount, note: note);
     });
   }
 }
 
 final recordDebtPaymentProvider =
-AsyncNotifierProvider<RecordDebtPaymentNotifier, void>(
-  RecordDebtPaymentNotifier.new,
-);
+    AsyncNotifierProvider<RecordDebtPaymentNotifier, void>(
+      RecordDebtPaymentNotifier.new,
+    );
 
 final allDebtsProvider = StreamProvider<List<Debt>>((ref) {
   return ref.watch(debtRepositoryProvider).watchAllDebts();
@@ -79,7 +81,7 @@ final paidDebtsProvider = StreamProvider<List<Debt>>((ref) {
 final totalUnpaidAmountProvider = Provider<AsyncValue<double>>((ref) {
   final debtsAsync = ref.watch(unpaidDebtsProvider);
   return debtsAsync.whenData(
-        (debts) => debts.fold(0.0, (sum, d) => sum + d.amount),
+    (debts) => debts.fold(0.0, (sum, d) => sum + d.amount),
   );
 });
 
@@ -95,12 +97,14 @@ class AddDebtNotifier extends AsyncNotifier<void> {
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      await ref.read(debtRepositoryProvider).addDebt(
-        customerName: customerName,
-        amount: amount,
-        description: description,
-        dateDue: dateDue,
-      );
+      await ref
+          .read(debtRepositoryProvider)
+          .addDebt(
+            customerName: customerName,
+            amount: amount,
+            description: description,
+            dateDue: dateDue,
+          );
     });
   }
 
@@ -119,5 +123,6 @@ class AddDebtNotifier extends AsyncNotifier<void> {
   }
 }
 
-final addDebtNotifierProvider =
-AsyncNotifierProvider<AddDebtNotifier, void>(AddDebtNotifier.new);
+final addDebtNotifierProvider = AsyncNotifierProvider<AddDebtNotifier, void>(
+  AddDebtNotifier.new,
+);

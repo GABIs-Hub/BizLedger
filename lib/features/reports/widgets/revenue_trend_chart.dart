@@ -30,18 +30,27 @@ class RevenueTrendChart extends ConsumerWidget {
 
           // Guard against a flat/zero line — a maxY of 0 makes
           // fl_chart's internal scale calculations misbehave.
-          final highestDay =
-          daily.map((d) => d.amount).reduce((a, b) => a > b ? a : b);
+          final highestDay = daily
+              .map((d) => d.amount)
+              .reduce((a, b) => a > b ? a : b);
 
           return LineChart(
             LineChartData(
               gridData: const FlGridData(show: false),
               borderData: FlBorderData(show: false),
               titlesData: const FlTitlesData(
-                topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                topTitles: AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
               ),
               minY: 0,
               maxY: highestDay == 0 ? 1 : highestDay * 1.2,

@@ -61,7 +61,7 @@ class ExpenseBreakdownChart extends ConsumerWidget {
                         value: categories[i].amount,
                         color: _palette[i % _palette.length],
                         title:
-                        '${(categories[i].amount / safeTotal * 100).toStringAsFixed(0)}%',
+                            '${(categories[i].amount / safeTotal * 100).toStringAsFixed(0)}%',
                         radius: 60,
                         titleStyle: const TextStyle(
                           color: Colors.white,
@@ -98,10 +98,9 @@ class ExpenseBreakdownChart extends ConsumerWidget {
                     ),
                     Text(
                       category.amount.toNaira,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
