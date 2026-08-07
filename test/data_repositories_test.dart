@@ -106,49 +106,51 @@ void main() {
     },
   );
 
-  test('updating product details preserves quantity and rejects duplicate names', () async {
-    final bread = await products.createProduct(
-      name: 'Bread',
-      sellingPrice: 700,
-      costPrice: 500,
-      quantity: 20,
-      threshold: 5,
-    );
-    final milk = await products.createProduct(
-      name: 'Milk',
-      sellingPrice: 800,
-      costPrice: 600,
-      quantity: 12,
-      threshold: 3,
-    );
+  test(
+    'updating product details preserves quantity and rejects duplicate names',
+    () async {
+      final bread = await products.createProduct(
+        name: 'Bread',
+        sellingPrice: 700,
+        costPrice: 500,
+        quantity: 20,
+        threshold: 5,
+      );
+      final milk = await products.createProduct(
+        name: 'Milk',
+        sellingPrice: 800,
+        costPrice: 600,
+        quantity: 12,
+        threshold: 3,
+      );
 
-    await products.updateProduct(
-      bread.copyWith(
-        name: 'Whole Wheat Bread',
-        sellingPrice: 850,
-        costPrice: const Value<double?>(550),
-        threshold: 6,
-        category: 'Bakery',
-      ),
-    );
+      await products.updateProduct(
+        bread.copyWith(
+          name: 'Whole Wheat Bread',
+          sellingPrice: 850,
+          costPrice: const Value<double?>(550),
+          threshold: 6,
+          category: 'Bakery',
+        ),
+      );
 
-    final updated = await (database.select(database.products)
-          ..where((p) => p.id.equals(bread.id)))
-        .getSingle();
-    expect(updated.name, 'Whole Wheat Bread');
-    expect(updated.sellingPrice, 850);
-    expect(updated.costPrice, 550);
-    expect(updated.threshold, 6);
-    expect(updated.category, 'Bakery');
-    expect(updated.quantity, 20);
+      final updated = await (database.select(
+        database.products,
+      )..where((p) => p.id.equals(bread.id))).getSingle();
+      expect(updated.name, 'Whole Wheat Bread');
+      expect(updated.sellingPrice, 850);
+      expect(updated.costPrice, 550);
+      expect(updated.threshold, 6);
+      expect(updated.category, 'Bakery');
+      expect(updated.quantity, 20);
 
-    expect(
-      () => products.updateProduct(
-        milk.copyWith(name: ' whole wheat bread '),
-      ),
-      throwsA(isA<Exception>()),
-    );
-  });
+      expect(
+        () =>
+            products.updateProduct(milk.copyWith(name: ' whole wheat bread ')),
+        throwsA(isA<Exception>()),
+      );
+    },
+  );
 
   test('partial debt payments report the remaining balance', () async {
     final debt = await debts.addDebt(

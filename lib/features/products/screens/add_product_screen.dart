@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
@@ -275,7 +275,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           }
 
                           if (cost < 0 || (cost == 0 && !_isEditing)) {
-                            return _isEditing ? 'Cannot be negative' : 'Must be > 0';
+                            return _isEditing
+                                ? 'Cannot be negative'
+                                : 'Must be > 0';
                           }
 
                           return null;
