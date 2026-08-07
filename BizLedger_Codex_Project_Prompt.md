@@ -674,13 +674,14 @@ Fix the layout without changing the overall visual identity.
 
 # 14. Sales Sort
 
-The sales screen currently has a filter/sort icon whose callback is effectively a stub:
+The Sales screen now exposes sorting through its filter/sort icon. The
+selected sort is provider-backed and the original source list is not mutated.
 
 ```dart
 // TODO
 ```
 
-Implement useful sorting.
+Implemented options:
 
 At minimum consider:
 
@@ -1174,6 +1175,7 @@ The following functionality is currently implemented and should be preserved:
 - Credit sales with customer names and optional part payments.
 - Direct sale-quantity editing with positive-integer and available-stock
   validation while retaining increment/decrement controls.
+- Reactive Sales sorting by newest, oldest, highest amount, and lowest amount.
 - Direct validation for sale quantities and available stock at persistence time.
 - Below-cost sale confirmation showing per-product and total expected loss.
 - Gross profit and net profit calculations based on sale-time cost snapshots.
