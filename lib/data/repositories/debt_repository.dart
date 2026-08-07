@@ -21,9 +21,18 @@ class DebtRepository {
   }
 
   Future<double> getTotalUnpaidAmount() async {
-    final unpaid =
-    await (_db.select(_db.debts)..where((d) => d.isPaid.equals(false))).get();
-    return unpaid.fold<double>(0.0, (sum, e) => sum + e.amount);
+    final debts =
+        await (_db.select(_db.debts)..where((d) => d.isPaid.equals(false))).get();
+    final payments = await _db.select(_db.debtPayments).get();
+    final paidByDebt = <int, double>{};
+    for (final payment in payments) {
+      paidByDebt[payment.debtId] =
+          (paidByDebt[payment.debtId] ?? 0) + payment.amount;
+    }
+    return debts.fold<double>(0, (sum, debt) {
+      final outstanding = debt.amount - (paidByDebt[debt.id] ?? 0);
+      return sum + (outstanding > 0 ? outstanding : 0);
+    });
   }
 
   Future<Debt> addDebt({

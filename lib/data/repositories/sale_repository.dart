@@ -74,6 +74,13 @@ class SaleRepository {
     }
 
     final total = items.fold(0.0, (sum, item) => sum + item.subtotal);
+    if (items.any((item) => item.quantity <= 0)) {
+      throw ArgumentError('Sale quantities must be greater than zero.');
+    }
+    if (partPaymentAmount != null &&
+        (partPaymentAmount <= 0 || partPaymentAmount > total)) {
+      throw ArgumentError('Part payment must be greater than zero and no more than the sale total.');
+    }
 
     return _db.transaction(() async {
       final saleId = await _db.into(_db.sales).insert(
@@ -92,15 +99,21 @@ class SaleRepository {
             productName: item.product.name,
             quantity: item.quantity,
             sellingPrice: item.product.sellingPrice,
+            costPrice: Value(item.product.costPrice),
           ),
         );
 
-        await (_db.update(_db.products)..where((p) => p.id.equals(item.product.id)))
+        final updated = await (_db.update(_db.products)
+              ..where((p) => p.id.equals(item.product.id) &
+                  p.quantity.isBiggerOrEqualValue(item.quantity)))
             .write(
           ProductsCompanion.custom(
             quantity: _db.products.quantity - Variable(item.quantity),
-          ),
-        );
+            ),
+          );
+        if (updated != 1) {
+          throw StateError('Insufficient stock for ${item.product.name}.');
+        }
       }
 
       if (paymentType == 'credit') {

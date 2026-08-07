@@ -339,8 +339,11 @@ late final GeneratedColumn<int> quantity = GeneratedColumn<int>('quantity', alia
 static const VerificationMeta _sellingPriceMeta = const VerificationMeta('sellingPrice');
 @override
 late final GeneratedColumn<double> sellingPrice = GeneratedColumn<double>('selling_price', aliasedName, false, type: DriftSqlType.double, requiredDuringInsert: true);
+static const VerificationMeta _costPriceMeta = const VerificationMeta('costPrice');
 @override
-List<GeneratedColumn> get $columns => [id, saleId, productId, productName, quantity, sellingPrice];
+late final GeneratedColumn<double> costPrice = GeneratedColumn<double>('cost_price', aliasedName, true, type: DriftSqlType.double, requiredDuringInsert: false);
+@override
+List<GeneratedColumn> get $columns => [id, saleId, productId, productName, quantity, sellingPrice, costPrice];
 @override
 String get aliasedName => _alias ?? actualTableName;
 @override
@@ -371,12 +374,15 @@ if (data.containsKey('selling_price')) {
 context.handle(_sellingPriceMeta, sellingPrice.isAcceptableOrUnknown(data['selling_price']!, _sellingPriceMeta));} else if (isInserting) {
 context.missing(_sellingPriceMeta);
 }
+if (data.containsKey('cost_price')) {
+context.handle(_costPriceMeta, costPrice.isAcceptableOrUnknown(data['cost_price']!, _costPriceMeta));
+}
 return context;
 }
 @override
 Set<GeneratedColumn> get $primaryKey => {id};
 @override SaleItem map(Map<String, dynamic> data, {String? tablePrefix})  {
-final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';return SaleItem(id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!, saleId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}sale_id'])!, productId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}product_id'])!, productName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}product_name'])!, quantity: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantity'])!, sellingPrice: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}selling_price'])!, );
+final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';return SaleItem(id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!, saleId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}sale_id'])!, productId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}product_id'])!, productName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}product_name'])!, quantity: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}quantity'])!, sellingPrice: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}selling_price'])!, costPrice: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}cost_price']), );
 }
 @override
 $SaleItemsTable createAlias(String alias) {
@@ -388,7 +394,8 @@ final int productId;
 final String productName;
 final int quantity;
 final double sellingPrice;
-const SaleItem({required this.id, required this.saleId, required this.productId, required this.productName, required this.quantity, required this.sellingPrice});@override
+final double? costPrice;
+const SaleItem({required this.id, required this.saleId, required this.productId, required this.productName, required this.quantity, required this.sellingPrice, this.costPrice});@override
 Map<String, Expression> toColumns(bool nullToAbsent) {
 final map = <String, Expression> {};map['id'] = Variable<int>(id);
 map['sale_id'] = Variable<int>(saleId);
@@ -396,26 +403,27 @@ map['product_id'] = Variable<int>(productId);
 map['product_name'] = Variable<String>(productName);
 map['quantity'] = Variable<int>(quantity);
 map['selling_price'] = Variable<double>(sellingPrice);
+if (!nullToAbsent || costPrice != null) { map['cost_price'] = Variable<double>(costPrice); }
 return map; 
 }
 SaleItemsCompanion toCompanion(bool nullToAbsent) {
-return SaleItemsCompanion(id: Value(id),saleId: Value(saleId),productId: Value(productId),productName: Value(productName),quantity: Value(quantity),sellingPrice: Value(sellingPrice),);
+return SaleItemsCompanion(id: Value(id),saleId: Value(saleId),productId: Value(productId),productName: Value(productName),quantity: Value(quantity),sellingPrice: Value(sellingPrice),costPrice: Value(costPrice),);
 }
 factory SaleItem.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
 serializer ??= driftRuntimeOptions.defaultSerializer;
-return SaleItem(id: serializer.fromJson<int>(json['id']),saleId: serializer.fromJson<int>(json['saleId']),productId: serializer.fromJson<int>(json['productId']),productName: serializer.fromJson<String>(json['productName']),quantity: serializer.fromJson<int>(json['quantity']),sellingPrice: serializer.fromJson<double>(json['sellingPrice']),);}
+return SaleItem(id: serializer.fromJson<int>(json['id']),saleId: serializer.fromJson<int>(json['saleId']),productId: serializer.fromJson<int>(json['productId']),productName: serializer.fromJson<String>(json['productName']),quantity: serializer.fromJson<int>(json['quantity']),sellingPrice: serializer.fromJson<double>(json['sellingPrice']),costPrice: serializer.fromJson<double?>(json['costPrice']),);}
 @override Map<String, dynamic> toJson({ValueSerializer? serializer}) {
 serializer ??= driftRuntimeOptions.defaultSerializer;
 return <String, dynamic>{
-'id': serializer.toJson<int>(id),'saleId': serializer.toJson<int>(saleId),'productId': serializer.toJson<int>(productId),'productName': serializer.toJson<String>(productName),'quantity': serializer.toJson<int>(quantity),'sellingPrice': serializer.toJson<double>(sellingPrice),};}SaleItem copyWith({int? id,int? saleId,int? productId,String? productName,int? quantity,double? sellingPrice}) => SaleItem(id: id ?? this.id,saleId: saleId ?? this.saleId,productId: productId ?? this.productId,productName: productName ?? this.productName,quantity: quantity ?? this.quantity,sellingPrice: sellingPrice ?? this.sellingPrice,);SaleItem copyWithCompanion(SaleItemsCompanion data) {
+'id': serializer.toJson<int>(id),'saleId': serializer.toJson<int>(saleId),'productId': serializer.toJson<int>(productId),'productName': serializer.toJson<String>(productName),'quantity': serializer.toJson<int>(quantity),'sellingPrice': serializer.toJson<double>(sellingPrice),'costPrice': serializer.toJson<double?>(costPrice),};}SaleItem copyWith({int? id,int? saleId,int? productId,String? productName,int? quantity,double? sellingPrice,Value<double?> costPrice = const Value.absent()}) => SaleItem(id: id ?? this.id,saleId: saleId ?? this.saleId,productId: productId ?? this.productId,productName: productName ?? this.productName,quantity: quantity ?? this.quantity,sellingPrice: sellingPrice ?? this.sellingPrice,costPrice: costPrice.present ? costPrice.value : this.costPrice,);SaleItem copyWithCompanion(SaleItemsCompanion data) {
 return SaleItem(
-id: data.id.present ? data.id.value : this.id,saleId: data.saleId.present ? data.saleId.value : this.saleId,productId: data.productId.present ? data.productId.value : this.productId,productName: data.productName.present ? data.productName.value : this.productName,quantity: data.quantity.present ? data.quantity.value : this.quantity,sellingPrice: data.sellingPrice.present ? data.sellingPrice.value : this.sellingPrice,);
+id: data.id.present ? data.id.value : this.id,saleId: data.saleId.present ? data.saleId.value : this.saleId,productId: data.productId.present ? data.productId.value : this.productId,productName: data.productName.present ? data.productName.value : this.productName,quantity: data.quantity.present ? data.quantity.value : this.quantity,sellingPrice: data.sellingPrice.present ? data.sellingPrice.value : this.sellingPrice,costPrice: data.costPrice.present ? data.costPrice.value : this.costPrice,);
 }
 @override
 String toString() {return (StringBuffer('SaleItem(')..write('id: $id, ')..write('saleId: $saleId, ')..write('productId: $productId, ')..write('productName: $productName, ')..write('quantity: $quantity, ')..write('sellingPrice: $sellingPrice')..write(')')).toString();}
 @override
- int get hashCode => Object.hash(id, saleId, productId, productName, quantity, sellingPrice);@override
-bool operator ==(Object other) => identical(this, other) || (other is SaleItem && other.id == this.id && other.saleId == this.saleId && other.productId == this.productId && other.productName == this.productName && other.quantity == this.quantity && other.sellingPrice == this.sellingPrice);
+ int get hashCode => Object.hash(id, saleId, productId, productName, quantity, sellingPrice, costPrice);@override
+bool operator ==(Object other) => identical(this, other) || (other is SaleItem && other.id == this.id && other.saleId == this.saleId && other.productId == this.productId && other.productName == this.productName && other.quantity == this.quantity && other.sellingPrice == this.sellingPrice && other.costPrice == this.costPrice);
 }class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
 final Value<int> id;
 final Value<int> saleId;
@@ -423,18 +431,20 @@ final Value<int> productId;
 final Value<String> productName;
 final Value<int> quantity;
 final Value<double> sellingPrice;
-const SaleItemsCompanion({this.id = const Value.absent(),this.saleId = const Value.absent(),this.productId = const Value.absent(),this.productName = const Value.absent(),this.quantity = const Value.absent(),this.sellingPrice = const Value.absent(),});
-SaleItemsCompanion.insert({this.id = const Value.absent(),required int saleId,required int productId,required String productName,required int quantity,required double sellingPrice,}): saleId = Value(saleId), productId = Value(productId), productName = Value(productName), quantity = Value(quantity), sellingPrice = Value(sellingPrice);
+final Value<double?> costPrice;
+const SaleItemsCompanion({this.id = const Value.absent(),this.saleId = const Value.absent(),this.productId = const Value.absent(),this.productName = const Value.absent(),this.quantity = const Value.absent(),this.sellingPrice = const Value.absent(),this.costPrice = const Value.absent(),});
+SaleItemsCompanion.insert({this.id = const Value.absent(),required int saleId,required int productId,required String productName,required int quantity,required double sellingPrice,this.costPrice = const Value.absent(),}): saleId = Value(saleId), productId = Value(productId), productName = Value(productName), quantity = Value(quantity), sellingPrice = Value(sellingPrice);
 static Insertable<SaleItem> custom({Expression<int>? id, 
 Expression<int>? saleId, 
 Expression<int>? productId, 
 Expression<String>? productName, 
 Expression<int>? quantity, 
 Expression<double>? sellingPrice, 
+Expression<double>? costPrice,
 }) {
-return RawValuesInsertable({if (id != null)'id': id,if (saleId != null)'sale_id': saleId,if (productId != null)'product_id': productId,if (productName != null)'product_name': productName,if (quantity != null)'quantity': quantity,if (sellingPrice != null)'selling_price': sellingPrice,});
-}SaleItemsCompanion copyWith({Value<int>? id, Value<int>? saleId, Value<int>? productId, Value<String>? productName, Value<int>? quantity, Value<double>? sellingPrice}) {
-return SaleItemsCompanion(id: id ?? this.id,saleId: saleId ?? this.saleId,productId: productId ?? this.productId,productName: productName ?? this.productName,quantity: quantity ?? this.quantity,sellingPrice: sellingPrice ?? this.sellingPrice,);
+return RawValuesInsertable({if (id != null)'id': id,if (saleId != null)'sale_id': saleId,if (productId != null)'product_id': productId,if (productName != null)'product_name': productName,if (quantity != null)'quantity': quantity,if (sellingPrice != null)'selling_price': sellingPrice,if (costPrice != null)'cost_price': costPrice,});
+}SaleItemsCompanion copyWith({Value<int>? id, Value<int>? saleId, Value<int>? productId, Value<String>? productName, Value<int>? quantity, Value<double>? sellingPrice, Value<double?>? costPrice}) {
+return SaleItemsCompanion(id: id ?? this.id,saleId: saleId ?? this.saleId,productId: productId ?? this.productId,productName: productName ?? this.productName,quantity: quantity ?? this.quantity,sellingPrice: sellingPrice ?? this.sellingPrice,costPrice: costPrice ?? this.costPrice,);
 }
 @override
 Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -450,6 +460,8 @@ if (quantity.present) {
 map['quantity'] = Variable<int>(quantity.value);}
 if (sellingPrice.present) {
 map['selling_price'] = Variable<double>(sellingPrice.value);}
+if (costPrice.present) {
+map['cost_price'] = Variable<double>(costPrice.value);}
 return map; 
 }
 @override

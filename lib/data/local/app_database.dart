@@ -58,6 +58,9 @@ class SaleItems extends Table {
   TextColumn get productName => text()();
   IntColumn get quantity => integer()();
   RealColumn get sellingPrice => real()(); // unit price at time of sale
+  /// Nullable for backwards compatibility with pre-snapshot rows. New sales
+  /// must always write the product cost that applied at checkout.
+  RealColumn get costPrice => real().nullable()();
 }
 
 class Expenses extends Table {
@@ -150,7 +153,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   /// `onCreate` runs for a brand-new install — there's no prior schema
   /// to reconcile, so it just builds everything.
@@ -184,6 +187,9 @@ class AppDatabase extends _$AppDatabase {
         await m.deleteTable('debts');
 
         await m.createAll();
+      }
+      if (from >= 2 && from < 3) {
+        await m.addColumn(saleItems, saleItems.costPrice);
       }
     },
   );

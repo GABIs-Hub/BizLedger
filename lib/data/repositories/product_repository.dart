@@ -18,7 +18,8 @@ class ProductRepository {
   /// more correct place for the filter to live once inventories grow.
   Stream<List<Product>> watchLowStockProducts() {
     return (_db.select(_db.products)
-      ..where((p) => p.quantity.isSmallerOrEqualValue(p.threshold as int)))
+      ..where((p) => p.quantity.isSmallerOrEqual(p.threshold) &
+          p.quantity.isBiggerThanValue(0)))
         .watch();
   }
 
@@ -30,7 +31,18 @@ class ProductRepository {
     required int threshold,
     String category = 'General',
   }) async {
-    final existing = await findByName(name);
+    final normalizedName = _normalizeName(name);
+    if (normalizedName.isEmpty) {
+      throw ArgumentError('Product name is required.');
+    }
+    _validateProductValues(
+      sellingPrice: sellingPrice,
+      costPrice: costPrice,
+      quantity: quantity,
+      threshold: threshold,
+    );
+
+    final existing = await _findByNormalizedName(normalizedName);
 
     if (existing != null) {
       throw Exception(
@@ -39,7 +51,7 @@ class ProductRepository {
     }
     final id = await _db.into(_db.products).insert(
       ProductsCompanion.insert(
-        name: name,
+        name: name.trim(),
         sellingPrice: sellingPrice,
         costPrice: Value(costPrice),
         quantity: quantity,
@@ -52,7 +64,13 @@ class ProductRepository {
   }
 
   Future<void> updateProduct(Product product) async {
-    final existing = await findByName(product.name);
+    _validateProductValues(
+      sellingPrice: product.sellingPrice,
+      costPrice: product.costPrice,
+      quantity: product.quantity,
+      threshold: product.threshold,
+    );
+    final existing = await _findByNormalizedName(_normalizeName(product.name));
 
     if (existing != null && existing.id != product.id) {
       throw Exception(
@@ -60,7 +78,9 @@ class ProductRepository {
       );
     }
 
-    await _db.update(_db.products).replace(product);
+    await _db.update(_db.products).replace(
+      product.copyWith(name: _normalizeName(product.name)),
+    );
   }
 
   Future<void> deleteProduct(int id) async {
@@ -85,15 +105,26 @@ class ProductRepository {
   /// write landed last would silently overwrite the other's decrement.
   /// An atomic SQL expression can't lose an update that way.
   Future<void> reduceStock(int productId, int amount) async {
-    await (_db.update(_db.products)..where((p) => p.id.equals(productId)))
+    if (amount <= 0) {
+      throw ArgumentError('Stock reduction must be greater than zero.');
+    }
+    final updated = await (_db.update(_db.products)
+          ..where((p) => p.id.equals(productId) &
+              p.quantity.isBiggerOrEqualValue(amount)))
         .write(
       ProductsCompanion.custom(
         quantity: _db.products.quantity - Variable(amount),
-      ),
+        ),
     );
+    if (updated != 1) {
+      throw StateError('Insufficient stock or product not found.');
+    }
   }
 
   Future<void> addStock(int productId, int amount) async {
+    if (amount <= 0) {
+      throw ArgumentError('Stock addition must be greater than zero.');
+    }
     await (_db.update(_db.products)..where((p) => p.id.equals(productId)))
         .write(
       ProductsCompanion.custom(
@@ -101,19 +132,30 @@ class ProductRepository {
       ),
     );
   }
-}
 
-Future<Product?> findByName(String name) async {
-  final normalized = name.trim().toLowerCase();
+  String _normalizeName(String name) => name.trim().toLowerCase();
 
-  var _db; //FIX THIS: _db is not defined in this context. You need to pass the database instance to this function or make it a method of ProductRepository.
-  final products = await _db.select(_db.products).get();
-
-  for (final product in products) {
-    if (product.name.trim().toLowerCase() == normalized) {
-      return product;
+  Future<Product?> _findByNormalizedName(String normalizedName) async {
+    final products = await _db.select(_db.products).get();
+    for (final product in products) {
+      if (_normalizeName(product.name) == normalizedName) {
+        return product;
+      }
     }
+    return null;
   }
 
-  return null;
+  void _validateProductValues({
+    required double sellingPrice,
+    required double? costPrice,
+    required int quantity,
+    required int threshold,
+  }) {
+    if (sellingPrice < 0 || (costPrice != null && costPrice < 0)) {
+      throw ArgumentError('Prices cannot be negative.');
+    }
+    if (quantity < 0 || threshold < 0) {
+      throw ArgumentError('Stock and threshold cannot be negative.');
+    }
+  }
 }

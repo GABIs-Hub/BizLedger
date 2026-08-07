@@ -36,6 +36,17 @@ class DebtPaymentRepository {
     String? note,
   }) async {
     await _db.transaction(() async {
+      if (amount <= 0) {
+        throw ArgumentError('Payment amount must be greater than zero.');
+      }
+      final debt = await (_db.select(_db.debts)
+            ..where((d) => d.id.equals(debtId)))
+          .getSingle();
+      final paidBefore = await getTotalPaid(debtId);
+      if (paidBefore + amount > debt.amount) {
+        throw ArgumentError('Payment cannot exceed the outstanding balance.');
+      }
+
       await _db.into(_db.debtPayments).insert(
         DebtPaymentsCompanion.insert(
           debtId: debtId,
@@ -43,10 +54,6 @@ class DebtPaymentRepository {
           note: Value(note),
         ),
       );
-
-      final debt = await (_db.select(_db.debts)
-        ..where((d) => d.id.equals(debtId)))
-          .getSingle();
 
       final totalPaid = await getTotalPaid(debtId);
 
@@ -62,6 +69,23 @@ class DebtPaymentRepository {
   }
 
   Future<void> deletePayment(int paymentId) async {
-    await (_db.delete(_db.debtPayments)..where((p) => p.id.equals(paymentId))).go();
+    await _db.transaction(() async {
+      final payment = await (_db.select(_db.debtPayments)
+            ..where((p) => p.id.equals(paymentId)))
+          .getSingle();
+      await (_db.delete(_db.debtPayments)..where((p) => p.id.equals(paymentId))).go();
+
+      final debt = await (_db.select(_db.debts)
+            ..where((d) => d.id.equals(payment.debtId)))
+          .getSingle();
+      final totalPaid = await getTotalPaid(debt.id);
+      final isPaid = totalPaid >= debt.amount;
+      await (_db.update(_db.debts)..where((d) => d.id.equals(debt.id))).write(
+        DebtsCompanion(
+          isPaid: Value(isPaid),
+          datePaid: Value(isPaid ? DateTime.now() : null),
+        ),
+      );
+    });
   }
 }
