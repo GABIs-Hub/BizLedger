@@ -579,7 +579,8 @@ Do not "fix" this by merely making two formulas look similar. Trace the source d
 
 # 11. Existing Navigation Problem
 
-There is a known architecture issue.
+There was a known architecture issue, partially addressed by routing the
+Dashboard's Recent Sales "See all" action through the shell tab state.
 
 The application has:
 
@@ -612,7 +613,10 @@ MainShell
 
 Bottom navigation destinations should resolve through the shell rather than being independently pushed copies of the same tab destinations.
 
-Be careful with drawer destinations because they are legitimate secondary routes and should retain normal back navigation.
+Be careful with drawer destinations because they are legitimate secondary
+routes and should retain normal back navigation. The standalone `/sales`
+route remains a legacy route to review before declaring shell navigation fully
+complete.
 
 ---
 
@@ -645,7 +649,8 @@ The intended UX:
 
 Do not break Android back navigation or iOS back-swipe behavior.
 
-This is now implemented through the reusable `AppRouteLeading` widget. It
+The back-button portion is now implemented through the reusable
+`AppRouteLeading` widget. It
 shows a back button when the current route can pop and a menu button at the
 root of a drawer-backed section, avoiding competing leading icons.
 
@@ -1200,8 +1205,8 @@ the current product backlog, ordered by impact on correctness and usability.
 
 6. **MainShell navigation cleanup.** Prevent pushed copies of primary screens
    from leaving bottom-navigation state disconnected from the visible route.
-7. **Consistent back-button behavior.** Secondary routes must reliably expose
-   back navigation while preserving drawer access and platform gestures.
+7. **Navigation regression verification.** Exercise shell tabs, pushed drawer
+   routes, Android back, and iOS back-swipe behavior on supported devices.
 8. **Dashboard collapsed-header layout fix.** Prevent the title from colliding
    with the leading menu icon.
 9. **Sales sorting.** Implement newest, oldest, highest amount, and lowest

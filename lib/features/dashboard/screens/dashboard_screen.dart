@@ -5,9 +5,9 @@ import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/providers/settings_provider.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
+import 'package:bizledger/shared/providers/navigation_provider.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/dashboard/providers/dashboard_providers.dart';
-import 'package:bizledger/features/sales/screens/sales_screen.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
 import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:bizledger/core/utils/date_range.dart';
@@ -134,10 +134,8 @@ class DashboardScreen extends ConsumerWidget {
                     const SizedBox(height: 24),
                     _SectionHeader(
                       title: 'Recent Sales',
-                      onSeeAll: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const SalesScreen()),
-                      ),
+                      onSeeAll: () =>
+                          ref.read(selectedTabIndexProvider.notifier).state = 0,
                     ),
                     const SizedBox(height: 8),
                     Consumer(
