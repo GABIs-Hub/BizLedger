@@ -28,31 +28,34 @@ void main() {
     await database.close();
   });
 
-  test('sale snapshots cost and selling price and reduces stock atomically', () async {
-    final product = await products.createProduct(
-      name: 'Bread',
-      sellingPrice: 700,
-      costPrice: 500,
-      quantity: 20,
-      threshold: 5,
-    );
+  test(
+    'sale snapshots cost and selling price and reduces stock atomically',
+    () async {
+      final product = await products.createProduct(
+        name: 'Bread',
+        sellingPrice: 700,
+        costPrice: 500,
+        quantity: 20,
+        threshold: 5,
+      );
 
-    final sale = await sales.createSale(
-      items: [CartItem(product: product, quantity: 3)],
-      paymentType: 'cash',
-    );
+      final sale = await sales.createSale(
+        items: [CartItem(product: product, quantity: 3)],
+        paymentType: 'cash',
+      );
 
-    final savedProduct = await (database.select(database.products)
-          ..where((p) => p.id.equals(product.id)))
-        .getSingle();
-    final item = await (database.select(database.saleItems)
-          ..where((i) => i.saleId.equals(sale.id)))
-        .getSingle();
+      final savedProduct = await (database.select(
+        database.products,
+      )..where((p) => p.id.equals(product.id))).getSingle();
+      final item = await (database.select(
+        database.saleItems,
+      )..where((i) => i.saleId.equals(sale.id))).getSingle();
 
-    expect(savedProduct.quantity, 17);
-    expect(item.sellingPrice, 700);
-    expect(item.costPrice, 500);
-  });
+      expect(savedProduct.quantity, 17);
+      expect(item.sellingPrice, 700);
+      expect(item.costPrice, 500);
+    },
+  );
 
   test('sale fails and rolls back when stock is insufficient', () async {
     final product = await products.createProduct(
@@ -73,28 +76,75 @@ void main() {
 
     expect(await database.select(database.sales).get(), isEmpty);
     expect(await database.select(database.saleItems).get(), isEmpty);
-    final savedProduct = await (database.select(database.products)
-          ..where((p) => p.id.equals(product.id)))
-        .getSingle();
+    final savedProduct = await (database.select(
+      database.products,
+    )..where((p) => p.id.equals(product.id))).getSingle();
     expect(savedProduct.quantity, 2);
   });
 
-  test('product names are unique regardless of capitalization and whitespace', () async {
-    await products.createProduct(
-      name: '  Bread ',
-      sellingPrice: 700,
-      costPrice: 500,
-      quantity: 10,
-      threshold: 2,
-    );
-
-    expect(
-      () => products.createProduct(
-        name: 'BREAD',
-        sellingPrice: 750,
+  test(
+    'product names are unique regardless of capitalization and whitespace',
+    () async {
+      await products.createProduct(
+        name: '  Bread ',
+        sellingPrice: 700,
         costPrice: 500,
         quantity: 10,
         threshold: 2,
+      );
+
+      expect(
+        () => products.createProduct(
+          name: 'BREAD',
+          sellingPrice: 750,
+          costPrice: 500,
+          quantity: 10,
+          threshold: 2,
+        ),
+        throwsA(isA<Exception>()),
+      );
+    },
+  );
+
+  test('updating product details preserves quantity and rejects duplicate names', () async {
+    final bread = await products.createProduct(
+      name: 'Bread',
+      sellingPrice: 700,
+      costPrice: 500,
+      quantity: 20,
+      threshold: 5,
+    );
+    final milk = await products.createProduct(
+      name: 'Milk',
+      sellingPrice: 800,
+      costPrice: 600,
+      quantity: 12,
+      threshold: 3,
+    );
+
+    await products.updateProduct(
+      bread.copyWith(
+        name: 'Whole Wheat Bread',
+        sellingPrice: 850,
+        costPrice: const Value<double?>(550),
+        threshold: 6,
+        category: 'Bakery',
+      ),
+    );
+
+    final updated = await (database.select(database.products)
+          ..where((p) => p.id.equals(bread.id)))
+        .getSingle();
+    expect(updated.name, 'Whole Wheat Bread');
+    expect(updated.sellingPrice, 850);
+    expect(updated.costPrice, 550);
+    expect(updated.threshold, 6);
+    expect(updated.category, 'Bakery');
+    expect(updated.quantity, 20);
+
+    expect(
+      () => products.updateProduct(
+        milk.copyWith(name: ' whole wheat bread '),
       ),
       throwsA(isA<Exception>()),
     );
@@ -116,27 +166,30 @@ void main() {
     );
   });
 
-  test('deleting a debt payment reopens the debt and restores its balance', () async {
-    final debt = await debts.addDebt(
-      customerName: 'Ada',
-      amount: 25000,
-      description: 'Credit sale',
-    );
+  test(
+    'deleting a debt payment reopens the debt and restores its balance',
+    () async {
+      final debt = await debts.addDebt(
+        customerName: 'Ada',
+        amount: 25000,
+        description: 'Credit sale',
+      );
 
-    await payments.recordPayment(debtId: debt.id, amount: 25000);
-    expect(await debts.getTotalUnpaidAmount(), 0);
+      await payments.recordPayment(debtId: debt.id, amount: 25000);
+      expect(await debts.getTotalUnpaidAmount(), 0);
 
-    final payment = await (database.select(database.debtPayments)
-          ..where((p) => p.debtId.equals(debt.id)))
-        .getSingle();
-    await payments.deletePayment(payment.id);
+      final payment = await (database.select(
+        database.debtPayments,
+      )..where((p) => p.debtId.equals(debt.id))).getSingle();
+      await payments.deletePayment(payment.id);
 
-    expect(await debts.getTotalUnpaidAmount(), 25000);
-    final savedDebt = await (database.select(database.debts)
-          ..where((d) => d.id.equals(debt.id)))
-        .getSingle();
-    expect(savedDebt.isPaid, isFalse);
-  });
+      expect(await debts.getTotalUnpaidAmount(), 25000);
+      final savedDebt = await (database.select(
+        database.debts,
+      )..where((d) => d.id.equals(debt.id))).getSingle();
+      expect(savedDebt.isPaid, isFalse);
+    },
+  );
 
   test('gross profit uses the sale-time cost snapshot', () async {
     final product = await products.createProduct(
@@ -156,70 +209,81 @@ void main() {
     );
 
     final report = ReportRepository(database);
-    final profit = await report.watchGrossProfit(
-      sale.date.subtract(const Duration(minutes: 1)),
-      sale.date.add(const Duration(minutes: 1)),
-    ).first;
+    final profit = await report
+        .watchGrossProfit(
+          sale.date.subtract(const Duration(minutes: 1)),
+          sale.date.add(const Duration(minutes: 1)),
+        )
+        .first;
 
     expect(profit, 400);
   });
 
-  test('cart identifies sales below cost and reports the expected loss', () async {
-    final product = await products.createProduct(
-      name: 'Sugar',
-      sellingPrice: 400,
-      costPrice: 500,
-      quantity: 10,
-      threshold: 2,
-    );
+  test(
+    'cart identifies sales below cost and reports the expected loss',
+    () async {
+      final product = await products.createProduct(
+        name: 'Sugar',
+        sellingPrice: 400,
+        costPrice: 500,
+        quantity: 10,
+        threshold: 2,
+      );
 
-    final item = CartItem(product: product, quantity: 3);
+      final item = CartItem(product: product, quantity: 3);
 
-    expect(item.isBelowCost, isTrue);
-    expect(item.grossProfit, -300);
-  });
+      expect(item.isBelowCost, isTrue);
+      expect(item.grossProfit, -300);
+    },
+  );
 
-  test('deleting a cash sale restores stock before removing its records', () async {
-    final product = await products.createProduct(
-      name: 'Beans',
-      sellingPrice: 1000,
-      costPrice: 800,
-      quantity: 10,
-      threshold: 2,
-    );
-    final sale = await sales.createSale(
-      items: [CartItem(product: product, quantity: 4)],
-      paymentType: 'cash',
-    );
+  test(
+    'deleting a cash sale restores stock before removing its records',
+    () async {
+      final product = await products.createProduct(
+        name: 'Beans',
+        sellingPrice: 1000,
+        costPrice: 800,
+        quantity: 10,
+        threshold: 2,
+      );
+      final sale = await sales.createSale(
+        items: [CartItem(product: product, quantity: 4)],
+        paymentType: 'cash',
+      );
 
-    await sales.deleteSale(sale.id);
+      await sales.deleteSale(sale.id);
 
-    final savedProduct = await (database.select(database.products)
-          ..where((p) => p.id.equals(product.id)))
-        .getSingle();
-    expect(savedProduct.quantity, 10);
-    expect(await database.select(database.sales).get(), isEmpty);
-    expect(await database.select(database.saleItems).get(), isEmpty);
-  });
+      final savedProduct = await (database.select(
+        database.products,
+      )..where((p) => p.id.equals(product.id))).getSingle();
+      expect(savedProduct.quantity, 10);
+      expect(await database.select(database.sales).get(), isEmpty);
+      expect(await database.select(database.saleItems).get(), isEmpty);
+    },
+  );
 
-  test('credit sales cannot be deleted without debt reversal support', () async {
-    final product = await products.createProduct(
-      name: 'Soap',
-      sellingPrice: 1000,
-      costPrice: 800,
-      quantity: 10,
-      threshold: 2,
-    );
-    final sale = await sales.createSale(
-      items: [CartItem(product: product, quantity: 1)],
-      paymentType: 'credit',
-      customerName: 'Ada',
-    );
+  test(
+    'credit sales cannot be deleted without debt reversal support',
+    () async {
+      final product = await products.createProduct(
+        name: 'Soap',
+        sellingPrice: 1000,
+        costPrice: 800,
+        quantity: 10,
+        threshold: 2,
+      );
+      final sale = await sales.createSale(
+        items: [CartItem(product: product, quantity: 1)],
+        paymentType: 'credit',
+        customerName: 'Ada',
+      );
 
-    expect(() => sales.deleteSale(sale.id), throwsA(isA<StateError>()));
-    expect(await database.select(database.sales).get(), hasLength(1));
-    expect(await debts.getTotalUnpaidAmount(), 1000);
-  });
+      expect(() => sales.deleteSale(sale.id), throwsA(isA<StateError>()));
+      expect(await database.select(database.sales).get(), hasLength(1));
+      expect(await debts.getTotalUnpaidAmount(), 1000);
+    },
+  );
 
   test('archiving a product hides it without deleting its record', () async {
     final product = await products.createProduct(
@@ -233,9 +297,9 @@ void main() {
     await products.deleteProduct(product.id);
 
     expect(await products.watchAllProducts().first, isEmpty);
-    final archived = await (database.select(database.products)
-          ..where((p) => p.id.equals(product.id)))
-        .getSingle();
+    final archived = await (database.select(
+      database.products,
+    )..where((p) => p.id.equals(product.id))).getSingle();
     expect(archived.isArchived, isTrue);
   });
 
@@ -258,4 +322,41 @@ void main() {
     expect(adjustments[1].quantityDelta, 5);
     expect(adjustments[1].reason, 'Physical count correction');
   });
+
+  test(
+    'stock adjustment history is scoped to the product and newest first',
+    () async {
+      final flour = await products.createProduct(
+        name: 'Flour',
+        sellingPrice: 1000,
+        costPrice: 700,
+        quantity: 10,
+        threshold: 2,
+      );
+      final rice = await products.createProduct(
+        name: 'Rice',
+        sellingPrice: 1500,
+        costPrice: 1100,
+        quantity: 10,
+        threshold: 2,
+      );
+
+      await products.addStock(flour.id, 5, reason: 'Other');
+      await products.addStock(rice.id, 3, reason: 'Other');
+      await products.reduceStock(flour.id, 2, reason: 'Damaged');
+
+      final flourAdjustments = await products
+          .watchStockAdjustments(flour.id)
+          .first;
+      final riceAdjustments = await products
+          .watchStockAdjustments(rice.id)
+          .first;
+
+      expect(flourAdjustments, hasLength(2));
+      expect(flourAdjustments[0].quantityDelta, -2);
+      expect(flourAdjustments[1].quantityDelta, 5);
+      expect(riceAdjustments, hasLength(1));
+      expect(riceAdjustments.single.quantityDelta, 3);
+    },
+  );
 }

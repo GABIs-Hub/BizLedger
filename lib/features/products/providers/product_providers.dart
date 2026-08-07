@@ -12,9 +12,23 @@ final productsStreamProvider = StreamProvider<List<Product>>((ref) {
   return ref.watch(productRepositoryProvider).watchAllProducts();
 });
 
+final productStreamProvider = StreamProvider.family<Product?, int>((
+  ref,
+  productId,
+) {
+  return ref.watch(productRepositoryProvider).watchProduct(productId);
+});
+
 final lowStockProductsProvider = StreamProvider<List<Product>>((ref) {
   return ref.watch(productRepositoryProvider).watchLowStockProducts();
 });
+
+final stockAdjustmentsProvider =
+    StreamProvider.family<List<StockAdjustment>, int>((ref, productId) {
+      return ref
+          .watch(productRepositoryProvider)
+          .watchStockAdjustments(productId);
+    });
 
 final productActionsProvider = Provider((ref) {
   final repository = ref.watch(productRepositoryProvider);

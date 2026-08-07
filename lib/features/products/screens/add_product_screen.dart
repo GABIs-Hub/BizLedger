@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/drift.dart';
+import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 
 class AddProductScreen extends ConsumerStatefulWidget {
-  const AddProductScreen({super.key});
+  final Product? product;
+
+  const AddProductScreen({super.key, this.product});
 
   @override
   ConsumerState<AddProductScreen> createState() => _AddProductScreenState();
@@ -24,11 +28,25 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   static const double _defaultProfitMargin = 0.30;
   bool _sellingPriceEdited = false;
 
+  bool get _isEditing => widget.product != null;
+
   @override
   void initState() {
     super.initState();
 
     _costPriceController.addListener(_updateSellingPrice);
+
+    final product = widget.product;
+    if (product != null) {
+      _sellingPriceEdited = true;
+      _nameController.text = product.name;
+      _costPriceController.text = product.costPrice?.toStringAsFixed(2) ?? '';
+      _sellingPriceController.text = product.sellingPrice.toStringAsFixed(2);
+      _thresholdController.text = product.threshold.toString();
+      _categoryController.text = product.category == 'General'
+          ? ''
+          : product.category;
+    }
 
     // _sellingPriceController.addListener(() {
     //   if (_sellingPriceController.text.isNotEmpty) {
@@ -75,16 +93,36 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     try {
       final actions = ref.read(productActionsProvider);
 
-      await actions.addProduct(
-        name: _nameController.text.trim(),
-        sellingPrice: double.parse(_sellingPriceController.text),
-        costPrice: double.parse(_costPriceController.text),
-        quantity: int.parse(_quantityController.text),
-        threshold: int.parse(_thresholdController.text),
-        category: _categoryController.text.trim().isEmpty
-            ? 'General'
-            : _categoryController.text.trim(),
-      );
+      final name = _nameController.text.trim();
+      final sellingPrice = double.parse(_sellingPriceController.text);
+      final costPrice = _costPriceController.text.trim().isEmpty
+          ? null
+          : double.parse(_costPriceController.text);
+      final category = _categoryController.text.trim().isEmpty
+          ? 'General'
+          : _categoryController.text.trim();
+
+      if (_isEditing) {
+        final product = widget.product!;
+        await actions.updateProduct(
+          product.copyWith(
+            name: name,
+            sellingPrice: sellingPrice,
+            costPrice: Value(costPrice),
+            threshold: int.parse(_thresholdController.text),
+            category: category,
+          ),
+        );
+      } else {
+        await actions.addProduct(
+          name: name,
+          sellingPrice: sellingPrice,
+          costPrice: costPrice,
+          quantity: int.parse(_quantityController.text),
+          threshold: int.parse(_thresholdController.text),
+          category: category,
+        );
+      }
 
       if (mounted) {
         Navigator.pop(context);
@@ -94,7 +132,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               children: [
                 const Icon(Icons.check_circle, color: Colors.white),
                 const SizedBox(width: 12),
-                Text('${_nameController.text} added successfully!'),
+                Text(
+                  _isEditing
+                      ? '${_nameController.text} updated successfully!'
+                      : '${_nameController.text} added successfully!',
+                ),
               ],
             ),
             backgroundColor: AppTheme.primaryTeal,
@@ -141,7 +183,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add Product'),
+        title: Text(_isEditing ? 'Edit Product' : 'Add Product'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
@@ -162,7 +204,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Fill in the information below to add a new product',
+              _isEditing
+                  ? 'Update product information without changing current stock'
+                  : 'Fill in the information below to add a new product',
               style: Theme.of(
                 context,
               ).textTheme.bodyMedium?.copyWith(color: AppTheme.secondaryText),
@@ -219,7 +263,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           ),
                         ],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
+                          if (value == null || value.trim().isEmpty) {
+                            if (_isEditing) return null;
                             return 'Required';
                           }
 
@@ -229,8 +274,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             return 'Invalid';
                           }
 
-                          if (cost <= 0) {
-                            return 'Must be > 0';
+                          if (cost < 0 || (cost == 0 && !_isEditing)) {
+                            return _isEditing ? 'Cannot be negative' : 'Must be > 0';
                           }
 
                           return null;
@@ -299,79 +344,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
             const SizedBox(height: 24),
 
-            // Quantity and Threshold Row
-            Row(
-              children: [
-                // Quantity
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildLabel('Quantity'),
-                      const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _quantityController,
-                        decoration: const InputDecoration(
-                          hintText: '0',
-                          prefixIcon: Icon(
-                            Icons.numbers,
-                            color: AppTheme.primaryTeal,
-                          ),
-                        ),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Required';
-                          }
-                          if (int.tryParse(value) == null) {
-                            return 'Invalid';
-                          }
-                          return null;
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 16),
-
-                // Low Stock Threshold
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildLabel('Alert At'),
-                      const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _thresholdController,
-                        decoration: const InputDecoration(
-                          hintText: '5',
-                          prefixIcon: Icon(
-                            Icons.warning_amber_rounded,
-                            color: AppTheme.coral,
-                          ),
-                        ),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Required';
-                          }
-                          if (int.tryParse(value) == null) {
-                            return 'Invalid';
-                          }
-                          return null;
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            // Quantity is only editable during creation. Existing stock must
+            // be changed through explicit add/remove stock operations.
+            if (_isEditing)
+              _buildCurrentStockNotice()
+            else
+              _buildQuantityField(),
+            const SizedBox(height: 16),
+            _buildThresholdField(),
             const SizedBox(height: 12),
 
             // Helper text for threshold
@@ -462,6 +442,80 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildQuantityField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildLabel('Quantity'),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _quantityController,
+          decoration: const InputDecoration(
+            hintText: '0',
+            prefixIcon: Icon(Icons.numbers, color: AppTheme.primaryTeal),
+          ),
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          validator: (value) {
+            if (value == null || value.isEmpty) return 'Required';
+            if (int.tryParse(value) == null) return 'Invalid';
+            return null;
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildThresholdField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildLabel('Alert At'),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _thresholdController,
+          decoration: const InputDecoration(
+            hintText: '5',
+            prefixIcon: Icon(
+              Icons.warning_amber_rounded,
+              color: AppTheme.coral,
+            ),
+          ),
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          validator: (value) {
+            if (value == null || value.isEmpty) return 'Required';
+            if (int.tryParse(value) == null) return 'Invalid';
+            return null;
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCurrentStockNotice() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.softTeal,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppTheme.primaryTeal.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.inventory_2_outlined, color: AppTheme.primaryTeal),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Current stock: ${widget.product!.quantity} units. Use Adjust Stock to change inventory.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        ],
       ),
     );
   }

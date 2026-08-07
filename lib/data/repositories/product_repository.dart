@@ -7,8 +7,15 @@ class ProductRepository {
   ProductRepository(this._db);
 
   Stream<List<Product>> watchAllProducts() {
-    return (_db.select(_db.products)..where((p) => p.isArchived.equals(false)))
-        .watch();
+    return (_db.select(
+      _db.products,
+    )..where((p) => p.isArchived.equals(false))).watch();
+  }
+
+  Stream<Product?> watchProduct(int productId) {
+    return (_db.select(
+      _db.products,
+    )..where((p) => p.id.equals(productId))).watchSingleOrNull();
   }
 
   /// "Low stock" used to be a computed getter on the Isar model
@@ -87,9 +94,10 @@ class ProductRepository {
   }
 
   Future<void> deleteProduct(int id) async {
-    final updated = await (_db.update(_db.products)
-          ..where((p) => p.id.equals(id)))
-        .write(const ProductsCompanion(isArchived: Value(true)));
+    final updated =
+        await (_db.update(_db.products)..where((p) => p.id.equals(id))).write(
+          const ProductsCompanion(isArchived: Value(true)),
+        );
     if (updated != 1) {
       throw StateError('Product not found.');
     }
@@ -121,20 +129,24 @@ class ProductRepository {
       throw ArgumentError('Stock reduction must be greater than zero.');
     }
     await _db.transaction(() async {
-      final updated = await (_db.update(_db.products)..where(
-            (p) =>
-                p.id.equals(productId) &
-                p.quantity.isBiggerOrEqualValue(amount) &
-                p.isArchived.equals(false),
-          )).write(
-        ProductsCompanion.custom(
-          quantity: _db.products.quantity - Variable(amount),
-        ),
-      );
+      final updated =
+          await (_db.update(_db.products)..where(
+                (p) =>
+                    p.id.equals(productId) &
+                    p.quantity.isBiggerOrEqualValue(amount) &
+                    p.isArchived.equals(false),
+              ))
+              .write(
+                ProductsCompanion.custom(
+                  quantity: _db.products.quantity - Variable(amount),
+                ),
+              );
       if (updated != 1) {
         throw StateError('Insufficient stock or product not found.');
       }
-      await _db.into(_db.stockAdjustments).insert(
+      await _db
+          .into(_db.stockAdjustments)
+          .insert(
             StockAdjustmentsCompanion.insert(
               productId: productId,
               quantityDelta: -amount,
@@ -153,18 +165,21 @@ class ProductRepository {
       throw ArgumentError('Stock addition must be greater than zero.');
     }
     await _db.transaction(() async {
-      final updated = await (_db.update(_db.products)
-            ..where((p) => p.id.equals(productId) &
-                p.isArchived.equals(false)))
-          .write(
-            ProductsCompanion.custom(
-              quantity: _db.products.quantity + Variable(amount),
-            ),
-          );
+      final updated =
+          await (_db.update(_db.products)..where(
+                (p) => p.id.equals(productId) & p.isArchived.equals(false),
+              ))
+              .write(
+                ProductsCompanion.custom(
+                  quantity: _db.products.quantity + Variable(amount),
+                ),
+              );
       if (updated != 1) {
         throw StateError('Product not found or archived.');
       }
-      await _db.into(_db.stockAdjustments).insert(
+      await _db
+          .into(_db.stockAdjustments)
+          .insert(
             StockAdjustmentsCompanion.insert(
               productId: productId,
               quantityDelta: amount,
