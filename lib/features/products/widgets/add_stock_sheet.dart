@@ -234,7 +234,7 @@ class _StockAdjustmentSheetState
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            value: _reason,
+            initialValue: _reason,
             decoration: const InputDecoration(
               labelText: 'Reason',
               prefixIcon: Icon(Icons.description_outlined),
