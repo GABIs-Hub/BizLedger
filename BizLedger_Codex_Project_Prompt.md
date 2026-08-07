@@ -677,10 +677,6 @@ Fix the layout without changing the overall visual identity.
 The Sales screen now exposes sorting through its filter/sort icon. The
 selected sort is provider-backed and the original source list is not mutated.
 
-```dart
-// TODO
-```
-
 Implemented options:
 
 At minimum consider:
