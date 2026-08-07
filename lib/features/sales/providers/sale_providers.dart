@@ -39,6 +39,12 @@ class CartItem {
 
   double get subtotal => product.sellingPrice * quantity;
 
+  double? get grossProfit => product.costPrice == null
+      ? null
+      : (product.sellingPrice - product.costPrice!) * quantity;
+
+  bool get isBelowCost => grossProfit != null && grossProfit! < 0;
+
   CartItem copyWith({int? quantity}) {
     return CartItem(product: product, quantity: quantity ?? this.quantity);
   }

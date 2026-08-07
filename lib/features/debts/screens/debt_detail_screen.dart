@@ -340,8 +340,9 @@ class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
               validator: (val) {
                 if (val == null || val.trim().isEmpty) return 'Enter an amount';
                 final parsed = double.tryParse(val.trim());
-                if (parsed == null || parsed <= 0)
+                if (parsed == null || parsed <= 0) {
                   return 'Enter a valid amount';
+                }
                 // A payment larger than what's actually owed is almost
                 // certainly a typo — better to catch it here than let
                 // the outstanding balance go negative silently.

@@ -8,7 +8,6 @@ import '../widgets/add_stock_sheet.dart';
 import 'add_product_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
-import 'product_details_screen.dart';
 
 class ProductsScreen extends ConsumerWidget {
   const ProductsScreen({super.key});

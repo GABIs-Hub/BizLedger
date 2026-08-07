@@ -163,4 +163,19 @@ void main() {
 
     expect(profit, 400);
   });
+
+  test('cart identifies sales below cost and reports the expected loss', () async {
+    final product = await products.createProduct(
+      name: 'Sugar',
+      sellingPrice: 400,
+      costPrice: 500,
+      quantity: 10,
+      threshold: 2,
+    );
+
+    final item = CartItem(product: product, quantity: 3);
+
+    expect(item.isBelowCost, isTrue);
+    expect(item.grossProfit, -300);
+  });
 }

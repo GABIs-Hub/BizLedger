@@ -97,6 +97,19 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
       partPaymentAmount = parsed;
     }
 
+    final belowCostItems = cart.where((item) => item.isBelowCost).toList();
+    if (belowCostItems.isNotEmpty) {
+      final expectedLoss = belowCostItems.fold<double>(
+        0,
+        (total, item) => total + item.grossProfit!.abs(),
+      );
+      final confirmed = await _confirmBelowCostSale(
+        belowCostItems,
+        expectedLoss,
+      );
+      if (!confirmed || !mounted) return;
+    }
+
     setState(() {
       _isProcessing = true;
     });
@@ -143,6 +156,51 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     } finally {
       if (mounted) setState(() => _isProcessing = false);
     }
+  }
+
+  Future<bool> _confirmBelowCostSale(
+    List<CartItem> items,
+    double expectedLoss,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Sale below cost'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'You are selling some products below their recorded cost price.',
+            ),
+            const SizedBox(height: 12),
+            for (final item in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '${item.product.name}: expected loss ${item.grossProfit!.abs().toNaira}',
+                ),
+              ),
+            const SizedBox(height: 8),
+            Text(
+              'Expected total loss: ${expectedLoss.toNaira}',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Proceed'),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
   }
 
   /// Opens the quick-add sheet, and — if a product actually got
