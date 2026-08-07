@@ -52,7 +52,13 @@ class DashboardScreen extends ConsumerWidget {
               pinned: true,
               backgroundColor: AppTheme.primaryTeal,
               flexibleSpace: FlexibleSpaceBar(
-                titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
+                // Leave room for the drawer button when the app bar
+                // collapses. The title remains left-aligned while keeping
+                // its first glyph clear of the leading icon.
+                titlePadding: const EdgeInsetsDirectional.only(
+                  start: 72,
+                  bottom: 16,
+                ),
                 title: Text(
                   businessName,
                   style: AppTheme.brandFont(fontSize: 18, color: Colors.white),

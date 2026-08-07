@@ -15,6 +15,60 @@ final salesStreamProvider = StreamProvider<List<Sale>>((ref) {
   return ref.watch(saleRepositoryProvider).watchAllSales();
 });
 
+enum SalesSort { newest, oldest, highestAmount, lowestAmount }
+
+extension SalesSortLabel on SalesSort {
+  String get label {
+    switch (this) {
+      case SalesSort.newest:
+        return 'Newest first';
+      case SalesSort.oldest:
+        return 'Oldest first';
+      case SalesSort.highestAmount:
+        return 'Highest amount';
+      case SalesSort.lowestAmount:
+        return 'Lowest amount';
+    }
+  }
+}
+
+final selectedSalesSortProvider = StateProvider<SalesSort>(
+  (ref) => SalesSort.newest,
+);
+
+final sortedSalesStreamProvider = Provider<AsyncValue<List<Sale>>>((ref) {
+  final salesAsync = ref.watch(salesStreamProvider);
+  final sort = ref.watch(selectedSalesSortProvider);
+  return salesAsync.whenData((sales) => sortSales(sales, sort));
+});
+
+List<Sale> sortSales(List<Sale> sales, SalesSort sort) {
+  final sorted = List<Sale>.of(sales);
+  sorted.sort((a, b) {
+    switch (sort) {
+      case SalesSort.newest:
+        return _compareDates(b, a);
+      case SalesSort.oldest:
+        return _compareDates(a, b);
+      case SalesSort.highestAmount:
+        return _compareNumbers(b.total, a.total, b.id, a.id);
+      case SalesSort.lowestAmount:
+        return _compareNumbers(a.total, b.total, a.id, b.id);
+    }
+  });
+  return sorted;
+}
+
+int _compareDates(Sale a, Sale b) {
+  final byDate = a.date.compareTo(b.date);
+  return byDate == 0 ? a.id.compareTo(b.id) : byDate;
+}
+
+int _compareNumbers(double a, double b, int aId, int bId) {
+  final byAmount = a.compareTo(b);
+  return byAmount == 0 ? aId.compareTo(bId) : byAmount;
+}
+
 final todaysSalesProvider = StreamProvider<List<Sale>>((ref) {
   return ref.watch(saleRepositoryProvider).watchTodaysSales();
 });

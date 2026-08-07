@@ -15,8 +15,9 @@ class SalesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final salesAsync = ref.watch(salesStreamProvider);
+    final salesAsync = ref.watch(sortedSalesStreamProvider);
     final todaysTotalAsync = ref.watch(todaysTotalProvider);
+    final selectedSort = ref.watch(selectedSalesSortProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -24,10 +25,9 @@ class SalesScreen extends ConsumerWidget {
         leading: const AppRouteLeading(hasDrawer: true),
         actions: [
           IconButton(
-            icon: const Icon(Icons.filter_list),
-            onPressed: () {
-              // TODO: Filter sales
-            },
+          icon: const Icon(Icons.filter_list),
+          tooltip: 'Sort sales',
+          onPressed: () => _showSalesSortSheet(context, ref, selectedSort),
           ),
         ],
       ),
@@ -201,6 +201,46 @@ class SalesScreen extends ConsumerWidget {
         label: const Text('New Sale'),
       ),
     );
+  }
+}
+
+Future<void> _showSalesSortSheet(
+  BuildContext context,
+  WidgetRef ref,
+  SalesSort selectedSort,
+) async {
+  final sort = await showModalBottomSheet<SalesSort>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Sort sales',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+          ),
+          for (final option in SalesSort.values)
+            RadioListTile<SalesSort>(
+              value: option,
+              groupValue: selectedSort,
+              title: Text(option.label),
+              onChanged: (value) => Navigator.pop(context, value),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
+
+  if (sort != null) {
+    ref.read(selectedSalesSortProvider.notifier).state = sort;
   }
 }
 

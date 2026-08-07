@@ -1187,6 +1187,7 @@ The following functionality is currently implemented and should be preserved:
 - Drawer access to Products, Reports, Expenses, and Debts.
 - Route-aware back/menu leading controls on secondary and drawer-backed
   screens; dashboard remains the shell-level drawer destination.
+- Dashboard collapsed-header title is offset to clear the leading menu icon.
 - Shared Naira currency formatting in most application areas.
 - Riverpod/Drift reactive streams for dashboard and feature data.
 
@@ -1207,11 +1208,9 @@ the current product backlog, ordered by impact on correctness and usability.
    from leaving bottom-navigation state disconnected from the visible route.
 7. **Navigation regression verification.** Exercise shell tabs, pushed drawer
    routes, Android back, and iOS back-swipe behavior on supported devices.
-8. **Dashboard collapsed-header layout fix.** Prevent the title from colliding
-   with the leading menu icon.
-9. **Sales sorting.** Implement newest, oldest, highest amount, and lowest
+8. **Sales sorting.** Implement newest, oldest, highest amount, and lowest
    amount ordering behind the existing filter/sort affordance.
-10. **Currency-formatting sweep.** Replace remaining manual or hardcoded Naira
+9. **Currency-formatting sweep.** Replace remaining manual or hardcoded Naira
     formatting with the shared formatter.
 
 ### Priority 2 — completeness of existing modules

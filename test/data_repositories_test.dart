@@ -259,6 +259,39 @@ void main() {
     cart.dispose();
   });
 
+  test('sales sorting orders by date and amount without mutating the source', () async {
+    await database.into(database.sales).insert(
+          SalesCompanion.insert(
+            date: Value(DateTime(2026, 1, 1)),
+            total: 500,
+            paymentType: 'cash',
+          ),
+        );
+    await database.into(database.sales).insert(
+          SalesCompanion.insert(
+            date: Value(DateTime(2026, 1, 3)),
+            total: 100,
+            paymentType: 'cash',
+          ),
+        );
+    await database.into(database.sales).insert(
+          SalesCompanion.insert(
+            date: Value(DateTime(2026, 1, 2)),
+            total: 900,
+            paymentType: 'cash',
+          ),
+        );
+
+    final source = await database.select(database.sales).get();
+    final originalOrder = source.map((sale) => sale.total).toList();
+    final newest = sortSales(source, SalesSort.newest);
+    final highest = sortSales(source, SalesSort.highestAmount);
+
+    expect(newest.map((sale) => sale.total), [100, 900, 500]);
+    expect(highest.map((sale) => sale.total), [900, 500, 100]);
+    expect(source.map((sale) => sale.total), originalOrder);
+  });
+
   test(
     'deleting a cash sale restores stock before removing its records',
     () async {
