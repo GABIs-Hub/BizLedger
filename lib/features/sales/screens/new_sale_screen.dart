@@ -370,6 +370,8 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                               product,
                               cartItem.quantity - 1,
                             ),
+                            onQuantityChanged: (quantity) =>
+                                cartNotifier.updateQuantity(product, quantity),
                             onRemove: () => cartNotifier.removeProduct(product),
                           );
                         },
@@ -687,6 +689,7 @@ class ProductSelectionCard extends StatelessWidget {
   final VoidCallback onAdd;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
+  final ValueChanged<int> onQuantityChanged;
   final VoidCallback onRemove;
 
   const ProductSelectionCard({
@@ -697,8 +700,80 @@ class ProductSelectionCard extends StatelessWidget {
     required this.onAdd,
     required this.onIncrement,
     required this.onDecrement,
+    required this.onQuantityChanged,
     required this.onRemove,
   });
+
+  Future<void> _editQuantity(BuildContext context) async {
+    final controller = TextEditingController(text: quantity.toString());
+    String? errorText;
+
+    final editedQuantity = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text('Quantity for ${product.name}'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(
+              labelText: 'Quantity',
+              helperText: 'Available stock: ${product.quantity}',
+              errorText: errorText,
+            ),
+            onSubmitted: (_) => _submitQuantity(
+              dialogContext,
+              controller,
+              setState,
+              (value) => errorText = value,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => _submitQuantity(
+                dialogContext,
+                controller,
+                setState,
+                (value) => errorText = value,
+              ),
+              child: const Text('Update'),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+
+    if (editedQuantity != null) {
+      onQuantityChanged(editedQuantity);
+    }
+  }
+
+  void _submitQuantity(
+    BuildContext dialogContext,
+    TextEditingController controller,
+    StateSetter setState,
+    ValueChanged<String?> setError,
+  ) {
+    final value = int.tryParse(controller.text.trim());
+    if (value == null || value <= 0) {
+      setError('Enter a positive whole number.');
+      setState(() {});
+      return;
+    }
+    if (value > product.quantity) {
+      setError('Quantity cannot exceed available stock.');
+      setState(() {});
+      return;
+    }
+    Navigator.pop(dialogContext, value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -819,13 +894,23 @@ class ProductSelectionCard extends StatelessWidget {
                             color: AppTheme.primaryTeal.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(
-                            quantity.toString(),
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.primaryTeal,
-                                ),
+                          child: InkWell(
+                            onTap: () => _editQuantity(context),
+                            borderRadius: BorderRadius.circular(8),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 2,
+                              ),
+                              child: Text(
+                                quantity.toString(),
+                                style: Theme.of(context).textTheme.bodyLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.primaryTeal,
+                                    ),
+                              ),
+                            ),
                           ),
                         ),
                         IconButton(

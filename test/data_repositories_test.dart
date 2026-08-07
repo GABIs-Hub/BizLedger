@@ -239,6 +239,26 @@ void main() {
     },
   );
 
+  test('cart supports direct quantity updates and removes at zero', () async {
+    final product = await products.createProduct(
+      name: 'Pasta',
+      sellingPrice: 1200,
+      costPrice: 900,
+      quantity: 10,
+      threshold: 2,
+    );
+    final cart = CartNotifier();
+
+    cart.addProduct(product);
+    cart.updateQuantity(product, 6);
+    expect(cart.state.single.quantity, 6);
+    expect(cart.total, 7200);
+
+    cart.updateQuantity(product, 0);
+    expect(cart.state, isEmpty);
+    cart.dispose();
+  });
+
   test(
     'deleting a cash sale restores stock before removing its records',
     () async {

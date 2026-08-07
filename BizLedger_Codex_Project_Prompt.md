@@ -1084,9 +1084,9 @@ The product details screen is implemented at:
 lib/features/products/screens/product_details_screen.dart
 ```
 
-It currently shows product information and provides add/remove stock actions.
-The remaining product-details work is to implement stock-history presentation
-and the Edit Product flow using the existing:
+It currently shows product information and provides stock-history, add/remove
+stock, edit, archive, and restore-related inventory workflows. The remaining
+local work should use the existing:
 
 ```text
 ProductRepository
@@ -1163,6 +1163,8 @@ The following functionality is currently implemented and should be preserved:
 
 - Cash, transfer, and credit payment selection.
 - Credit sales with customer names and optional part payments.
+- Direct sale-quantity editing with positive-integer and available-stock
+  validation while retaining increment/decrement controls.
 - Direct validation for sale quantities and available stock at persistence time.
 - Below-cost sale confirmation showing per-product and total expected loss.
 - Gross profit and net profit calculations based on sale-time cost snapshots.
@@ -1184,10 +1186,7 @@ the current product backlog, ordered by impact on correctness and usability.
 
 ### Priority 0 — complete local inventory and sales workflows
 
-1. **Direct sale-quantity entry.** Repeated tapping is slow for real shops;
-   users need editable integer quantities while retaining increment/decrement
-   controls.
-2. **Inventory and sales regression coverage.** Add targeted tests for product
+1. **Inventory and sales regression coverage.** Add targeted tests for product
    updates, archived-product behavior, stock transactions, and quantity-entry
    boundaries.
 
