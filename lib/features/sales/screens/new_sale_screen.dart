@@ -8,6 +8,7 @@ import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:flutter/services.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class NewSaleScreen extends ConsumerStatefulWidget {
   const NewSaleScreen({super.key});
@@ -234,6 +235,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('New Sale'),
+        leading: const AppRouteLeading(),
         actions: [
           if (cart.isNotEmpty)
             Center(

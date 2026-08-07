@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/features/expenses/providers/expense_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class AddExpenseScreen extends ConsumerStatefulWidget {
   const AddExpenseScreen({super.key});
@@ -122,10 +123,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       appBar: AppBar(
         title: const Text('Add Expense'),
         backgroundColor: AppTheme.coral,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: const AppRouteLeading(),
       ),
       body: Form(
         key: _formKey,

@@ -8,6 +8,7 @@ import 'package:bizledger/features/reports/widgets/revenue_trend_chart.dart';
 import 'package:bizledger/features/reports/widgets/revenue_vs_expenses_chart.dart';
 import 'package:bizledger/features/reports/widgets/top_products_list.dart';
 import 'package:bizledger/features/reports/widgets/expense_breakdown_chart.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 /// SRS §3.7 / UI-UX §7.5. Full Reports feature: preset date range
 /// selector, revenue/expense/profit KPIs, a revenue trend line chart,
@@ -21,7 +22,10 @@ class ReportsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(title: const Text('Reports')),
+      appBar: AppBar(
+        title: const Text('Reports'),
+        leading: const AppRouteLeading(hasDrawer: true),
+      ),
       drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),

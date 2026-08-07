@@ -8,6 +8,7 @@ import 'add_product_screen.dart';
 import 'product_details_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class ProductsScreen extends ConsumerWidget {
   const ProductsScreen({super.key});
@@ -23,6 +24,7 @@ class ProductsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Products'),
+        leading: const AppRouteLeading(hasDrawer: true),
         actions: [
           IconButton(
             icon: const Icon(Icons.notifications_outlined),

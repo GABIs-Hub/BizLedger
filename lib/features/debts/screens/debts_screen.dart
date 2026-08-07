@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class DebtsScreen extends ConsumerStatefulWidget {
   const DebtsScreen({super.key});
@@ -40,6 +41,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
       appBar: AppBar(
         backgroundColor: AppTheme.primaryTeal,
         elevation: 0,
+        leading: const AppRouteLeading(hasDrawer: true),
         title: Text(
           'Customer Debts',
           style: GoogleFonts.montaga(color: Colors.white, fontSize: 20),

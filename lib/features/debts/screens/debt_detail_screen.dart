@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 /// Shows one debt's full payment trail — the thing your schema comment
 /// on DebtPayments explicitly said mattered ("paid ₦2,000 on the 10th,
@@ -31,6 +32,7 @@ class DebtDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AppTheme.primaryTeal,
         elevation: 0,
+        leading: const AppRouteLeading(),
         title: Text(
           debt.customerName,
           style: GoogleFonts.montaga(color: Colors.white, fontSize: 20),

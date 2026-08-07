@@ -7,6 +7,7 @@ import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/expenses/screens/add_expenses_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class ExpensesScreen extends ConsumerWidget {
   const ExpensesScreen({super.key});
@@ -19,6 +20,7 @@ class ExpensesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Expenses'),
+        leading: const AppRouteLeading(hasDrawer: true),
         actions: [
           IconButton(
             icon: const Icon(Icons.filter_list),

@@ -8,6 +8,7 @@ import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/models/product_extensions.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/features/products/screens/add_product_screen.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class ProductDetailsScreen extends ConsumerWidget {
   final Product product;
@@ -24,7 +25,7 @@ class ProductDetailsScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(title), leading: const AppRouteLeading()),
       body: productAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => _StateMessage(

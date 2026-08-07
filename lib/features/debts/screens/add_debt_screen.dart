@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class AddDebtScreen extends ConsumerStatefulWidget {
   const AddDebtScreen({super.key});
@@ -102,10 +103,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
       appBar: AppBar(
         backgroundColor: AppTheme.primaryTeal,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: const AppRouteLeading(),
         title: Text(
           'Record a Debt',
           style: GoogleFonts.montaga(color: Colors.white, fontSize: 20),

@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class AddProductScreen extends ConsumerStatefulWidget {
   final Product? product;
@@ -184,10 +185,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEditing ? 'Edit Product' : 'Add Product'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: const AppRouteLeading(),
       ),
       body: Form(
         key: _formKey,

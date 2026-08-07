@@ -645,6 +645,10 @@ The intended UX:
 
 Do not break Android back navigation or iOS back-swipe behavior.
 
+This is now implemented through the reusable `AppRouteLeading` widget. It
+shows a back button when the current route can pop and a menu button at the
+root of a drawer-backed section, avoiding competing leading icons.
+
 ---
 
 # 13. Dashboard Header Bug
@@ -1176,6 +1180,8 @@ The following functionality is currently implemented and should be preserved:
 - Onboarding flow and business-name state.
 - MainShell with Sales, Dashboard, and Profile destinations.
 - Drawer access to Products, Reports, Expenses, and Debts.
+- Route-aware back/menu leading controls on secondary and drawer-backed
+  screens; dashboard remains the shell-level drawer destination.
 - Shared Naira currency formatting in most application areas.
 - Riverpod/Drift reactive streams for dashboard and feature data.
 
