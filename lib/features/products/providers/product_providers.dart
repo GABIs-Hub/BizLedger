@@ -3,6 +3,8 @@ import 'package:bizledger/data/local/database_provider.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/repositories/product_repository.dart';
 
+enum ProductListFilter { active, archived }
+
 final productRepositoryProvider = Provider<ProductRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
   return ProductRepository(db);
@@ -11,6 +13,14 @@ final productRepositoryProvider = Provider<ProductRepository>((ref) {
 final productsStreamProvider = StreamProvider<List<Product>>((ref) {
   return ref.watch(productRepositoryProvider).watchAllProducts();
 });
+
+final archivedProductsStreamProvider = StreamProvider<List<Product>>((ref) {
+  return ref.watch(productRepositoryProvider).watchArchivedProducts();
+});
+
+final productListFilterProvider = StateProvider<ProductListFilter>(
+  (ref) => ProductListFilter.active,
+);
 
 final productStreamProvider = StreamProvider.family<Product?, int>((
   ref,
@@ -63,6 +73,10 @@ class ProductActions {
 
   Future<void> deleteProduct(int id) async {
     await _repository.deleteProduct(id);
+  }
+
+  Future<void> restoreProduct(int id) async {
+    await _repository.restoreProduct(id);
   }
 
   Future<void> reduceStock(

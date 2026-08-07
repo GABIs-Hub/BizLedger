@@ -34,6 +34,13 @@ class ProductRepository {
         .watch();
   }
 
+  Stream<List<Product>> watchArchivedProducts() {
+    return (_db.select(_db.products)
+          ..where((p) => p.isArchived.equals(true))
+          ..orderBy([(p) => OrderingTerm(expression: p.name)]))
+        .watch();
+  }
+
   Future<Product> createProduct({
     required String name,
     required double sellingPrice,
@@ -100,6 +107,15 @@ class ProductRepository {
         );
     if (updated != 1) {
       throw StateError('Product not found.');
+    }
+  }
+
+  Future<void> restoreProduct(int id) async {
+    final updated = await (_db.update(_db.products)
+          ..where((p) => p.id.equals(id) & p.isArchived.equals(true)))
+        .write(const ProductsCompanion(isArchived: Value(false)));
+    if (updated != 1) {
+      throw StateError('Archived product not found.');
     }
   }
 

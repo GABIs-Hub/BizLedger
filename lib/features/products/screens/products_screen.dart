@@ -6,6 +6,7 @@ import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import '../widgets/add_stock_sheet.dart';
 import 'add_product_screen.dart';
+import 'product_details_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 
@@ -14,7 +15,11 @@ class ProductsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final productsAsync = ref.watch(productsStreamProvider);
+    final selectedFilter = ref.watch(productListFilterProvider);
+    final showArchived = selectedFilter == ProductListFilter.archived;
+    final productsAsync = ref.watch(
+      showArchived ? archivedProductsStreamProvider : productsStreamProvider,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -29,7 +34,31 @@ class ProductsScreen extends ConsumerWidget {
         ],
       ),
       drawer: const AppDrawer(),
-      body: productsAsync.when(
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: SegmentedButton<ProductListFilter>(
+              segments: const [
+                ButtonSegment(
+                  value: ProductListFilter.active,
+                  label: Text('Active'),
+                  icon: Icon(Icons.inventory_2_outlined),
+                ),
+                ButtonSegment(
+                  value: ProductListFilter.archived,
+                  label: Text('Archived'),
+                  icon: Icon(Icons.archive_outlined),
+                ),
+              ],
+              selected: {selectedFilter},
+              onSelectionChanged: (selection) => ref
+                  .read(productListFilterProvider.notifier)
+                  .state = selection.first,
+            ),
+          ),
+          Expanded(
+            child: productsAsync.when(
         loading: () => const Center(
           child: CircularProgressIndicator(color: AppTheme.primaryTeal),
         ),
@@ -67,12 +96,14 @@ class ProductsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'No products yet',
+                    showArchived ? 'No archived products' : 'No products yet',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Add your first product to get started',
+                    showArchived
+                        ? 'Archived products will appear here'
+                        : 'Add your first product to get started',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppTheme.secondaryText,
                     ),
@@ -83,7 +114,9 @@ class ProductsScreen extends ConsumerWidget {
           }
 
           // Count low stock products
-          final lowStockCount = products.where((p) => p.isLowStock).length;
+          final lowStockCount = showArchived
+              ? 0
+              : products.where((p) => p.isLowStock).length;
 
           return Column(
             children: [
@@ -130,15 +163,21 @@ class ProductsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(16),
                   itemBuilder: (context, index) {
                     final product = products[index];
-                    return ProductCard(product: product);
+                    return ProductCard(
+                      product: product,
+                      isArchived: showArchived,
+                    );
                   },
                 ),
               ),
             ],
           );
-        },
+          },
+        ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: showArchived
+          ? null
+          : FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(
             context,
