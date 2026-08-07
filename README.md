@@ -30,7 +30,7 @@ The app uses a **local-first data approach** with Isar for on-device persistence
 
 - **Framework:** Flutter (Dart)
 - **State management:** flutter_riverpod
-- **Local database:** Isar + isar_flutter_libs
+- **Local database:** Drift + SQLite
 - **Utility packages:** intl, uuid, path_provider, google_fonts
 - **Backend readiness:** supabase_flutter dependency included for future remote sync/auth workflows
 
