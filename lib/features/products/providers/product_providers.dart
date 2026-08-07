@@ -51,11 +51,19 @@ class ProductActions {
     await _repository.deleteProduct(id);
   }
 
-  Future<void> reduceStock(Product product, int amount) async {
-    await _repository.reduceStock(product.id, amount);
+  Future<void> reduceStock(
+    Product product,
+    int amount, {
+    String reason = 'Other',
+  }) async {
+    await _repository.reduceStock(product.id, amount, reason: reason);
   }
 
-  Future<void> addStock(Product product, int amount) async {
-    await _repository.addStock(product.id, amount);
+  Future<void> addStock(
+    Product product,
+    int amount, {
+    String reason = 'Other',
+  }) async {
+    await _repository.addStock(product.id, amount, reason: reason);
   }
 }

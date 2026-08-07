@@ -178,4 +178,84 @@ void main() {
     expect(item.isBelowCost, isTrue);
     expect(item.grossProfit, -300);
   });
+
+  test('deleting a cash sale restores stock before removing its records', () async {
+    final product = await products.createProduct(
+      name: 'Beans',
+      sellingPrice: 1000,
+      costPrice: 800,
+      quantity: 10,
+      threshold: 2,
+    );
+    final sale = await sales.createSale(
+      items: [CartItem(product: product, quantity: 4)],
+      paymentType: 'cash',
+    );
+
+    await sales.deleteSale(sale.id);
+
+    final savedProduct = await (database.select(database.products)
+          ..where((p) => p.id.equals(product.id)))
+        .getSingle();
+    expect(savedProduct.quantity, 10);
+    expect(await database.select(database.sales).get(), isEmpty);
+    expect(await database.select(database.saleItems).get(), isEmpty);
+  });
+
+  test('credit sales cannot be deleted without debt reversal support', () async {
+    final product = await products.createProduct(
+      name: 'Soap',
+      sellingPrice: 1000,
+      costPrice: 800,
+      quantity: 10,
+      threshold: 2,
+    );
+    final sale = await sales.createSale(
+      items: [CartItem(product: product, quantity: 1)],
+      paymentType: 'credit',
+      customerName: 'Ada',
+    );
+
+    expect(() => sales.deleteSale(sale.id), throwsA(isA<StateError>()));
+    expect(await database.select(database.sales).get(), hasLength(1));
+    expect(await debts.getTotalUnpaidAmount(), 1000);
+  });
+
+  test('archiving a product hides it without deleting its record', () async {
+    final product = await products.createProduct(
+      name: 'Tea',
+      sellingPrice: 500,
+      costPrice: 300,
+      quantity: 10,
+      threshold: 2,
+    );
+
+    await products.deleteProduct(product.id);
+
+    expect(await products.watchAllProducts().first, isEmpty);
+    final archived = await (database.select(database.products)
+          ..where((p) => p.id.equals(product.id)))
+        .getSingle();
+    expect(archived.isArchived, isTrue);
+  });
+
+  test('manual stock changes record a signed adjustment and reason', () async {
+    final product = await products.createProduct(
+      name: 'Flour',
+      sellingPrice: 1000,
+      costPrice: 700,
+      quantity: 10,
+      threshold: 2,
+    );
+
+    await products.addStock(product.id, 5, reason: 'Physical count correction');
+    await products.reduceStock(product.id, 2, reason: 'Damaged');
+
+    final adjustments = await products.watchStockAdjustments(product.id).first;
+    expect(adjustments, hasLength(2));
+    expect(adjustments[0].quantityDelta, -2);
+    expect(adjustments[0].reason, 'Damaged');
+    expect(adjustments[1].quantityDelta, 5);
+    expect(adjustments[1].reason, 'Physical count correction');
+  });
 }

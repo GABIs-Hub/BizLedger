@@ -27,6 +27,7 @@ class Products extends Table {
   IntColumn get quantity => integer()();
   TextColumn get category => text().withDefault(const Constant('General'))();
   IntColumn get threshold => integer()();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
   BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
   TextColumn get supabaseId => text().nullable()();
 }
@@ -72,6 +73,14 @@ class Expenses extends Table {
   DateTimeColumn get date => dateTime().withDefault(currentDateAndTime)();
   BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
   TextColumn get supabaseId => text().nullable()();
+}
+
+class StockAdjustments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get productId => integer().references(Products, #id)();
+  IntColumn get quantityDelta => integer()();
+  TextColumn get reason => text()();
+  DateTimeColumn get date => dateTime().withDefault(currentDateAndTime)();
 }
 
 class Debts extends Table {
@@ -143,7 +152,8 @@ class Settings extends Table {
     Products,
     Sales,
     SaleItems,
-    Expenses,
+  Expenses,
+  StockAdjustments,
     Debts,
     DebtPayments,
     BusinessProfile,
@@ -157,7 +167,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// `onCreate` runs for a brand-new install — there's no prior schema
   /// to reconcile, so it just builds everything.
@@ -194,6 +204,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from >= 2 && from < 3) {
         await m.addColumn(saleItems, saleItems.costPrice);
+      }
+      if (from < 4) {
+        await m.addColumn(products, products.isArchived);
+        await m.createTable(stockAdjustments);
       }
     },
   );

@@ -7,7 +7,8 @@ class ProductRepository {
   ProductRepository(this._db);
 
   Stream<List<Product>> watchAllProducts() {
-    return _db.select(_db.products).watch();
+    return (_db.select(_db.products)..where((p) => p.isArchived.equals(false)))
+        .watch();
   }
 
   /// "Low stock" used to be a computed getter on the Isar model
@@ -20,7 +21,8 @@ class ProductRepository {
     return (_db.select(_db.products)..where(
           (p) =>
               p.quantity.isSmallerOrEqual(p.threshold) &
-              p.quantity.isBiggerThanValue(0),
+              p.quantity.isBiggerThanValue(0) &
+              p.isArchived.equals(false),
         ))
         .watch();
   }
@@ -85,7 +87,12 @@ class ProductRepository {
   }
 
   Future<void> deleteProduct(int id) async {
-    await (_db.delete(_db.products)..where((p) => p.id.equals(id))).go();
+    final updated = await (_db.update(_db.products)
+          ..where((p) => p.id.equals(id)))
+        .write(const ProductsCompanion(isArchived: Value(true)));
+    if (updated != 1) {
+      throw StateError('Product not found.');
+    }
   }
 
   /// Previously: `product.reduceStock(amount); await repository.updateProduct(product);`
@@ -105,37 +112,76 @@ class ProductRepository {
   /// somehow reduced the same product's stock concurrently; whichever
   /// write landed last would silently overwrite the other's decrement.
   /// An atomic SQL expression can't lose an update that way.
-  Future<void> reduceStock(int productId, int amount) async {
+  Future<void> reduceStock(
+    int productId,
+    int amount, {
+    String reason = 'Other',
+  }) async {
     if (amount <= 0) {
       throw ArgumentError('Stock reduction must be greater than zero.');
     }
-    final updated =
-        await (_db.update(_db.products)..where(
-              (p) =>
-                  p.id.equals(productId) &
-                  p.quantity.isBiggerOrEqualValue(amount),
-            ))
-            .write(
-              ProductsCompanion.custom(
-                quantity: _db.products.quantity - Variable(amount),
-              ),
-            );
-    if (updated != 1) {
-      throw StateError('Insufficient stock or product not found.');
-    }
+    await _db.transaction(() async {
+      final updated = await (_db.update(_db.products)..where(
+            (p) =>
+                p.id.equals(productId) &
+                p.quantity.isBiggerOrEqualValue(amount) &
+                p.isArchived.equals(false),
+          )).write(
+        ProductsCompanion.custom(
+          quantity: _db.products.quantity - Variable(amount),
+        ),
+      );
+      if (updated != 1) {
+        throw StateError('Insufficient stock or product not found.');
+      }
+      await _db.into(_db.stockAdjustments).insert(
+            StockAdjustmentsCompanion.insert(
+              productId: productId,
+              quantityDelta: -amount,
+              reason: reason,
+            ),
+          );
+    });
   }
 
-  Future<void> addStock(int productId, int amount) async {
+  Future<void> addStock(
+    int productId,
+    int amount, {
+    String reason = 'Other',
+  }) async {
     if (amount <= 0) {
       throw ArgumentError('Stock addition must be greater than zero.');
     }
-    await (_db.update(
-      _db.products,
-    )..where((p) => p.id.equals(productId))).write(
-      ProductsCompanion.custom(
-        quantity: _db.products.quantity + Variable(amount),
-      ),
-    );
+    await _db.transaction(() async {
+      final updated = await (_db.update(_db.products)
+            ..where((p) => p.id.equals(productId) &
+                p.isArchived.equals(false)))
+          .write(
+            ProductsCompanion.custom(
+              quantity: _db.products.quantity + Variable(amount),
+            ),
+          );
+      if (updated != 1) {
+        throw StateError('Product not found or archived.');
+      }
+      await _db.into(_db.stockAdjustments).insert(
+            StockAdjustmentsCompanion.insert(
+              productId: productId,
+              quantityDelta: amount,
+              reason: reason,
+            ),
+          );
+    });
+  }
+
+  Stream<List<StockAdjustment>> watchStockAdjustments(int productId) {
+    return (_db.select(_db.stockAdjustments)
+          ..where((a) => a.productId.equals(productId))
+          ..orderBy([
+            (a) => OrderingTerm.desc(a.date),
+            (a) => OrderingTerm.desc(a.id),
+          ]))
+        .watch();
   }
 
   String _normalizeName(String name) => name.trim().toLowerCase();

@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
+import 'package:bizledger/features/products/providers/product_providers.dart';
 
-class ProductDetailsScreen extends StatelessWidget {
+class ProductDetailsScreen extends ConsumerWidget {
   final Product product;
 
   const ProductDetailsScreen({super.key, required this.product});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(title: Text(product.name)),
 
@@ -56,9 +59,11 @@ class ProductDetailsScreen extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () {
-                  // Add stock
-                },
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => _StockAdjustmentSheet(product: product),
+                ),
                 icon: const Icon(Icons.add_box_outlined),
                 label: const Text('Add Stock'),
               ),
@@ -123,6 +128,135 @@ class ProductDetailsScreen extends StatelessWidget {
           Text(
             value == null ? 'Not set' : '₦${value.toStringAsFixed(2)}',
             style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StockAdjustmentSheet extends ConsumerStatefulWidget {
+  final Product product;
+
+  const _StockAdjustmentSheet({required this.product});
+
+  @override
+  ConsumerState<_StockAdjustmentSheet> createState() =>
+      _StockAdjustmentSheetState();
+}
+
+class _StockAdjustmentSheetState
+    extends ConsumerState<_StockAdjustmentSheet> {
+  final _amountController = TextEditingController();
+  bool _isAddition = true;
+  String _reason = 'Other';
+  bool _isSaving = false;
+
+  static const _reasons = [
+    'Damaged',
+    'Lost',
+    'Spoiled',
+    'Physical count correction',
+    'Other',
+  ];
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final amount = int.tryParse(_amountController.text.trim());
+    if (amount == null || amount <= 0) {
+      _showError('Enter a valid quantity.');
+      return;
+    }
+    if (!_isAddition && amount > widget.product.quantity) {
+      _showError('Quantity cannot exceed current stock.');
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      final actions = ref.read(productActionsProvider);
+      if (_isAddition) {
+        await actions.addStock(widget.product, amount, reason: _reason);
+      } else {
+        await actions.reduceStock(widget.product, amount, reason: _reason);
+      }
+      if (mounted) Navigator.pop(context);
+    } catch (error) {
+      if (mounted) _showError('$error');
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: AppTheme.coral),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 20, 16, bottomInset + 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Adjust ${widget.product.name} stock',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 16),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: true, label: Text('Add stock')),
+              ButtonSegment(value: false, label: Text('Remove stock')),
+            ],
+            selected: {_isAddition},
+            onSelectionChanged: (selection) =>
+                setState(() => _isAddition = selection.first),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _amountController,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: const InputDecoration(
+              labelText: 'Quantity',
+              prefixIcon: Icon(Icons.numbers),
+            ),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: _reason,
+            decoration: const InputDecoration(
+              labelText: 'Reason',
+              prefixIcon: Icon(Icons.description_outlined),
+            ),
+            items: [
+              for (final reason in _reasons)
+                DropdownMenuItem(value: reason, child: Text(reason)),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => _reason = value);
+            },
+          ),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: _isSaving ? null : _save,
+            child: _isSaving
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('Save adjustment'),
           ),
         ],
       ),
