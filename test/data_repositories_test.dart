@@ -1,0 +1,166 @@
+import 'package:drift/native.dart';
+import 'package:drift/drift.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:bizledger/data/local/app_database.dart';
+import 'package:bizledger/data/repositories/debt_payment_repository.dart';
+import 'package:bizledger/data/repositories/debt_repository.dart';
+import 'package:bizledger/data/repositories/product_repository.dart';
+import 'package:bizledger/data/repositories/report_repository.dart';
+import 'package:bizledger/data/repositories/sale_repository.dart';
+import 'package:bizledger/features/sales/providers/sale_providers.dart';
+
+void main() {
+  late AppDatabase database;
+  late ProductRepository products;
+  late DebtRepository debts;
+  late DebtPaymentRepository payments;
+  late SaleRepository sales;
+
+  setUp(() {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    products = ProductRepository(database);
+    debts = DebtRepository(database);
+    payments = DebtPaymentRepository(database);
+    sales = SaleRepository(database, debts, payments);
+  });
+
+  tearDown(() async {
+    await database.close();
+  });
+
+  test('sale snapshots cost and selling price and reduces stock atomically', () async {
+    final product = await products.createProduct(
+      name: 'Bread',
+      sellingPrice: 700,
+      costPrice: 500,
+      quantity: 20,
+      threshold: 5,
+    );
+
+    final sale = await sales.createSale(
+      items: [CartItem(product: product, quantity: 3)],
+      paymentType: 'cash',
+    );
+
+    final savedProduct = await (database.select(database.products)
+          ..where((p) => p.id.equals(product.id)))
+        .getSingle();
+    final item = await (database.select(database.saleItems)
+          ..where((i) => i.saleId.equals(sale.id)))
+        .getSingle();
+
+    expect(savedProduct.quantity, 17);
+    expect(item.sellingPrice, 700);
+    expect(item.costPrice, 500);
+  });
+
+  test('sale fails and rolls back when stock is insufficient', () async {
+    final product = await products.createProduct(
+      name: 'Milk',
+      sellingPrice: 800,
+      costPrice: 600,
+      quantity: 2,
+      threshold: 1,
+    );
+
+    expect(
+      () => sales.createSale(
+        items: [CartItem(product: product, quantity: 3)],
+        paymentType: 'cash',
+      ),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(await database.select(database.sales).get(), isEmpty);
+    expect(await database.select(database.saleItems).get(), isEmpty);
+    final savedProduct = await (database.select(database.products)
+          ..where((p) => p.id.equals(product.id)))
+        .getSingle();
+    expect(savedProduct.quantity, 2);
+  });
+
+  test('product names are unique regardless of capitalization and whitespace', () async {
+    await products.createProduct(
+      name: '  Bread ',
+      sellingPrice: 700,
+      costPrice: 500,
+      quantity: 10,
+      threshold: 2,
+    );
+
+    expect(
+      () => products.createProduct(
+        name: 'BREAD',
+        sellingPrice: 750,
+        costPrice: 500,
+        quantity: 10,
+        threshold: 2,
+      ),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('partial debt payments report the remaining balance', () async {
+    final debt = await debts.addDebt(
+      customerName: 'Ada',
+      amount: 25000,
+      description: 'Credit sale',
+    );
+
+    await payments.recordPayment(debtId: debt.id, amount: 10000);
+
+    expect(await debts.getTotalUnpaidAmount(), 15000);
+    expect(
+      () => payments.recordPayment(debtId: debt.id, amount: 16000),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
+  test('deleting a debt payment reopens the debt and restores its balance', () async {
+    final debt = await debts.addDebt(
+      customerName: 'Ada',
+      amount: 25000,
+      description: 'Credit sale',
+    );
+
+    await payments.recordPayment(debtId: debt.id, amount: 25000);
+    expect(await debts.getTotalUnpaidAmount(), 0);
+
+    final payment = await (database.select(database.debtPayments)
+          ..where((p) => p.debtId.equals(debt.id)))
+        .getSingle();
+    await payments.deletePayment(payment.id);
+
+    expect(await debts.getTotalUnpaidAmount(), 25000);
+    final savedDebt = await (database.select(database.debts)
+          ..where((d) => d.id.equals(debt.id)))
+        .getSingle();
+    expect(savedDebt.isPaid, isFalse);
+  });
+
+  test('gross profit uses the sale-time cost snapshot', () async {
+    final product = await products.createProduct(
+      name: 'Rice',
+      sellingPrice: 700,
+      costPrice: 500,
+      quantity: 20,
+      threshold: 5,
+    );
+    final sale = await sales.createSale(
+      items: [CartItem(product: product, quantity: 2)],
+      paymentType: 'cash',
+    );
+
+    await products.updateProduct(
+      product.copyWith(costPrice: const Value<double?>(650)),
+    );
+
+    final report = ReportRepository(database);
+    final profit = await report.watchGrossProfit(
+      sale.date.subtract(const Duration(minutes: 1)),
+      sale.date.add(const Duration(minutes: 1)),
+    ).first;
+
+    expect(profit, 400);
+  });
+}
