@@ -1,4 +1,5 @@
 import 'package:bizledger/core/providers/settings_provider.dart';
+import 'package:bizledger/core/providers/appearance_provider.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 
 import 'package:bizledger/features/debts/screens/add_debt_screen.dart';
@@ -9,7 +10,6 @@ import 'package:bizledger/features/onboarding/screens/onboarding_screen.dart';
 import 'package:bizledger/features/products/screens/add_product_screen.dart';
 import 'package:bizledger/features/products/screens/products_screen.dart';
 import 'package:bizledger/features/sales/screens/new_sale_screen.dart';
-import 'package:bizledger/features/sales/screens/sales_screen.dart';
 import 'package:bizledger/shared/widgets/main_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,16 +45,18 @@ class BizLedgerApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isOnboarded = ref.watch(isOnboardedProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp(
       title: 'BizLedger',
       theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: themeMode,
       debugShowCheckedModeBanner: false,
       initialRoute: isOnboarded ? '/dashboard' : '/onboarding',
       routes: {
         '/onboarding': (context) => const OnboardingScreen(),
         '/dashboard': (context) => const MainShell(),
-        '/sales': (context) => const SalesScreen(),
         '/new-sale': (context) => const NewSaleScreen(),
         '/expenses': (context) => const ExpensesScreen(),
         '/add-expense': (context) => const AddExpenseScreen(),

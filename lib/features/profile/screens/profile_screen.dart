@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/providers/settings_provider.dart';
+import 'package:bizledger/core/providers/appearance_provider.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
 
@@ -11,9 +12,10 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final businessName = ref.watch(businessNameProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Profile')),
       drawer: const AppDrawer(),
       bottomNavigationBar: const AppBottomNavBar(),
@@ -91,6 +93,21 @@ class ProfileScreen extends ConsumerWidget {
 
           const SizedBox(height: 24),
           const _SectionLabel(title: 'Security'),
+          _ProfileTile(
+            icon: themeMode == ThemeMode.dark
+                ? Icons.dark_mode_outlined
+                : Icons.light_mode_outlined,
+            title: 'Dark theme',
+            subtitle: themeMode == ThemeMode.dark
+                ? 'Icons and interface use dark contrast'
+                : 'Use the light interface',
+            trailing: Switch(
+              value: themeMode == ThemeMode.dark,
+              onChanged: (enabled) => ref
+                  .read(themeModeProvider.notifier)
+                  .setDarkMode(enabled),
+            ),
+          ),
           const _ProfileTile(
             icon: Icons.lock_outline,
             title: 'Change Password',
@@ -122,7 +139,7 @@ class ProfileScreen extends ConsumerWidget {
               'BizLedger v1.0.0',
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: AppTheme.secondaryText),
+              ).textTheme.bodySmall,
             ),
           ),
           const SizedBox(height: 16),
@@ -214,7 +231,7 @@ class _SectionLabel extends StatelessWidget {
       child: Text(
         title.toUpperCase(),
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: AppTheme.secondaryText,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.5,
         ),
@@ -229,6 +246,7 @@ class _ProfileTile extends StatelessWidget {
   final String subtitle;
   final VoidCallback? onTap;
   final bool enabled;
+  final Widget? trailing;
 
   const _ProfileTile({
     required this.icon,
@@ -236,6 +254,7 @@ class _ProfileTile extends StatelessWidget {
     required this.subtitle,
     this.onTap,
     this.enabled = true,
+    this.trailing,
   });
 
   @override
@@ -245,18 +264,18 @@ class _ProfileTile extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
-          color: AppTheme.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: AppTheme.primaryText.withValues(alpha: 0.04),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
           ],
         ),
         child: ListTile(
-          leading: Icon(icon, color: AppTheme.primaryTeal),
+          leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
           title: Text(
             title,
             style: Theme.of(
@@ -267,9 +286,9 @@ class _ProfileTile extends StatelessWidget {
             subtitle,
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(color: AppTheme.secondaryText),
+            ).textTheme.bodySmall,
           ),
-          trailing: enabled ? const Icon(Icons.chevron_right, size: 20) : null,
+          trailing: trailing ?? (enabled ? const Icon(Icons.chevron_right, size: 20) : null),
           onTap: enabled ? onTap : null,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),

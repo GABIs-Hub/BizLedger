@@ -189,4 +189,50 @@ class AppTheme {
       elevation: 8,
     ),
   );
+
+  static ThemeData darkTheme = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    colorScheme: const ColorScheme.dark(
+      primary: Color(0xFF5EEAD4),
+      secondary: Color(0xFFF8D66D),
+      error: Color(0xFFFF8A8A),
+      surface: Color(0xFF101918),
+      onPrimary: Color(0xFF062E2C),
+      onSecondary: Color(0xFF2B2100),
+      onSurface: Color(0xFFE7F1F0),
+      onSurfaceVariant: Color(0xFFB7C8C6),
+    ),
+    scaffoldBackgroundColor: Color(0xFF0B1212),
+    appBarTheme: AppBarTheme(
+      backgroundColor: Color(0xFF102522),
+      foregroundColor: Color(0xFFE7F1F0),
+      elevation: 0,
+      centerTitle: false,
+      titleTextStyle: TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+        color: Color(0xFFE7F1F0),
+      ),
+    ),
+    cardTheme: const CardThemeData(
+      color: Color(0xFF142321),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+      ),
+    ),
+    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      backgroundColor: Color(0xFF101918),
+      selectedItemColor: Color(0xFF5EEAD4),
+      unselectedItemColor: Color(0xFFB7C8C6),
+      type: BottomNavigationBarType.fixed,
+      elevation: 8,
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: Color(0xFF5EEAD4),
+      foregroundColor: Color(0xFF062E2C),
+      elevation: 4,
+    ),
+  );
 }
