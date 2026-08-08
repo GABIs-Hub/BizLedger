@@ -5,9 +5,14 @@ import 'package:flutter/material.dart';
 class BizLedgerIconColors {
   const BizLedgerIconColors._();
 
-  static Color primary(BuildContext context) => Theme.of(context).colorScheme.primary;
-  static Color secondary(BuildContext context) => Theme.of(context).colorScheme.secondary;
-  static Color content(BuildContext context) => Theme.of(context).colorScheme.onSurface;
-  static Color muted(BuildContext context) => Theme.of(context).colorScheme.onSurfaceVariant;
-  static Color danger(BuildContext context) => Theme.of(context).colorScheme.error;
+  static Color primary(BuildContext context) =>
+      Theme.of(context).colorScheme.primary;
+  static Color secondary(BuildContext context) =>
+      Theme.of(context).colorScheme.secondary;
+  static Color content(BuildContext context) =>
+      Theme.of(context).colorScheme.onSurface;
+  static Color muted(BuildContext context) =>
+      Theme.of(context).colorScheme.onSurfaceVariant;
+  static Color danger(BuildContext context) =>
+      Theme.of(context).colorScheme.error;
 }

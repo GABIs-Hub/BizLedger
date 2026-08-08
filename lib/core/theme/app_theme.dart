@@ -1,218 +1,187 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'app_colors.dart';
+import 'app_spacing.dart';
+import 'app_typography.dart';
 
-class AppTheme {
-  // Brand Colors
-  static const Color primaryTeal = Color(0xFF0FB9B1);
-  static const Color darkTeal = Color(0xFF0A7C78);
-  static const Color softTeal = Color(0xFFE6F7F6);
-
-  // Accent Colors
-  static const Color gold = Color(0xFFF4C430);
-  static const Color coral = Color(0xFFFF6B6B);
-  static const Color skyBlue = Color(0xFF4D96FF);
-
-  // Neutral Colors
-  static const Color background = Color(0xFFF9FAFB);
-  static const Color white = Color(0xFFFFFFFF);
-  static const Color primaryText = Color(0xFF1F2933);
-  static const Color secondaryText = Color(0xFF6B7280);
-  static const Color border = Color(0xFFE5E7EB);
+/// Application-wide Material theme and backwards-compatible color aliases.
+///
+/// New UI should use [AppColors], [AppSpacing], and [AppTypography] directly.
+/// The aliases remain temporarily so existing feature screens can migrate
+/// incrementally without a large, risky visual rewrite.
+abstract final class AppTheme {
+  // Compatibility aliases for existing feature screens.
+  static const primaryTeal = AppColors.teal500;
+  static const darkTeal = AppColors.teal600;
+  static const softTeal = AppColors.softTeal;
+  static const gold = Color(0xFFF4C430);
+  static const coral = AppColors.coral500;
+  static const skyBlue = Color(0xFF4D96FF);
+  static const background = AppColors.surfaceSubtle;
+  static const white = AppColors.surfaceBase;
+  static const primaryText = AppColors.textPrimary;
+  static const secondaryText = AppColors.textSecondary;
+  static const border = AppColors.borderDefault;
 
   static TextStyle brandFont({
     double fontSize = 24,
     FontWeight fontWeight = FontWeight.bold,
     Color color = white,
   }) {
-    return GoogleFonts.montaga(
+    return GoogleFonts.spaceGrotesk(
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,
     );
   }
 
-  static ThemeData lightTheme = ThemeData(
+  static final lightTheme = ThemeData(
     useMaterial3: true,
-
-    // Color Scheme
     colorScheme: const ColorScheme.light(
-      primary: primaryTeal,
-      secondary: gold,
-      error: coral,
-      surface: white,
-      onPrimary: white,
-      onSecondary: primaryText,
-      onSurface: primaryText,
+      primary: AppColors.actionPrimary,
+      secondary: AppColors.actionPrimaryPressed,
+      error: AppColors.actionDanger,
+      surface: AppColors.surfaceBase,
+      onPrimary: AppColors.surfaceBase,
+      onSecondary: AppColors.surfaceBase,
+      onSurface: AppColors.textPrimary,
     ),
-
-    scaffoldBackgroundColor: background,
-
-    // App Bar Theme
+    scaffoldBackgroundColor: AppColors.surfaceSubtle,
+    textTheme: AppTypography.textTheme(),
     appBarTheme: AppBarTheme(
-      backgroundColor: primaryTeal,
-      foregroundColor: white,
+      backgroundColor: AppColors.actionPrimary,
+      foregroundColor: AppColors.surfaceBase,
       elevation: 0,
       centerTitle: false,
-      titleTextStyle: GoogleFonts.inter(
+      titleTextStyle: GoogleFonts.spaceGrotesk(
         fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: white,
+        height: 28 / 20,
+        fontWeight: FontWeight.w500,
+        color: AppColors.surfaceBase,
       ),
     ),
-
-    // Card Theme
     cardTheme: const CardThemeData(
-      color: white,
+      color: AppColors.surfaceBase,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
-      shadowColor: Color(0x0D1F2933), // primaryText with 0.05 opacity
+      shadowColor: Color(0x0D1F2933),
     ),
-
-    // Button Themes
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: primaryTeal,
-        foregroundColor: white,
+        backgroundColor: AppColors.actionPrimary,
+        foregroundColor: AppColors.surfaceBase,
         elevation: 0,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.space24,
+          vertical: AppSpacing.space16,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
+        textStyle: GoogleFonts.spaceGrotesk(
+          fontSize: 16,
+          height: 24 / 16,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     ),
-
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: primaryTeal,
-        side: const BorderSide(color: primaryTeal, width: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        foregroundColor: AppColors.actionPrimary,
+        side: const BorderSide(color: AppColors.actionPrimary, width: 2),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.space24,
+          vertical: AppSpacing.space16,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
+        textStyle: GoogleFonts.spaceGrotesk(
+          fontSize: 16,
+          height: 24 / 16,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     ),
-
-    // Input Decoration Theme
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: softTeal,
+      fillColor: AppColors.surfaceBase,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
+        borderSide: const BorderSide(color: AppColors.borderDefault),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
+        borderSide: const BorderSide(color: AppColors.borderDefault),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: primaryTeal, width: 2),
+        borderSide: const BorderSide(color: AppColors.actionPrimary, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: coral, width: 2),
+        borderSide: const BorderSide(color: AppColors.actionDanger, width: 2),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      labelStyle: GoogleFonts.inter(color: secondaryText, fontSize: 14),
-    ),
-
-    // Text Theme
-    textTheme: TextTheme(
-      // Headings - Inter (fallback until we add Montaga)
-      headlineLarge: GoogleFonts.inter(
-        fontSize: 32,
-        fontWeight: FontWeight.w600,
-        color: primaryText,
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.actionDanger, width: 2),
       ),
-      headlineMedium: GoogleFonts.inter(
-        fontSize: 24,
-        fontWeight: FontWeight.w600,
-        color: primaryText,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space16,
+        vertical: AppSpacing.space16,
       ),
-      headlineSmall: GoogleFonts.inter(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: primaryText,
-      ),
-
-      // Body - Inter
-      bodyLarge: GoogleFonts.inter(
-        fontSize: 16,
-        fontWeight: FontWeight.w400,
-        color: primaryText,
-      ),
-      bodyMedium: GoogleFonts.inter(
+      labelStyle: GoogleFonts.spaceGrotesk(
+        color: AppColors.textSecondary,
         fontSize: 14,
-        fontWeight: FontWeight.w400,
-        color: primaryText,
-      ),
-      bodySmall: GoogleFonts.inter(
-        fontSize: 12,
-        fontWeight: FontWeight.w400,
-        color: secondaryText,
-      ),
-
-      // Labels
-      labelLarge: GoogleFonts.inter(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: primaryText,
-      ),
-      labelMedium: GoogleFonts.inter(
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
-        color: secondaryText,
+        height: 20 / 14,
       ),
     ),
-
-    // Floating Action Button
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: primaryTeal,
-      foregroundColor: white,
-      elevation: 4,
+      backgroundColor: AppColors.actionPrimary,
+      foregroundColor: AppColors.surfaceBase,
+      elevation: 0,
     ),
-
-    // Bottom Navigation Bar
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
-      backgroundColor: white,
-      selectedItemColor: primaryTeal,
-      unselectedItemColor: secondaryText,
-      selectedLabelStyle: GoogleFonts.inter(
+      backgroundColor: AppColors.surfaceBase,
+      selectedItemColor: AppColors.actionPrimary,
+      unselectedItemColor: AppColors.textSecondary,
+      selectedLabelStyle: GoogleFonts.spaceGrotesk(
         fontSize: 12,
-        fontWeight: FontWeight.w600,
+        height: 16 / 12,
+        fontWeight: FontWeight.w500,
       ),
-      unselectedLabelStyle: GoogleFonts.inter(
+      unselectedLabelStyle: GoogleFonts.spaceGrotesk(
         fontSize: 12,
+        height: 16 / 12,
         fontWeight: FontWeight.w400,
       ),
       type: BottomNavigationBarType.fixed,
-      elevation: 8,
+      elevation: 0,
     ),
   );
 
-  static ThemeData darkTheme = ThemeData(
+  static final darkTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
     colorScheme: const ColorScheme.dark(
       primary: Color(0xFF5EEAD4),
       secondary: Color(0xFFF8D66D),
       error: Color(0xFFFF8A8A),
-      surface: Color(0xFF101918),
+      surface: Color(0xFF142321),
       onPrimary: Color(0xFF062E2C),
       onSecondary: Color(0xFF2B2100),
       onSurface: Color(0xFFE7F1F0),
       onSurfaceVariant: Color(0xFFB7C8C6),
     ),
-    scaffoldBackgroundColor: Color(0xFF0B1212),
+    scaffoldBackgroundColor: const Color(0xFF0B1212),
+    textTheme: AppTypography.textTheme(color: const Color(0xFFE7F1F0)),
     appBarTheme: AppBarTheme(
-      backgroundColor: Color(0xFF102522),
-      foregroundColor: Color(0xFFE7F1F0),
+      backgroundColor: const Color(0xFF102522),
+      foregroundColor: const Color(0xFFE7F1F0),
       elevation: 0,
-      centerTitle: false,
-      titleTextStyle: TextStyle(
+      titleTextStyle: GoogleFonts.spaceGrotesk(
         fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: Color(0xFFE7F1F0),
+        height: 28 / 20,
+        fontWeight: FontWeight.w500,
+        color: const Color(0xFFE7F1F0),
       ),
     ),
     cardTheme: const CardThemeData(
@@ -227,12 +196,12 @@ class AppTheme {
       selectedItemColor: Color(0xFF5EEAD4),
       unselectedItemColor: Color(0xFFB7C8C6),
       type: BottomNavigationBarType.fixed,
-      elevation: 8,
+      elevation: 0,
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: Color(0xFF5EEAD4),
       foregroundColor: Color(0xFF062E2C),
-      elevation: 4,
+      elevation: 0,
     ),
   );
 }

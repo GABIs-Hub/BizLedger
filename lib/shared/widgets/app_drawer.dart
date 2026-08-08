@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
+import 'package:bizledger/core/theme/icon_theme.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
 import 'package:bizledger/features/expenses/screens/expenses_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer_header.dart';
@@ -13,7 +14,7 @@ class AppDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Drawer(
       child: Container(
-        color: AppTheme.white,
+        color: Theme.of(context).colorScheme.surface,
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
@@ -22,7 +23,7 @@ class AppDrawer extends StatelessWidget {
               icon: Icons.inventory_2_outlined,
               title: 'Inventory',
               subtitle: 'Manage products & stock',
-              iconColor: AppTheme.primaryTeal,
+              iconColor: BizLedgerIconColors.primary(context),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -35,7 +36,7 @@ class AppDrawer extends StatelessWidget {
               icon: Icons.analytics_outlined,
               title: 'Reports',
               subtitle: 'Sales & profit insights',
-              iconColor: AppTheme.skyBlue,
+              iconColor: BizLedgerIconColors.primary(context),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -48,7 +49,7 @@ class AppDrawer extends StatelessWidget {
               icon: Icons.trending_down,
               title: 'Expenses',
               subtitle: 'Track costs',
-              iconColor: AppTheme.coral,
+              iconColor: BizLedgerIconColors.danger(context),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -62,7 +63,7 @@ class AppDrawer extends StatelessWidget {
               icon: Icons.credit_card_outlined,
               title: 'Customer Debts',
               subtitle: 'Track credit sales',
-              iconColor: AppTheme.gold,
+              iconColor: BizLedgerIconColors.secondary(context),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -82,9 +83,9 @@ class AppDrawer extends StatelessWidget {
                 Navigator.pop(context);
 
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Help Center coming soon!'),
-                    backgroundColor: AppTheme.primaryTeal,
+                  SnackBar(
+                    content: const Text('Help Center coming soon!'),
+                    backgroundColor: Theme.of(context).colorScheme.primary,
                   ),
                 );
               },
@@ -98,7 +99,7 @@ class AppDrawer extends StatelessWidget {
                 child: Text(
                   'BizLedger v1.0.0',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppTheme.secondaryText,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -127,7 +128,7 @@ class _DrawerMenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = iconColor ?? AppTheme.primaryTeal;
+    final color = iconColor ?? BizLedgerIconColors.primary(context);
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -144,18 +145,15 @@ class _DrawerMenuItem extends StatelessWidget {
         title,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
           fontWeight: FontWeight.w600,
-          color: AppTheme.primaryText,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
-      subtitle: Text(
-        subtitle,
-        style: Theme.of(
-          context,
-        ).textTheme.bodySmall?.copyWith(color: AppTheme.secondaryText),
-      ),
+      subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
       trailing: Icon(
         Icons.chevron_right,
-        color: AppTheme.secondaryText.withValues(alpha: 0.5),
+        color: Theme.of(
+          context,
+        ).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
       ),
       onTap: onTap,
     );
