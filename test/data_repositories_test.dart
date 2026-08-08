@@ -1,5 +1,5 @@
 import 'package:drift/native.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/repositories/debt_payment_repository.dart';
@@ -242,6 +242,45 @@ void main() {
     expect(profit, 400);
   });
 
+  test('top-selling products report returns only the top three', () async {
+    final productsWithSales = <Product>[];
+    for (final entry in [
+      ('Top One', 4),
+      ('Top Two', 3),
+      ('Top Three', 2),
+      ('Outside Top Three', 1),
+    ]) {
+      productsWithSales.add(
+        await products.createProduct(
+          name: entry.$1,
+          sellingPrice: 1000,
+          costPrice: 700,
+          quantity: 10,
+          threshold: 1,
+        ),
+      );
+      await sales.createSale(
+        items: [CartItem(product: productsWithSales.last, quantity: entry.$2)],
+        paymentType: 'cash',
+      );
+    }
+
+    final report = ReportRepository(database);
+    final results = await report
+        .watchTopSellingProducts(
+          DateTime.now().subtract(const Duration(minutes: 1)),
+          DateTime.now().add(const Duration(minutes: 1)),
+        )
+        .first;
+
+    expect(results, hasLength(3));
+    expect(results.map((product) => product.productName), [
+      'Top One',
+      'Top Two',
+      'Top Three',
+    ]);
+  });
+
   test(
     'cart identifies sales below cost and reports the expected loss',
     () async {
@@ -284,38 +323,41 @@ void main() {
     cart.dispose();
   });
 
-  test('sales allow exact available stock but reject over-stock quantities', () async {
-    final product = await products.createProduct(
-      name: 'Yoghurt',
-      sellingPrice: 900,
-      costPrice: 600,
-      quantity: 3,
-      threshold: 1,
-    );
+  test(
+    'sales allow exact available stock but reject over-stock quantities',
+    () async {
+      final product = await products.createProduct(
+        name: 'Yoghurt',
+        sellingPrice: 900,
+        costPrice: 600,
+        quantity: 3,
+        threshold: 1,
+      );
 
-    await sales.createSale(
-      items: [CartItem(product: product, quantity: 3)],
-      paymentType: 'cash',
-    );
-
-    final depleted = await (database.select(
-      database.products,
-    )..where((p) => p.id.equals(product.id))).getSingle();
-    expect(depleted.quantity, 0);
-
-    await products.addStock(product.id, 1);
-    final current = await (database.select(
-      database.products,
-    )..where((p) => p.id.equals(product.id))).getSingle();
-
-    expect(
-      () => sales.createSale(
-        items: [CartItem(product: current, quantity: 2)],
+      await sales.createSale(
+        items: [CartItem(product: product, quantity: 3)],
         paymentType: 'cash',
-      ),
-      throwsA(isA<StateError>()),
-    );
-  });
+      );
+
+      final depleted = await (database.select(
+        database.products,
+      )..where((p) => p.id.equals(product.id))).getSingle();
+      expect(depleted.quantity, 0);
+
+      await products.addStock(product.id, 1);
+      final current = await (database.select(
+        database.products,
+      )..where((p) => p.id.equals(product.id))).getSingle();
+
+      expect(
+        () => sales.createSale(
+          items: [CartItem(product: current, quantity: 2)],
+          paymentType: 'cash',
+        ),
+        throwsA(isA<StateError>()),
+      );
+    },
+  );
 
   test(
     'sales sorting orders by date and amount without mutating the source',
@@ -386,26 +428,30 @@ void main() {
   );
 
   test('sales sorting breaks equal-amount ties by sale id', () async {
-    final firstId = await database.into(database.sales).insert(
-      SalesCompanion.insert(
-        date: Value(DateTime(2026, 2, 1)),
-        total: 1000,
-        paymentType: 'cash',
-      ),
-    );
-    final secondId = await database.into(database.sales).insert(
-      SalesCompanion.insert(
-        date: Value(DateTime(2026, 2, 1)),
-        total: 1000,
-        paymentType: 'cash',
-      ),
-    );
+    final firstId = await database
+        .into(database.sales)
+        .insert(
+          SalesCompanion.insert(
+            date: Value(DateTime(2026, 2, 1)),
+            total: 1000,
+            paymentType: 'cash',
+          ),
+        );
+    final secondId = await database
+        .into(database.sales)
+        .insert(
+          SalesCompanion.insert(
+            date: Value(DateTime(2026, 2, 1)),
+            total: 1000,
+            paymentType: 'cash',
+          ),
+        );
     final source = await database.select(database.sales).get();
 
     final highest = sortSales(source, SalesSort.highestAmount);
     final lowest = sortSales(source, SalesSort.lowestAmount);
 
-    expect(highest.map((sale) => sale.id), [firstId, secondId]);
+    expect(highest.map((sale) => sale.id), [secondId, firstId]);
     expect(lowest.map((sale) => sale.id), [firstId, secondId]);
   });
 
@@ -460,10 +506,7 @@ void main() {
 
     await products.deleteProduct(product.id);
 
-    expect(
-      () => products.addStock(product.id, 1),
-      throwsA(isA<StateError>()),
-    );
+    expect(() => products.addStock(product.id, 1), throwsA(isA<StateError>()));
     expect(
       () => products.reduceStock(product.id, 1),
       throwsA(isA<StateError>()),

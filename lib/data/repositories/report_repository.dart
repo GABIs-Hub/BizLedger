@@ -79,7 +79,7 @@ class ReportRepository {
   Stream<List<ProductSalesSummary>> watchTopSellingProducts(
     DateTime start,
     DateTime end, {
-    int limit = 5,
+    int limit = 3,
   }) {
     final query =
         _db.select(_db.saleItems).join([

@@ -172,17 +172,10 @@ class AppDatabase extends _$AppDatabase {
   /// `onCreate` runs for a brand-new install — there's no prior schema
   /// to reconcile, so it just builds everything.
   ///
-  /// `onUpgrade` runs on an existing install whose on-disk schema is
-  /// older than [schemaVersion]. A production-grade migration would
-  /// `ALTER TABLE` column-by-column to preserve existing rows. We
-  /// deliberately don't do that here: this is still pre-release, so
-  /// there is no real user data anywhere to lose, and hand-writing a
-  /// data-preserving migration for data that doesn't exist yet is
-  /// wasted effort. Dropping and recreating the tables whose *shape*
-  /// changed is the pragmatic choice at this stage. Once BizLedger has
-  /// real users on real devices, this method is exactly where a proper
-  /// column migration would replace this block — noted here so future
-  /// us doesn't forget why this looks "too simple."
+  /// `onUpgrade` runs against an existing install, so every change must
+  /// preserve rows. Historical versions included renamed columns and a few
+  /// tables that were added without a schema-version bump; the guards below
+  /// make those upgrades safe for both known histories.
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
@@ -190,27 +183,74 @@ class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 2) {
-        await m.deleteTable('products');
-
-        await m.deleteTable('sales');
-
-        await m.deleteTable('sale_items');
-
-        await m.deleteTable('expenses');
-
-        await m.deleteTable('debts');
-
-        await m.createAll();
+        if (await _hasColumn(m, 'products', 'price')) {
+          await m.renameColumn(products, 'price', products.sellingPrice);
+        }
+        if (!await _hasColumn(m, 'products', 'cost_price')) {
+          await m.addColumn(products, products.costPrice);
+        }
+        if (!await _hasTable(m, 'debt_payments')) {
+          await m.createTable(debtPayments);
+        }
+        if (!await _hasTable(m, 'business_profile')) {
+          await m.createTable(businessProfile);
+        }
       }
-      if (from >= 2 && from < 3) {
-        await m.addColumn(saleItems, saleItems.costPrice);
+
+      if (from < 3) {
+        if (await _hasColumn(m, 'sale_items', 'price')) {
+          await m.renameColumn(saleItems, 'price', saleItems.sellingPrice);
+        }
+        if (!await _hasColumn(m, 'sale_items', 'cost_price')) {
+          await m.addColumn(saleItems, saleItems.costPrice);
+        }
+        if (await _hasColumn(m, 'business_profile', 'business_field')) {
+          await m.renameColumn(
+            businessProfile,
+            'business_field',
+            businessProfile.businessType,
+          );
+        }
       }
+
       if (from < 4) {
-        await m.addColumn(products, products.isArchived);
-        await m.createTable(stockAdjustments);
+        if (!await _hasColumn(m, 'products', 'is_archived')) {
+          await m.addColumn(products, products.isArchived);
+        }
+        if (!await _hasTable(m, 'stock_adjustments')) {
+          await m.createTable(stockAdjustments);
+        }
+      }
+
+      // Settings was introduced while the schema remained at version 2.
+      // Create it for older installs without failing on installs that already
+      // have it.
+      if (!await _hasTable(m, 'settings')) {
+        await m.createTable(settings);
       }
     },
   );
+
+  static Future<bool> _hasTable(Migrator migrator, String tableName) async {
+    final rows = await migrator.database
+        .customSelect(
+          "SELECT name FROM sqlite_master "
+          "WHERE type = 'table' AND name = '$tableName'",
+        )
+        .get();
+    return rows.isNotEmpty;
+  }
+
+  static Future<bool> _hasColumn(
+    Migrator migrator,
+    String tableName,
+    String columnName,
+  ) async {
+    final rows = await migrator.database
+        .customSelect('PRAGMA table_info("$tableName")')
+        .get();
+    return rows.any((row) => row.data['name'] == columnName);
+  }
 
   static QueryExecutor _openConnection() {
     return LazyDatabase(() async {
