@@ -35,7 +35,7 @@ class DebtDetailScreen extends ConsumerWidget {
         leading: const AppRouteLeading(),
         title: Text(
           debt.customerName,
-          style: GoogleFonts.montaga(color: Colors.white, fontSize: 20),
+          style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 20),
         ),
       ),
       body: Column(
@@ -49,7 +49,7 @@ class DebtDetailScreen extends ConsumerWidget {
               error: (e, _) => Center(
                 child: Text(
                   'Could not load payments: $e',
-                  style: GoogleFonts.inter(color: AppTheme.coral),
+                  style: GoogleFonts.spaceGrotesk(color: AppTheme.coral),
                 ),
               ),
               data: (payments) {
@@ -57,7 +57,7 @@ class DebtDetailScreen extends ConsumerWidget {
                   return Center(
                     child: Text(
                       'No payments recorded yet',
-                      style: GoogleFonts.inter(color: Colors.grey),
+                      style: GoogleFonts.spaceGrotesk(color: Colors.grey),
                     ),
                   );
                 }
@@ -84,7 +84,7 @@ class DebtDetailScreen extends ConsumerWidget {
                 icon: const Icon(Icons.add, color: Colors.white),
                 label: Text(
                   'Record Payment',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.spaceGrotesk(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                   ),
@@ -130,11 +130,14 @@ class _BalanceBanner extends StatelessWidget {
         children: [
           Text(
             'Original Debt',
-            style: GoogleFonts.inter(color: Colors.white70, fontSize: 13),
+            style: GoogleFonts.spaceGrotesk(
+              color: Colors.white70,
+              fontSize: 13,
+            ),
           ),
           Text(
             debt.amount.toNaira,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.spaceGrotesk(
               color: Colors.white70,
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -143,7 +146,10 @@ class _BalanceBanner extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Outstanding Balance',
-            style: GoogleFonts.inter(color: Colors.white70, fontSize: 13),
+            style: GoogleFonts.spaceGrotesk(
+              color: Colors.white70,
+              fontSize: 13,
+            ),
           ),
           const SizedBox(height: 2),
           outstandingAsync.when(
@@ -157,11 +163,14 @@ class _BalanceBanner extends StatelessWidget {
             ),
             error: (_, __) => Text(
               '—',
-              style: GoogleFonts.montaga(color: Colors.white, fontSize: 28),
+              style: GoogleFonts.spaceGrotesk(
+                color: Colors.white,
+                fontSize: 28,
+              ),
             ),
             data: (v) => Text(
               v.toNaira,
-              style: GoogleFonts.montaga(
+              style: GoogleFonts.spaceGrotesk(
                 color: Colors.white,
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
@@ -212,18 +221,21 @@ class _PaymentTile extends StatelessWidget {
               children: [
                 Text(
                   payment.amount.toNaira,
-                  style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                  style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.w600),
                 ),
                 Text(
                   DateFormat('MMM d, yyyy · hh:mm a').format(payment.date),
-                  style: GoogleFonts.inter(fontSize: 12, color: Colors.grey),
+                  style: GoogleFonts.spaceGrotesk(
+                    fontSize: 12,
+                    color: Colors.grey,
+                  ),
                 ),
                 if (payment.note != null && payment.note!.trim().isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       payment.note!,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.spaceGrotesk(
                         fontSize: 12,
                         color: Colors.grey.shade600,
                       ),
@@ -319,11 +331,14 @@ class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Record Payment', style: GoogleFonts.montaga(fontSize: 20)),
+            Text(
+              'Record Payment',
+              style: GoogleFonts.spaceGrotesk(fontSize: 20),
+            ),
             const SizedBox(height: 4),
             Text(
               'Outstanding: ${widget.outstanding.toNaira}',
-              style: GoogleFonts.inter(color: Colors.grey),
+              style: GoogleFonts.spaceGrotesk(color: Colors.grey),
             ),
             const SizedBox(height: 20),
             TextFormField(
@@ -382,7 +397,7 @@ class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
                       )
                     : Text(
                         'Confirm Payment',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.spaceGrotesk(
                           color: Colors.white,
                           fontWeight: FontWeight.w600,
                         ),

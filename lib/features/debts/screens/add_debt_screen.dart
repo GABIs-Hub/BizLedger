@@ -79,7 +79,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e', style: GoogleFonts.inter()),
+            content: Text('Error: $e', style: GoogleFonts.spaceGrotesk()),
             backgroundColor: AppTheme.coral,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
@@ -106,7 +106,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
         leading: const AppRouteLeading(),
         title: Text(
           'Record a Debt',
-          style: GoogleFonts.montaga(color: Colors.white, fontSize: 20),
+          style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 20),
         ),
       ),
       body: SingleChildScrollView(
@@ -184,7 +184,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
   Widget _buildSectionLabel(String label) {
     return Text(
       label,
-      style: GoogleFonts.inter(
+      style: GoogleFonts.spaceGrotesk(
         fontWeight: FontWeight.w600,
         fontSize: 14,
         color: Colors.black87,
@@ -207,10 +207,10 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
       inputFormatters: inputFormatters,
       maxLines: maxLines,
       validator: validator,
-      style: GoogleFonts.inter(fontSize: 15),
+      style: GoogleFonts.spaceGrotesk(fontSize: 15),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.inter(color: Colors.grey.shade400),
+        hintStyle: GoogleFonts.spaceGrotesk(color: Colors.grey.shade400),
         prefixIcon: Icon(icon, color: AppTheme.primaryTeal, size: 20),
         filled: true,
         fillColor: Colors.white,
@@ -265,7 +265,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
                 _selectedDueDate == null
                     ? 'Tap to set a due date'
                     : DateFormat('MMMM d, yyyy').format(_selectedDueDate!),
-                style: GoogleFonts.inter(
+                style: GoogleFonts.spaceGrotesk(
                   color: _selectedDueDate == null
                       ? Colors.grey.shade400
                       : Colors.black87,
@@ -309,7 +309,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
               )
             : Text(
                 'Save Debt Record',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.spaceGrotesk(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
                   fontSize: 16,

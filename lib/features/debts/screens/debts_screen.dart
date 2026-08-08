@@ -44,14 +44,14 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
         leading: const AppRouteLeading(hasDrawer: true),
         title: Text(
           'Customer Debts',
-          style: GoogleFonts.montaga(color: Colors.white, fontSize: 20),
+          style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 20),
         ),
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: Colors.white,
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white60,
-          labelStyle: GoogleFonts.inter(
+          labelStyle: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
@@ -83,7 +83,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
         icon: const Icon(Icons.person_add_alt_1, color: Colors.white),
         label: Text(
           'Add Debt',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.spaceGrotesk(
             color: Colors.white,
             fontWeight: FontWeight.w600,
           ),
@@ -108,19 +108,22 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
             const Center(child: CircularProgressIndicator(color: Colors.white)),
         error: (e, _) => Text(
           'Could not load total',
-          style: GoogleFonts.inter(color: Colors.white70),
+          style: GoogleFonts.spaceGrotesk(color: Colors.white70),
         ),
         data: (total) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Total Outstanding',
-              style: GoogleFonts.inter(color: Colors.white70, fontSize: 13),
+              style: GoogleFonts.spaceGrotesk(
+                color: Colors.white70,
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               total.toNaira,
-              style: GoogleFonts.montaga(
+              style: GoogleFonts.spaceGrotesk(
                 color: Colors.white,
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
@@ -150,7 +153,7 @@ class _DebtList extends ConsumerWidget {
       error: (e, _) => Center(
         child: Text(
           'Error: $e',
-          style: GoogleFonts.inter(color: AppTheme.coral),
+          style: GoogleFonts.spaceGrotesk(color: AppTheme.coral),
         ),
       ),
       data: (debts) {
@@ -181,7 +184,7 @@ class _DebtList extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             isPaidList ? 'No cleared debts yet' : 'No outstanding debts',
-            style: GoogleFonts.inter(color: Colors.grey, fontSize: 16),
+            style: GoogleFonts.spaceGrotesk(color: Colors.grey, fontSize: 16),
           ),
         ],
       ),
@@ -220,24 +223,24 @@ class _DebtCard extends ConsumerWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
-            title: Text('Delete Debt?', style: GoogleFonts.montaga()),
+            title: Text('Delete Debt?', style: GoogleFonts.spaceGrotesk()),
             content: Text(
               'This will permanently remove ${debt.customerName}\'s debt record.',
-              style: GoogleFonts.inter(),
+              style: GoogleFonts.spaceGrotesk(),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
                 child: Text(
                   'Cancel',
-                  style: GoogleFonts.inter(color: Colors.grey),
+                  style: GoogleFonts.spaceGrotesk(color: Colors.grey),
                 ),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 child: Text(
                   'Delete',
-                  style: GoogleFonts.inter(color: AppTheme.coral),
+                  style: GoogleFonts.spaceGrotesk(color: AppTheme.coral),
                 ),
               ),
             ],
@@ -275,7 +278,7 @@ class _DebtCard extends ConsumerWidget {
                     backgroundColor: AppTheme.softTeal,
                     child: Text(
                       debt.customerName[0].toUpperCase(),
-                      style: GoogleFonts.montaga(
+                      style: GoogleFonts.spaceGrotesk(
                         color: AppTheme.primaryTeal,
                         fontWeight: FontWeight.bold,
                       ),
@@ -288,14 +291,14 @@ class _DebtCard extends ConsumerWidget {
                       children: [
                         Text(
                           debt.customerName,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.spaceGrotesk(
                             fontWeight: FontWeight.w600,
                             fontSize: 15,
                           ),
                         ),
                         Text(
                           debt.description,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.spaceGrotesk(
                             color: Colors.grey,
                             fontSize: 12,
                           ),
@@ -307,7 +310,7 @@ class _DebtCard extends ConsumerWidget {
                   ),
                   Text(
                     debt.amount.toNaira,
-                    style: GoogleFonts.montaga(
+                    style: GoogleFonts.spaceGrotesk(
                       color: isPaidList ? Colors.green : AppTheme.coral,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -326,7 +329,7 @@ class _DebtCard extends ConsumerWidget {
                   const SizedBox(width: 4),
                   Text(
                     'Added: ${dateFormat.format(debt.dateCreated)}',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.spaceGrotesk(
                       fontSize: 11,
                       color: Colors.grey.shade400,
                     ),
@@ -341,7 +344,7 @@ class _DebtCard extends ConsumerWidget {
                     const SizedBox(width: 4),
                     Text(
                       'Due: ${dateFormat.format(debt.dateDue!)}',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.spaceGrotesk(
                         fontSize: 11,
                         color: Colors.orange.shade400,
                       ),
@@ -369,7 +372,7 @@ class _DebtCard extends ConsumerWidget {
                     ),
                     label: Text(
                       'Mark as Paid',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.spaceGrotesk(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
                       ),
@@ -389,7 +392,7 @@ class _DebtCard extends ConsumerWidget {
                     const SizedBox(width: 4),
                     Text(
                       'Paid on ${dateFormat.format(debt.datePaid!)}',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.spaceGrotesk(
                         fontSize: 11,
                         color: Colors.green,
                       ),

@@ -104,11 +104,14 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Quick Add Product', style: GoogleFonts.montaga(fontSize: 20)),
+            Text(
+              'Quick Add Product',
+              style: GoogleFonts.spaceGrotesk(fontSize: 20),
+            ),
             const SizedBox(height: 4),
             Text(
               'Just enough to complete this sale — add full details later from Inventory.',
-              style: GoogleFonts.inter(fontSize: 12, color: Colors.grey),
+              style: GoogleFonts.spaceGrotesk(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 20),
             TextFormField(
@@ -210,7 +213,7 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
                       )
                     : Text(
                         'Add & Continue Sale',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.spaceGrotesk(
                           color: Colors.white,
                           fontWeight: FontWeight.w600,
                         ),

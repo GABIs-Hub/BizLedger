@@ -168,6 +168,23 @@ void main() {
     );
   });
 
+  test('product editing preserves an unknown cost price', () async {
+    final product = await products.createProduct(
+      name: 'Notebook',
+      sellingPrice: 1200,
+      quantity: 8,
+      threshold: 2,
+    );
+
+    await products.updateProduct(product.copyWith(sellingPrice: 1300));
+
+    final updated = await (database.select(
+      database.products,
+    )..where((p) => p.id.equals(product.id))).getSingle();
+    expect(updated.sellingPrice, 1300);
+    expect(updated.costPrice, isNull);
+  });
+
   test(
     'deleting a debt payment reopens the debt and restores its balance',
     () async {
@@ -179,6 +196,10 @@ void main() {
 
       await payments.recordPayment(debtId: debt.id, amount: 25000);
       expect(await debts.getTotalUnpaidAmount(), 0);
+      final paidDebt = await (database.select(
+        database.debts,
+      )..where((d) => d.id.equals(debt.id))).getSingle();
+      expect(paidDebt.isPaid, isTrue);
 
       final payment = await (database.select(
         database.debtPayments,
@@ -256,7 +277,44 @@ void main() {
 
     cart.updateQuantity(product, 0);
     expect(cart.state, isEmpty);
+
+    cart.addProduct(product);
+    cart.updateQuantity(product, -1);
+    expect(cart.state, isEmpty);
     cart.dispose();
+  });
+
+  test('sales allow exact available stock but reject over-stock quantities', () async {
+    final product = await products.createProduct(
+      name: 'Yoghurt',
+      sellingPrice: 900,
+      costPrice: 600,
+      quantity: 3,
+      threshold: 1,
+    );
+
+    await sales.createSale(
+      items: [CartItem(product: product, quantity: 3)],
+      paymentType: 'cash',
+    );
+
+    final depleted = await (database.select(
+      database.products,
+    )..where((p) => p.id.equals(product.id))).getSingle();
+    expect(depleted.quantity, 0);
+
+    await products.addStock(product.id, 1);
+    final current = await (database.select(
+      database.products,
+    )..where((p) => p.id.equals(product.id))).getSingle();
+
+    expect(
+      () => sales.createSale(
+        items: [CartItem(product: current, quantity: 2)],
+        paymentType: 'cash',
+      ),
+      throwsA(isA<StateError>()),
+    );
   });
 
   test(
@@ -327,6 +385,30 @@ void main() {
     },
   );
 
+  test('sales sorting breaks equal-amount ties by sale id', () async {
+    final firstId = await database.into(database.sales).insert(
+      SalesCompanion.insert(
+        date: Value(DateTime(2026, 2, 1)),
+        total: 1000,
+        paymentType: 'cash',
+      ),
+    );
+    final secondId = await database.into(database.sales).insert(
+      SalesCompanion.insert(
+        date: Value(DateTime(2026, 2, 1)),
+        total: 1000,
+        paymentType: 'cash',
+      ),
+    );
+    final source = await database.select(database.sales).get();
+
+    final highest = sortSales(source, SalesSort.highestAmount);
+    final lowest = sortSales(source, SalesSort.lowestAmount);
+
+    expect(highest.map((sale) => sale.id), [firstId, secondId]);
+    expect(lowest.map((sale) => sale.id), [firstId, secondId]);
+  });
+
   test(
     'credit sales cannot be deleted without debt reversal support',
     () async {
@@ -365,6 +447,27 @@ void main() {
       database.products,
     )..where((p) => p.id.equals(product.id))).getSingle();
     expect(archived.isArchived, isTrue);
+  });
+
+  test('archived products cannot receive stock adjustments', () async {
+    final product = await products.createProduct(
+      name: 'Archived Juice',
+      sellingPrice: 700,
+      costPrice: 400,
+      quantity: 5,
+      threshold: 1,
+    );
+
+    await products.deleteProduct(product.id);
+
+    expect(
+      () => products.addStock(product.id, 1),
+      throwsA(isA<StateError>()),
+    );
+    expect(
+      () => products.reduceStock(product.id, 1),
+      throwsA(isA<StateError>()),
+    );
   });
 
   test(

@@ -80,9 +80,37 @@ final paidDebtsProvider = StreamProvider<List<Debt>>((ref) {
 
 final totalUnpaidAmountProvider = Provider<AsyncValue<double>>((ref) {
   final debtsAsync = ref.watch(unpaidDebtsProvider);
-  return debtsAsync.whenData(
-    (debts) => debts.fold(0.0, (sum, d) => sum + d.amount),
-  );
+
+  if (debtsAsync.isLoading && !debtsAsync.hasValue) {
+    return const AsyncValue.loading();
+  }
+  if (debtsAsync.hasError) {
+    return AsyncValue.error(debtsAsync.error!, debtsAsync.stackTrace!);
+  }
+  if (!debtsAsync.hasValue) {
+    return const AsyncValue.loading();
+  }
+
+  var totalOutstanding = 0.0;
+  for (final debt in debtsAsync.value!) {
+    final paymentsAsync = ref.watch(debtPaymentsProvider(debt.id));
+
+    if (paymentsAsync.isLoading && !paymentsAsync.hasValue) {
+      return const AsyncValue.loading();
+    }
+    if (paymentsAsync.hasError) {
+      return AsyncValue.error(paymentsAsync.error!, paymentsAsync.stackTrace!);
+    }
+
+    final totalPaid = paymentsAsync.valueOrNull?.fold<double>(
+      0.0,
+      (sum, payment) => sum + payment.amount,
+    );
+    final outstanding = debt.amount - (totalPaid ?? 0.0);
+    totalOutstanding += outstanding > 0 ? outstanding : 0.0;
+  }
+
+  return AsyncValue.data(totalOutstanding);
 });
 
 class AddDebtNotifier extends AsyncNotifier<void> {

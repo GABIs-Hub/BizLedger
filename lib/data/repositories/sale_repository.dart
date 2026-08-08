@@ -176,21 +176,23 @@ class SaleRepository {
 
   Future<void> deleteSale(int id) async {
     await _db.transaction(() async {
-      final sale = await (_db.select(_db.sales)..where((s) => s.id.equals(id)))
-          .getSingle();
+      final sale = await (_db.select(
+        _db.sales,
+      )..where((s) => s.id.equals(id))).getSingle();
       if (sale.paymentType == 'credit') {
         throw StateError(
           'Credit sales cannot be deleted until debt reversal is supported.',
         );
       }
 
-      final items = await (_db.select(_db.saleItems)
-            ..where((i) => i.saleId.equals(id)))
-          .get();
+      final items = await (_db.select(
+        _db.saleItems,
+      )..where((i) => i.saleId.equals(id))).get();
       for (final item in items) {
-        final restored = await (_db.update(_db.products)
-              ..where((p) => p.id.equals(item.productId)))
-            .write(
+        final restored =
+            await (_db.update(
+              _db.products,
+            )..where((p) => p.id.equals(item.productId))).write(
               ProductsCompanion.custom(
                 quantity: _db.products.quantity + Variable(item.quantity),
               ),

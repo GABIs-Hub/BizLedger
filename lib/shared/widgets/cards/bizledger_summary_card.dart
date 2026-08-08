@@ -39,8 +39,7 @@ class BizLedgerSummaryCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (icon != null)
-                  Icon(icon, color: accent, size: 20),
+                if (icon != null) Icon(icon, color: accent, size: 20),
               ],
             ),
             const SizedBox(height: AppSpacing.space12),
@@ -55,9 +54,9 @@ class BizLedgerSummaryCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.space4),
               Text(
                 supportingText!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
               ),
             ],
           ],

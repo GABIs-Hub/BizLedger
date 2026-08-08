@@ -24,10 +24,26 @@ class SalesScreen extends ConsumerWidget {
         title: const Text('Sales'),
         leading: const AppRouteLeading(hasDrawer: true),
         actions: [
-          IconButton(
+          PopupMenuButton<SalesSort>(
             icon: const Icon(Icons.filter_list),
             tooltip: 'Sort sales',
-            onPressed: () => _showSalesSortSheet(context, ref, selectedSort),
+            initialValue: selectedSort,
+            onSelected: (sort) {
+              ref.read(selectedSalesSortProvider.notifier).state = sort;
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem<SalesSort>(
+                enabled: false,
+                child: Text('Sort sales'),
+              ),
+              const PopupMenuDivider(),
+              for (final option in SalesSort.values)
+                CheckedPopupMenuItem<SalesSort>(
+                  value: option,
+                  checked: option == selectedSort,
+                  child: Text(option.label),
+                ),
+            ],
           ),
         ],
       ),
@@ -201,52 +217,6 @@ class SalesScreen extends ConsumerWidget {
         label: const Text('New Sale'),
       ),
     );
-  }
-}
-
-Future<void> _showSalesSortSheet(
-  BuildContext context,
-  WidgetRef ref,
-  SalesSort selectedSort,
-) async {
-  final sort = await showModalBottomSheet<SalesSort>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: RadioGroup<SalesSort>(
-        groupValue: selectedSort,
-        onChanged: (value) {
-          if (value != null) {
-            Navigator.pop(context, value);
-          }
-        },
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Sort sales',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-            ),
-            for (final option in SalesSort.values)
-              RadioListTile<SalesSort>(
-                value: option,
-                title: Text(option.label),
-              ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    ),
-  );
-
-  if (sort != null) {
-    ref.read(selectedSalesSortProvider.notifier).state = sort;
   }
 }
 

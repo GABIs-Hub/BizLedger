@@ -51,7 +51,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         SnackBar(
           content: Text(
             'Please enter your business name to continue',
-            style: GoogleFonts.inter(),
+            style: GoogleFonts.spaceGrotesk(),
           ),
           backgroundColor: AppTheme.coral,
           behavior: SnackBarBehavior.floating,
@@ -158,7 +158,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: _isSubmitting ? null : _handleBack,
-                        child: Text('Back', style: GoogleFonts.inter()),
+                        child: Text('Back', style: GoogleFonts.spaceGrotesk()),
                       ),
                     ),
                   if (!state.isFirstStep) const SizedBox(width: 12),
@@ -180,7 +180,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             )
                           : Text(
                               state.isLastStep ? 'Get Started' : 'Next',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.spaceGrotesk(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -269,7 +269,7 @@ class _StepCard extends StatelessWidget {
         const SizedBox(height: 28),
         Text(
           config.title,
-          style: GoogleFonts.montaga(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: 28,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
@@ -279,17 +279,20 @@ class _StepCard extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           config.subtitle,
-          style: GoogleFonts.inter(fontSize: 15, color: Colors.grey.shade500),
+          style: GoogleFonts.spaceGrotesk(
+            fontSize: 15,
+            color: Colors.grey.shade500,
+          ),
         ),
         const SizedBox(height: 32),
         TextField(
           controller: controller,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
-          style: GoogleFonts.inter(fontSize: 15),
+          style: GoogleFonts.spaceGrotesk(fontSize: 15),
           decoration: InputDecoration(
             hintText: config.hint,
-            hintStyle: GoogleFonts.inter(color: Colors.grey.shade400),
+            hintStyle: GoogleFonts.spaceGrotesk(color: Colors.grey.shade400),
             prefixIcon: Icon(
               config.icon,
               color: AppTheme.primaryTeal,
@@ -322,7 +325,10 @@ class _StepCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Optional — you can skip this and add it later',
-            style: GoogleFonts.inter(fontSize: 12, color: Colors.grey.shade400),
+            style: GoogleFonts.spaceGrotesk(
+              fontSize: 12,
+              color: Colors.grey.shade400,
+            ),
           ),
         ],
       ],

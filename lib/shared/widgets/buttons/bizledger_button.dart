@@ -106,7 +106,11 @@ class BizLedgerButton extends StatelessWidget {
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       textStyle: WidgetStatePropertyAll(
-        const TextStyle(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w500),
+        const TextStyle(
+          fontSize: 16,
+          height: 24 / 16,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }

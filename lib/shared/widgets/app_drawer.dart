@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/theme/icon_theme.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
 import 'package:bizledger/features/expenses/screens/expenses_screen.dart';

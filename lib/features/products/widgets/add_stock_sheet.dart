@@ -145,8 +145,7 @@ class _StockAdjustmentSheet extends ConsumerStatefulWidget {
       _StockAdjustmentSheetState();
 }
 
-class _StockAdjustmentSheetState
-    extends ConsumerState<_StockAdjustmentSheet> {
+class _StockAdjustmentSheetState extends ConsumerState<_StockAdjustmentSheet> {
   final _amountController = TextEditingController();
   bool _isAddition = true;
   String _reason = 'Other';
