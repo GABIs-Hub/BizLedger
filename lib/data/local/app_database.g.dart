@@ -4149,17 +4149,14 @@ final class $$ProductsTableReferences
   static MultiTypedResultKey<$StockAdjustmentsTable, List<StockAdjustment>>
   _stockAdjustmentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.stockAdjustments,
-    aliasName: $_aliasNameGenerator(
-      db.products.id,
-      db.stockAdjustments.productId,
-    ),
+    aliasName: 'products__id__stock_adjustments__product_id',
   );
 
   $$StockAdjustmentsTableProcessedTableManager get stockAdjustmentsRefs {
     final manager = $$StockAdjustmentsTableTableManager(
       $_db,
       $_db.stockAdjustments,
-    ).filter((f) => f.productId.id($_item.id));
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(
       _stockAdjustmentsRefsTable($_db),
@@ -4478,7 +4475,11 @@ class $$ProductsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (stockAdjustmentsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<
+                      Product,
+                      $ProductsTable,
+                      StockAdjustment
+                    >(
                       currentTable: table,
                       referencedTable: $$ProductsTableReferences
                           ._stockAdjustmentsRefsTable(db),
@@ -4541,14 +4542,14 @@ final class $$SalesTableReferences
   static MultiTypedResultKey<$SaleItemsTable, List<SaleItem>>
   _saleItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.saleItems,
-    aliasName: $_aliasNameGenerator(db.sales.id, db.saleItems.saleId),
+    aliasName: 'sales__id__sale_items__sale_id',
   );
 
   $$SaleItemsTableProcessedTableManager get saleItemsRefs {
     final manager = $$SaleItemsTableTableManager(
       $_db,
       $_db.saleItems,
-    ).filter((f) => f.saleId.id($_item.id));
+    ).filter((f) => f.saleId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_saleItemsRefsTable($_db));
     return ProcessedTableManager(
@@ -4809,7 +4810,7 @@ class $$SalesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (saleItemsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Sale, $SalesTable, SaleItem>(
                       currentTable: table,
                       referencedTable: $$SalesTableReferences
                           ._saleItemsRefsTable(db),
@@ -4866,16 +4867,16 @@ final class $$SaleItemsTableReferences
     extends BaseReferences<_$AppDatabase, $SaleItemsTable, SaleItem> {
   $$SaleItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $SalesTable _saleIdTable(_$AppDatabase db) => db.sales.createAlias(
-    $_aliasNameGenerator(db.saleItems.saleId, db.sales.id),
-  );
+  static $SalesTable _saleIdTable(_$AppDatabase db) =>
+      db.sales.createAlias('sale_items__sale_id__sales__id');
 
-  $$SalesTableProcessedTableManager? get saleId {
-    if ($_item.saleId == null) return null;
+  $$SalesTableProcessedTableManager get saleId {
+    final $_column = $_itemColumn<int>('sale_id')!;
+
     final manager = $$SalesTableTableManager(
       $_db,
       $_db.sales,
-    ).filter((f) => f.id($_item.saleId!));
+    ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_saleIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -5472,16 +5473,15 @@ final class $$StockAdjustmentsTableReferences
   );
 
   static $ProductsTable _productIdTable(_$AppDatabase db) =>
-      db.products.createAlias(
-        $_aliasNameGenerator(db.stockAdjustments.productId, db.products.id),
-      );
+      db.products.createAlias('stock_adjustments__product_id__products__id');
 
-  $$ProductsTableProcessedTableManager? get productId {
-    if ($_item.productId == null) return null;
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
     final manager = $$ProductsTableTableManager(
       $_db,
       $_db.products,
-    ).filter((f) => f.id($_item.productId!));
+    ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_productIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -5798,14 +5798,14 @@ final class $$DebtsTableReferences
   static MultiTypedResultKey<$DebtPaymentsTable, List<DebtPayment>>
   _debtPaymentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.debtPayments,
-    aliasName: $_aliasNameGenerator(db.debts.id, db.debtPayments.debtId),
+    aliasName: 'debts__id__debt_payments__debt_id',
   );
 
   $$DebtPaymentsTableProcessedTableManager get debtPaymentsRefs {
     final manager = $$DebtPaymentsTableTableManager(
       $_db,
       $_db.debtPayments,
-    ).filter((f) => f.debtId.id($_item.id));
+    ).filter((f) => f.debtId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_debtPaymentsRefsTable($_db));
     return ProcessedTableManager(
@@ -6083,7 +6083,7 @@ class $$DebtsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (debtPaymentsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Debt, $DebtsTable, DebtPayment>(
                       currentTable: table,
                       referencedTable: $$DebtsTableReferences
                           ._debtPaymentsRefsTable(db),
@@ -6139,16 +6139,16 @@ final class $$DebtPaymentsTableReferences
     extends BaseReferences<_$AppDatabase, $DebtPaymentsTable, DebtPayment> {
   $$DebtPaymentsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $DebtsTable _debtIdTable(_$AppDatabase db) => db.debts.createAlias(
-    $_aliasNameGenerator(db.debtPayments.debtId, db.debts.id),
-  );
+  static $DebtsTable _debtIdTable(_$AppDatabase db) =>
+      db.debts.createAlias('debt_payments__debt_id__debts__id');
 
-  $$DebtsTableProcessedTableManager? get debtId {
-    if ($_item.debtId == null) return null;
+  $$DebtsTableProcessedTableManager get debtId {
+    final $_column = $_itemColumn<int>('debt_id')!;
+
     final manager = $$DebtsTableTableManager(
       $_db,
       $_db.debts,
-    ).filter((f) => f.id($_item.debtId!));
+    ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_debtIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
