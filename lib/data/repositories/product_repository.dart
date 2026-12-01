@@ -28,7 +28,6 @@ class ProductRepository {
     return (_db.select(_db.products)..where(
           (p) =>
               p.quantity.isSmallerOrEqual(p.threshold) &
-              p.quantity.isBiggerThanValue(0) &
               p.isArchived.equals(false),
         ))
         .watch();

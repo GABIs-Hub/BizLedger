@@ -1,5 +1,6 @@
 // lib/data/repositories/debt_repository.dart
 import 'package:drift/drift.dart';
+import 'package:bizledger/core/utils/money.dart';
 import 'package:bizledger/data/local/app_database.dart';
 
 class DebtRepository {
@@ -9,7 +10,7 @@ class DebtRepository {
   Stream<List<Debt>> watchAllDebts() {
     final query = _db.select(_db.debts)
       ..orderBy([
-        (d) => OrderingTerm(expression: d.dateCreated, mode: OrderingMode.desc),
+            (d) => OrderingTerm(expression: d.dateCreated, mode: OrderingMode.desc),
       ]);
     return query.watch();
   }
@@ -29,15 +30,18 @@ class DebtRepository {
       _db.debts,
     )..where((d) => d.isPaid.equals(false))).get();
     final payments = await _db.select(_db.debtPayments).get();
-    final paidByDebt = <int, double>{};
+    // Whole kobo, not doubles: see Money for why summing doubles drifts.
+    final paidKoboByDebt = <int, int>{};
     for (final payment in payments) {
-      paidByDebt[payment.debtId] =
-          (paidByDebt[payment.debtId] ?? 0) + payment.amount;
+      paidKoboByDebt[payment.debtId] =
+          (paidKoboByDebt[payment.debtId] ?? 0) + Money.toKobo(payment.amount);
     }
-    return debts.fold<double>(0, (sum, debt) {
-      final outstanding = debt.amount - (paidByDebt[debt.id] ?? 0);
-      return sum + (outstanding > 0 ? outstanding : 0);
+    final totalKobo = debts.fold<int>(0, (sum, debt) {
+      final outstandingKobo =
+          Money.toKobo(debt.amount) - (paidKoboByDebt[debt.id] ?? 0);
+      return sum + (outstandingKobo > 0 ? outstandingKobo : 0);
     });
+    return Money.fromKobo(totalKobo);
   }
 
   Future<Debt> addDebt({
@@ -49,23 +53,14 @@ class DebtRepository {
     final id = await _db
         .into(_db.debts)
         .insert(
-          DebtsCompanion.insert(
-            customerName: customerName,
-            amount: amount,
-            description: description,
-            dateDue: Value(dateDue),
-          ),
-        );
-    return (_db.select(_db.debts)..where((d) => d.id.equals(id))).getSingle();
-  }
-
-  Future<void> markAsPaid(int debtId) async {
-    await (_db.update(_db.debts)..where((d) => d.id.equals(debtId))).write(
-      DebtsCompanion(
-        isPaid: const Value(true),
-        datePaid: Value(DateTime.now()),
+      DebtsCompanion.insert(
+        customerName: customerName,
+        amount: amount,
+        description: description,
+        dateDue: Value(dateDue),
       ),
     );
+    return (_db.select(_db.debts)..where((d) => d.id.equals(id))).getSingle();
   }
 
   Future<void> deleteDebt(int debtId) async {

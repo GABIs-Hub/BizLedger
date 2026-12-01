@@ -1,6 +1,7 @@
 // lib/data/repositories/expense_repository.dart
 import 'package:drift/drift.dart';
 import 'package:bizledger/data/local/app_database.dart';
+import 'package:bizledger/core/utils/date_range.dart';
 
 class ExpenseRepository {
   final AppDatabase _db;
@@ -15,9 +16,7 @@ class ExpenseRepository {
   }
 
   Stream<List<Expense>> watchTodaysExpenses() {
-    final start = DateTime.now();
-    final startOfDay = DateTime(start.year, start.month, start.day);
-    final endOfDay = startOfDay.add(const Duration(days: 1));
+    final (startOfDay, endOfDay) = DateRangeUtils.today();
     return (_db.select(_db.expenses)
           ..where(
             (e) =>
@@ -31,9 +30,7 @@ class ExpenseRepository {
   }
 
   Future<double> getTodaysTotalExpenses() async {
-    final start = DateTime.now();
-    final startOfDay = DateTime(start.year, start.month, start.day);
-    final endOfDay = startOfDay.add(const Duration(days: 1));
+    final (startOfDay, endOfDay) = DateRangeUtils.today();
     final todays =
         await (_db.select(_db.expenses)..where(
               (e) =>

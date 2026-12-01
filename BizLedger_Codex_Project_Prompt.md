@@ -686,7 +686,7 @@ At minimum consider:
 - highest amount
 - lowest amount
 
-The default should remain intuitive for a ledger, normally newest first.
+The default should remain intuitive for a ledger, normally the newest first.
 
 Do not introduce an overcomplicated filtering system unless the existing UI calls for it.
 
@@ -1048,28 +1048,28 @@ Use this priority order unless new evidence changes it.
 
 ## Priority 1 — Inventory workflow
 
-6. Product details screen
-7. Edit Product
-8. Restock
-9. Inventory validation
-10. Stock-related UX feedback
+1. Product details screen
+2. Edit Product
+3. Restock
+4. Inventory validation
+5. Stock-related UX feedback
 
 ## Priority 2 — Navigation / UX correctness
 
-11. MainShell/bottom-navigation architecture
-12. Back-button consistency
-13. Dashboard header overlap
+1. MainShell/bottom-navigation architecture
+2. Back-button consistency
+3. Dashboard header overlap
 
 ## Priority 3 — Existing small features
 
-14. Sales sorting
-15. Number-formatting sweep
+1. Sales sorting
+2. Number-formatting sweep
 
 ## Priority 4 — Milestones
 
-16. Settings implementation
-17. Help & Support
-18. Downloadable PDF/CSV reports
+1. Settings implementation
+2. Help & Support
+3. Downloadable PDF/CSV reports
 
 This order can change if a dependency requires it, but do not jump to large features while critical financial/inventory correctness bugs remain unresolved.
 
@@ -1202,36 +1202,36 @@ the current product backlog, ordered by impact on correctness and usability.
 
 ### Priority 1 — navigation and daily-use UX correctness
 
-6. **MainShell navigation cleanup.** Prevent pushed copies of primary screens
+1. **MainShell navigation cleanup.** Prevent pushed copies of primary screens
    from leaving bottom-navigation state disconnected from the visible route.
-7. **Navigation regression verification.** Exercise shell tabs, pushed drawer
+2. **Navigation regression verification.** Exercise shell tabs, pushed drawer
    routes, Android back, and iOS back-swipe behavior on supported devices.
-8. **Sales sorting.** Implement newest, oldest, highest amount, and lowest
+3. **Sales sorting.** Implement newest, oldest, highest amount, and lowest
    amount ordering behind the existing filter/sort affordance.
-9. **Currency-formatting sweep.** Replace remaining manual or hardcoded Naira
+4. **Currency-formatting sweep.** Replace remaining manual or hardcoded Naira
     formatting with the shared formatter.
 
 ### Priority 2 — completeness of existing modules
 
-11. **Settings repository/provider/UI.** The Drift Settings table exists, but
-    only onboarding/business-name preferences are currently wired through
-    SharedPreferences. Implementing settings gives the stored schema a real
-    product purpose and enables privacy/display controls.
-12. **Expense filtering and details.** Existing expense screens contain TODOs;
-    users need to inspect and find historical expenses reliably.
-13. **Help and Support.** Replace the drawer placeholder with static guidance
-    for sales, credit, debts, inventory, and profit calculations.
-14. **Backup/export/restore.** Provide safe local data portability before any
-    cloud sync is introduced.
-15. **PDF/CSV reports.** Export existing report calculations without creating a
-    second financial-calculation implementation.
+1. **Settings repository/provider/UI.** The Drift Settings table exists, but
+   only onboarding/business-name preferences are currently wired through
+   SharedPreferences. Implementing settings gives the stored schema a real
+   product purpose and enables privacy/display controls.
+2. **Expense filtering and details.** Existing expense screens contain TODOs;
+   users need to inspect and find historical expenses reliably.
+3. **Help and Support.** Replace the drawer placeholder with static guidance
+   for sales, credit, debts, inventory, and profit calculations.
+4. **Backup/export/restore.** Provide safe local data portability before any
+   cloud sync is introduced.
+5. **PDF/CSV reports.** Export existing report calculations without creating a
+   second financial-calculation implementation.
 
 ### Priority 3 — later backend work
 
-16. **Neon/Postgres or Supabase backend architecture, authentication, APIs, and
-    cloud sync.** These are intentionally deferred until the local-first MVP,
-    migrations, conflict rules, backup strategy, and financial invariants are
-    stable. Do not begin this phase as part of ordinary local feature work.
+1. **Neon/Postgres or Supabase backend architecture, authentication, APIs, and
+   cloud sync.** These are intentionally deferred until the local-first MVP,
+   migrations, conflict rules, backup strategy, and financial invariants are
+   stable. Do not begin this phase as part of ordinary local feature work.
 
 ---
 
@@ -1311,7 +1311,7 @@ Visual polish
 
 Do not sacrifice the first four for the last two.
 
-When uncertain about a business rule, inspect the existing code and documentation first. If the rule is still ambiguous, stop and explain the ambiguity rather than silently choosing behaviour that could corrupt records.
+When uncertain about a business rule, inspect the existing code and documentation first. If the rule is still ambiguous, stop and explain the ambiguity rather than silently choosing behavior that could corrupt records.
 
 ---
 
@@ -1325,6 +1325,6 @@ Do not rewrite large parts of the application unnecessarily.
 
 Do not introduce fake implementations just to make a feature appear complete.
 
-Do not mark a task complete merely because the UI exists. A feature is complete only when its UI, state management, persistence, business rules, validation, and navigation behaviour are coherent.
+Do not mark a task complete merely because the UI exists. A feature is complete only when its UI, state management, persistence, business rules, validation, and navigation behavior are coherent.
 
 Build BizLedger so that a real small-business owner can trust the numbers.

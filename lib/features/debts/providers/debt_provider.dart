@@ -1,5 +1,6 @@
 // debt_provider.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/core/utils/money.dart';
 import 'package:bizledger/data/local/database_provider.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/repositories/debt_repository.dart';
@@ -20,9 +21,9 @@ final debtPaymentRepositoryProvider = Provider<DebtPaymentRepository>((ref) {
 /// [debtId] passed in, the same pattern [saleItemsProvider] already
 /// uses for per-sale line items.
 final debtPaymentsProvider = StreamProvider.family<List<DebtPayment>, int>((
-  ref,
-  debtId,
-) {
+    ref,
+    debtId,
+    ) {
   return ref.watch(debtPaymentRepositoryProvider).watchPaymentsForDebt(debtId);
 });
 
@@ -32,14 +33,16 @@ final debtPaymentsProvider = StreamProvider.family<List<DebtPayment>, int>((
 /// independently — same "single source of truth" reasoning already
 /// used in dashboard_providers.dart.
 final outstandingBalanceProvider = Provider.family<AsyncValue<double>, Debt>((
-  ref,
-  debt,
-) {
+    ref,
+    debt,
+    ) {
   final paymentsAsync = ref.watch(debtPaymentsProvider(debt.id));
   return paymentsAsync.whenData((payments) {
-    final totalPaid = payments.fold<double>(0.0, (sum, p) => sum + p.amount);
-    final outstanding = debt.amount - totalPaid;
-    return outstanding < 0 ? 0.0 : outstanding;
+    // Whole-kobo arithmetic so the balance shown here always agrees with
+    // the repository's over-payment guard (see Money).
+    final paidKobo = Money.sumToKobo(payments.map((p) => p.amount));
+    final outstandingKobo = Money.toKobo(debt.amount) - paidKobo;
+    return outstandingKobo < 0 ? 0.0 : Money.fromKobo(outstandingKobo);
   });
 });
 
@@ -59,12 +62,21 @@ class RecordDebtPaymentNotifier extends AsyncNotifier<void> {
           .recordPayment(debtId: debtId, amount: amount, note: note);
     });
   }
+
+  /// "Mark as Paid": the customer settled the whole balance. Writes a
+  /// real payment row for the remainder rather than just flipping a flag.
+  Future<void> settleDebt(int debtId) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      await ref.read(debtPaymentRepositoryProvider).settleDebt(debtId);
+    });
+  }
 }
 
 final recordDebtPaymentProvider =
-    AsyncNotifierProvider<RecordDebtPaymentNotifier, void>(
-      RecordDebtPaymentNotifier.new,
-    );
+AsyncNotifierProvider<RecordDebtPaymentNotifier, void>(
+  RecordDebtPaymentNotifier.new,
+);
 
 final allDebtsProvider = StreamProvider<List<Debt>>((ref) {
   return ref.watch(debtRepositoryProvider).watchAllDebts();
@@ -91,7 +103,7 @@ final totalUnpaidAmountProvider = Provider<AsyncValue<double>>((ref) {
     return const AsyncValue.loading();
   }
 
-  var totalOutstanding = 0.0;
+  var totalOutstandingKobo = 0;
   for (final debt in debtsAsync.value!) {
     final paymentsAsync = ref.watch(debtPaymentsProvider(debt.id));
 
@@ -102,15 +114,16 @@ final totalUnpaidAmountProvider = Provider<AsyncValue<double>>((ref) {
       return AsyncValue.error(paymentsAsync.error!, paymentsAsync.stackTrace!);
     }
 
-    final totalPaid = paymentsAsync.valueOrNull?.fold<double>(
-      0.0,
-      (sum, payment) => sum + payment.amount,
+    final paidKobo = Money.sumToKobo(
+      (paymentsAsync.valueOrNull ?? const <DebtPayment>[]).map(
+            (payment) => payment.amount,
+      ),
     );
-    final outstanding = debt.amount - (totalPaid ?? 0.0);
-    totalOutstanding += outstanding > 0 ? outstanding : 0.0;
+    final outstandingKobo = Money.toKobo(debt.amount) - paidKobo;
+    totalOutstandingKobo += outstandingKobo > 0 ? outstandingKobo : 0;
   }
 
-  return AsyncValue.data(totalOutstanding);
+  return AsyncValue.data(Money.fromKobo(totalOutstandingKobo));
 });
 
 class AddDebtNotifier extends AsyncNotifier<void> {
@@ -128,18 +141,11 @@ class AddDebtNotifier extends AsyncNotifier<void> {
       await ref
           .read(debtRepositoryProvider)
           .addDebt(
-            customerName: customerName,
-            amount: amount,
-            description: description,
-            dateDue: dateDue,
-          );
-    });
-  }
-
-  Future<void> markAsPaid(int debtId) async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
-      await ref.read(debtRepositoryProvider).markAsPaid(debtId);
+        customerName: customerName,
+        amount: amount,
+        description: description,
+        dateDue: dateDue,
+      );
     });
   }
 

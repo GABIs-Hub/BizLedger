@@ -12,4 +12,9 @@ class DateRangeUtils {
     final end = start.add(const Duration(days: 1));
     return (start, end);
   }
+
+  static (DateTime, DateTime) calendarDay(DateTime date) {
+    final start = DateTime(date.year, date.month, date.day);
+    return (start, start.add(const Duration(days: 1)));
+  }
 }

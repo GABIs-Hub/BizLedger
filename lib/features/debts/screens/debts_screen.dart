@@ -357,7 +357,9 @@ class _DebtCard extends ConsumerWidget {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: () => notifier.markAsPaid(debt.id),
+                    onPressed: () => ref
+                        .read(recordDebtPaymentProvider.notifier)
+                        .settleDebt(debt.id),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryTeal,
                       shape: RoundedRectangleBorder(
