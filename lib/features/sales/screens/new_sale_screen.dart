@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/core/utils/number_input.dart';
+import 'package:bizledger/core/utils/thousands_input_formatter.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/models/product_extensions.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
@@ -7,7 +9,6 @@ import 'package:bizledger/features/products/screens/quick_add_product_sheet.dart
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
-import 'package:flutter/services.dart';
 import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class NewSaleScreen extends ConsumerStatefulWidget {
@@ -47,7 +48,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     final cart = ref.read(cartProvider);
     final saleTotal = cart.fold<double>(
       0.0,
-      (sum, item) => sum + item.subtotal,
+          (sum, item) => sum + item.subtotal,
     );
 
     if (cart.isEmpty) {
@@ -76,7 +77,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     // block is a no-op (partPaymentAmount stays null) for cash/transfer.
     double? partPaymentAmount;
     if (_paymentType == 'credit' && _isPartPayment) {
-      final parsed = double.tryParse(_partPaymentController.text.trim());
+      final parsed = NumberInput.tryParseAmount(_partPaymentController.text.trim());
       if (parsed == null || parsed <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -102,7 +103,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     if (belowCostItems.isNotEmpty) {
       final expectedLoss = belowCostItems.fold<double>(
         0,
-        (total, item) => total + item.grossProfit!.abs(),
+            (total, item) => total + item.grossProfit!.abs(),
       );
       final confirmed = await _confirmBelowCostSale(
         belowCostItems,
@@ -160,9 +161,9 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
   }
 
   Future<bool> _confirmBelowCostSale(
-    List<CartItem> items,
-    double expectedLoss,
-  ) async {
+      List<CartItem> items,
+      double expectedLoss,
+      ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -274,9 +275,9 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () => _searchController.clear(),
-                      )
+                  icon: const Icon(Icons.clear),
+                  onPressed: () => _searchController.clear(),
+                )
                     : null,
                 filled: true,
                 fillColor: Colors.white,
@@ -333,8 +334,8 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                 final filtered = query.isEmpty
                     ? products
                     : products
-                          .where((p) => p.name.toLowerCase().contains(query))
-                          .toList();
+                    .where((p) => p.name.toLowerCase().contains(query))
+                    .toList();
 
                 final showQuickAddPrompt = query.isNotEmpty && filtered.isEmpty;
 
@@ -351,10 +352,10 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                       Builder(
                         builder: (context) {
                           final inCart = cart.any(
-                            (item) => item.product.id == product.id,
+                                (item) => item.product.id == product.id,
                           );
                           final cartItem = cart.firstWhere(
-                            (item) => item.product.id == product.id,
+                                (item) => item.product.id == product.id,
                             orElse: () =>
                                 CartItem(product: product, quantity: 0),
                           );
@@ -445,9 +446,9 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                           cartNotifier.total.toNaira,
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.primaryTeal,
-                              ),
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryTeal,
+                          ),
                         ),
                       ],
                     ),
@@ -567,13 +568,11 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                               controller: _partPaymentController,
                               autofocus: true,
                               keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'^\d+\.?\d{0,2}'),
-                                ),
+                              const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              inputFormatters: const [
+                                ThousandsSeparatorInputFormatter(maxDecimals: 2),
                               ],
                               decoration: const InputDecoration(
                                 labelText: 'Amount Paid Now (₦)',
@@ -594,30 +593,30 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                         onPressed: _isProcessing ? null : _completeSale,
                         child: _isProcessing
                             ? const SizedBox(
-                                height: 24,
-                                width: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    Colors.white,
-                                  ),
-                                ),
-                              )
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
+                          ),
+                        )
                             : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.check_circle_outline),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    'Complete Sale',
-                                    style: Theme.of(context).textTheme.bodyLarge
-                                        ?.copyWith(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                  ),
-                                ],
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.check_circle_outline),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Complete Sale',
+                              style: Theme.of(context).textTheme.bodyLarge
+                                  ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
                               ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -707,7 +706,9 @@ class ProductSelectionCard extends StatelessWidget {
   });
 
   Future<void> _editQuantity(BuildContext context) async {
-    final controller = TextEditingController(text: quantity.toString());
+    final controller = TextEditingController(
+      text: NumberInput.formatWhole(quantity),
+    );
     String? errorText;
 
     final editedQuantity = await showDialog<int>(
@@ -719,7 +720,7 @@ class ProductSelectionCard extends StatelessWidget {
             controller: controller,
             autofocus: true,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: const [ThousandsSeparatorInputFormatter()],
             decoration: InputDecoration(
               labelText: 'Quantity',
               helperText: 'Available stock: ${product.quantity}',
@@ -729,7 +730,7 @@ class ProductSelectionCard extends StatelessWidget {
               dialogContext,
               controller,
               setState,
-              (value) => errorText = value,
+                  (value) => errorText = value,
             ),
           ),
           actions: [
@@ -742,7 +743,7 @@ class ProductSelectionCard extends StatelessWidget {
                 dialogContext,
                 controller,
                 setState,
-                (value) => errorText = value,
+                    (value) => errorText = value,
               ),
               child: const Text('Update'),
             ),
@@ -758,12 +759,12 @@ class ProductSelectionCard extends StatelessWidget {
   }
 
   void _submitQuantity(
-    BuildContext dialogContext,
-    TextEditingController controller,
-    StateSetter setState,
-    ValueChanged<String?> setError,
-  ) {
-    final value = int.tryParse(controller.text.trim());
+      BuildContext dialogContext,
+      TextEditingController controller,
+      StateSetter setState,
+      ValueChanged<String?> setError,
+      ) {
+    final value = NumberInput.tryParseWhole(controller.text.trim());
     if (value == null || value <= 0) {
       setError('Enter a positive whole number.');
       setState(() {});
@@ -815,11 +816,11 @@ class ProductSelectionCard extends StatelessWidget {
                           product.name,
                           style: Theme.of(context).textTheme.bodyLarge
                               ?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: isOutOfStock
-                                    ? AppTheme.secondaryText
-                                    : AppTheme.primaryText,
-                              ),
+                            fontWeight: FontWeight.w600,
+                            color: isOutOfStock
+                                ? AppTheme.secondaryText
+                                : AppTheme.primaryText,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -828,21 +829,21 @@ class ProductSelectionCard extends StatelessWidget {
                               product.sellingPrice.toNaira,
                               style: Theme.of(context).textTheme.bodyLarge
                                   ?.copyWith(
-                                    color: AppTheme.primaryTeal,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                color: AppTheme.primaryTeal,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Text(
                               '${product.quantity} in stock',
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
-                                    color: isOutOfStock
-                                        ? AppTheme.coral
-                                        : product.isLowStock
-                                        ? AppTheme.gold
-                                        : AppTheme.secondaryText,
-                                  ),
+                                color: isOutOfStock
+                                    ? AppTheme.coral
+                                    : product.isLowStock
+                                    ? AppTheme.gold
+                                    : AppTheme.secondaryText,
+                              ),
                             ),
                           ],
                         ),
@@ -908,9 +909,9 @@ class ProductSelectionCard extends StatelessWidget {
                                 quantity.toString(),
                                 style: Theme.of(context).textTheme.bodyLarge
                                     ?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.primaryTeal,
-                                    ),
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primaryTeal,
+                                ),
                               ),
                             ),
                           ),

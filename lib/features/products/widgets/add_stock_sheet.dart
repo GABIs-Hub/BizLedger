@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/core/utils/number_input.dart';
+import 'package:bizledger/core/utils/thousands_input_formatter.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
@@ -88,10 +89,10 @@ class ProductDetailsScreen extends ConsumerWidget {
   }
 
   Widget _buildInfoCard(
-    BuildContext context, {
-    required String title,
-    required Widget child,
-  }) {
+      BuildContext context, {
+        required String title,
+        required Widget child,
+      }) {
     return Card(
       elevation: 0,
       child: Padding(
@@ -166,7 +167,7 @@ class _StockAdjustmentSheetState extends ConsumerState<_StockAdjustmentSheet> {
   }
 
   Future<void> _save() async {
-    final amount = int.tryParse(_amountController.text.trim());
+    final amount = NumberInput.tryParseWhole(_amountController.text.trim());
     if (amount == null || amount <= 0) {
       _showError('Enter a valid quantity.');
       return;
@@ -225,7 +226,7 @@ class _StockAdjustmentSheetState extends ConsumerState<_StockAdjustmentSheet> {
           TextField(
             controller: _amountController,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: const [ThousandsSeparatorInputFormatter()],
             decoration: const InputDecoration(
               labelText: 'Quantity',
               prefixIcon: Icon(Icons.numbers),
@@ -251,10 +252,10 @@ class _StockAdjustmentSheetState extends ConsumerState<_StockAdjustmentSheet> {
             onPressed: _isSaving ? null : _save,
             child: _isSaving
                 ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
                 : const Text('Save adjustment'),
           ),
         ],

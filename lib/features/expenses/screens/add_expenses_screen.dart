@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/core/utils/number_input.dart';
+import 'package:bizledger/core/utils/thousands_input_formatter.dart';
 import 'package:bizledger/features/expenses/providers/expense_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/shared/widgets/app_route_leading.dart';
@@ -60,7 +61,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       final actions = ref.read(expenseActionsProvider);
 
       await actions.addExpense(
-        amount: double.parse(_amountController.text),
+        amount: NumberInput.parseAmount(_amountController.text),
         category: _selectedCategory,
         description: _descriptionController.text.trim().isEmpty
             ? null
@@ -163,17 +164,17 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+              inputFormatters: const [
+                ThousandsSeparatorInputFormatter(maxDecimals: 2),
               ],
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Please enter amount';
                 }
-                if (double.tryParse(value) == null) {
+                if (NumberInput.tryParseAmount(value) == null) {
                   return 'Please enter a valid number';
                 }
-                if (double.parse(value) <= 0) {
+                if (NumberInput.parseAmount(value) <= 0) {
                   return 'Amount must be greater than 0';
                 }
                 return null;
@@ -261,30 +262,30 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                 ),
                 child: _isLoading
                     ? const SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white,
-                          ),
-                        ),
-                      )
+                  height: 24,
+                  width: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      Colors.white,
+                    ),
+                  ),
+                )
                     : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.add_circle_outline),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Add Expense',
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                        ],
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.add_circle_outline),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Add Expense',
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
                       ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

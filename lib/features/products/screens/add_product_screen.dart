@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show Value;
+import 'package:bizledger/core/utils/number_input.dart';
+import 'package:bizledger/core/utils/thousands_input_formatter.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
@@ -41,9 +42,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     if (product != null) {
       _sellingPriceEdited = true;
       _nameController.text = product.name;
-      _costPriceController.text = product.costPrice?.toStringAsFixed(2) ?? '';
-      _sellingPriceController.text = product.sellingPrice.toStringAsFixed(2);
-      _thresholdController.text = product.threshold.toString();
+      _costPriceController.text = product.costPrice == null
+          ? ''
+          : NumberInput.formatAmount(product.costPrice!);
+      _sellingPriceController.text = NumberInput.formatAmount(
+        product.sellingPrice,
+      );
+      _thresholdController.text = NumberInput.formatWhole(product.threshold);
       _categoryController.text = product.category == 'General'
           ? ''
           : product.category;
@@ -70,7 +75,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   void _updateSellingPrice() {
     if (_sellingPriceEdited) return;
 
-    final cost = double.tryParse(_costPriceController.text);
+    final cost = NumberInput.tryParseAmount(_costPriceController.text);
 
     if (cost == null) {
       _sellingPriceController.clear();
@@ -79,7 +84,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     final sellingPrice = cost * (1 + _defaultProfitMargin);
 
-    _sellingPriceController.text = sellingPrice.toStringAsFixed(2);
+    _sellingPriceController.text = NumberInput.formatAmount(sellingPrice);
   }
 
   Future<void> _saveProduct() async {
@@ -95,10 +100,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       final actions = ref.read(productActionsProvider);
 
       final name = _nameController.text.trim();
-      final sellingPrice = double.parse(_sellingPriceController.text);
+      final sellingPrice = NumberInput.parseAmount(_sellingPriceController.text);
       final costPrice = _costPriceController.text.trim().isEmpty
           ? null
-          : double.parse(_costPriceController.text);
+          : NumberInput.parseAmount(_costPriceController.text);
       final category = _categoryController.text.trim().isEmpty
           ? 'General'
           : _categoryController.text.trim();
@@ -110,7 +115,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             name: name,
             sellingPrice: sellingPrice,
             costPrice: Value(costPrice),
-            threshold: int.parse(_thresholdController.text),
+            threshold: NumberInput.parseWhole(_thresholdController.text),
             category: category,
           ),
         );
@@ -119,8 +124,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           name: name,
           sellingPrice: sellingPrice,
           costPrice: costPrice,
-          quantity: int.parse(_quantityController.text),
-          threshold: int.parse(_thresholdController.text),
+          quantity: NumberInput.parseWhole(_quantityController.text),
+          threshold: NumberInput.parseWhole(_thresholdController.text),
           category: category,
         );
       }
@@ -255,10 +260,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'^\d+\.?\d{0,2}'),
-                          ),
+                        inputFormatters: const [
+                          ThousandsSeparatorInputFormatter(maxDecimals: 2),
                         ],
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -266,7 +269,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             return 'Required';
                           }
 
-                          final cost = double.tryParse(value);
+                          final cost = NumberInput.tryParseAmount(value);
 
                           if (cost == null) {
                             return 'Invalid';
@@ -310,17 +313,15 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'^\d+\.?\d{0,2}'),
-                          ),
+                        inputFormatters: const [
+                          ThousandsSeparatorInputFormatter(maxDecimals: 2),
                         ],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Required';
                           }
 
-                          final sellingPrice = double.tryParse(value);
+                          final sellingPrice = NumberInput.tryParseAmount(value);
 
                           if (sellingPrice == null) {
                             return 'Invalid';
@@ -414,30 +415,30 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 onPressed: _isLoading ? null : _saveProduct,
                 child: _isLoading
                     ? const SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white,
-                          ),
-                        ),
-                      )
+                  height: 24,
+                  width: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      Colors.white,
+                    ),
+                  ),
+                )
                     : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.add_circle_outline),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Add Product',
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                        ],
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.add_circle_outline),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Add Product',
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
                       ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -459,10 +460,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             prefixIcon: Icon(Icons.numbers, color: AppTheme.primaryTeal),
           ),
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          inputFormatters: const [ThousandsSeparatorInputFormatter()],
           validator: (value) {
             if (value == null || value.isEmpty) return 'Required';
-            if (int.tryParse(value) == null) return 'Invalid';
+            if (NumberInput.tryParseWhole(value) == null) return 'Invalid';
             return null;
           },
         ),
@@ -486,10 +487,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             ),
           ),
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          inputFormatters: const [ThousandsSeparatorInputFormatter()],
           validator: (value) {
             if (value == null || value.isEmpty) return 'Required';
-            if (int.tryParse(value) == null) return 'Invalid';
+            if (NumberInput.tryParseWhole(value) == null) return 'Invalid';
             return null;
           },
         ),
@@ -561,7 +562,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ),
                   TextSpan(
                     text:
-                        'Selling price is automatically calculated using the default '
+                    'Selling price is automatically calculated using the default '
                         '${(_defaultProfitMargin * 100).toInt()}% profit margin. '
                         'You can still edit it before saving. If the selling price is below cost, BizLedger will ask you to confirm the loss before continuing.',
                   ),

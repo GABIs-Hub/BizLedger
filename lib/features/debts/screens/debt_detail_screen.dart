@@ -1,9 +1,11 @@
+import 'package:bizledger/core/utils/number_input.dart';
+import 'package:bizledger/core/utils/thousands_input_formatter.dart';
+import 'package:bizledger/core/utils/money.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -79,17 +81,17 @@ class DebtDetailScreen extends ConsumerWidget {
       floatingActionButton: outstandingAsync.maybeWhen(
         data: (outstanding) => outstanding > 0
             ? FloatingActionButton.extended(
-                onPressed: () => _showRecordPaymentSheet(context, outstanding),
-                backgroundColor: AppTheme.primaryTeal,
-                icon: const Icon(Icons.add, color: Colors.white),
-                label: Text(
-                  'Record Payment',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              )
+          onPressed: () => _showRecordPaymentSheet(context, outstanding),
+          backgroundColor: AppTheme.primaryTeal,
+          icon: const Icon(Icons.add, color: Colors.white),
+          label: Text(
+            'Record Payment',
+            style: GoogleFonts.spaceGrotesk(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        )
             : null,
         orElse: () => null,
       ),
@@ -280,12 +282,12 @@ class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
     await ref
         .read(recordDebtPaymentProvider.notifier)
         .recordPayment(
-          debtId: widget.debt.id,
-          amount: double.parse(_amountController.text.trim()),
-          note: _noteController.text.trim().isEmpty
-              ? null
-              : _noteController.text.trim(),
-        );
+      debtId: widget.debt.id,
+      amount: NumberInput.parseAmount(_amountController.text.trim()),
+      note: _noteController.text.trim().isEmpty
+          ? null
+          : _noteController.text.trim(),
+    );
 
     if (!mounted) return;
 
@@ -347,8 +349,8 @@ class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+              inputFormatters: const [
+                ThousandsSeparatorInputFormatter(maxDecimals: 2),
               ],
               decoration: const InputDecoration(
                 labelText: 'Amount Paid (₦)',
@@ -356,14 +358,14 @@ class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
               ),
               validator: (val) {
                 if (val == null || val.trim().isEmpty) return 'Enter an amount';
-                final parsed = double.tryParse(val.trim());
+                final parsed = NumberInput.tryParseAmount(val.trim());
                 if (parsed == null || parsed <= 0) {
                   return 'Enter a valid amount';
                 }
                 // A payment larger than what's actually owed is almost
                 // certainly a typo — better to catch it here than let
                 // the outstanding balance go negative silently.
-                if (parsed > widget.outstanding) {
+                if (Money.toKobo(parsed) > Money.toKobo(widget.outstanding)) {
                   return 'Cannot exceed the outstanding balance';
                 }
                 return null;
@@ -388,20 +390,20 @@ class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
                 ),
                 child: _isSubmitting
                     ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
                     : Text(
-                        'Confirm Payment',
-                        style: GoogleFonts.spaceGrotesk(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                  'Confirm Payment',
+                  style: GoogleFonts.spaceGrotesk(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
           ],

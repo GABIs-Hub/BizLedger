@@ -1,3 +1,5 @@
+import 'package:bizledger/core/utils/number_input.dart';
+import 'package:bizledger/core/utils/thousands_input_formatter.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
 import 'package:flutter/material.dart';
@@ -65,7 +67,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
 
     await notifier.addDebt(
       customerName: _customerNameController.text.trim(),
-      amount: double.parse(_amountController.text.trim()),
+      amount: NumberInput.parseAmount(_amountController.text.trim()),
       description: _descriptionController.text.trim(),
       dateDue: _selectedDueDate,
     );
@@ -139,14 +141,14 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                inputFormatters: const [
+                  ThousandsSeparatorInputFormatter(maxDecimals: 2),
                 ],
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
                     return 'Please enter an amount';
                   }
-                  final parsed = double.tryParse(val.trim());
+                  final parsed = NumberInput.tryParseAmount(val.trim());
                   if (parsed == null || parsed <= 0) {
                     return 'Please enter a valid amount';
                   }
@@ -300,21 +302,21 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
         ),
         child: _isSubmitting
             ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
-              )
+          height: 20,
+          width: 20,
+          child: CircularProgressIndicator(
+            color: Colors.white,
+            strokeWidth: 2,
+          ),
+        )
             : Text(
-                'Save Debt Record',
-                style: GoogleFonts.spaceGrotesk(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 16,
-                ),
-              ),
+          'Save Debt Record',
+          style: GoogleFonts.spaceGrotesk(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
       ),
     );
   }
