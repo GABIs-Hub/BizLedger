@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/core/navigation/shell_navigation.dart';
 import 'package:bizledger/shared/providers/navigation_provider.dart';
 
-/// The persistent bottom nav shown on all 5 primary tab screens.
+/// The app's one bottom navigation bar, owned by [MainShell] and therefore
+/// visible on every screen.
 ///
-/// This widget has exactly one job: write to [selectedTabIndexProvider]
-/// when tapped. It doesn't know or care what happens next — [MainShell]
-/// is what reacts to the index changing.
+/// It only reports taps. What a tap means (switch tab, or pop the current
+/// tab back to its first screen) is decided by [ShellNavigation.selectTab].
 class AppBottomNavBar extends ConsumerWidget {
   const AppBottomNavBar({super.key});
 
@@ -16,8 +17,7 @@ class AppBottomNavBar extends ConsumerWidget {
 
     return BottomNavigationBar(
       currentIndex: selectedIndex,
-      onTap: (index) =>
-          ref.read(selectedTabIndexProvider.notifier).state = index,
+      onTap: (index) => ref.selectTab(index),
       items: const [
         BottomNavigationBarItem(
           icon: Icon(Icons.receipt_long_outlined),

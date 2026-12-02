@@ -4,12 +4,11 @@ import 'package:intl/intl.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/providers/settings_provider.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
-import 'package:bizledger/shared/widgets/app_drawer.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 import 'package:bizledger/shared/providers/navigation_provider.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/dashboard/providers/dashboard_providers.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
-import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:bizledger/core/utils/date_range.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
@@ -26,8 +25,6 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      drawer: const AppDrawer(),
-      bottomNavigationBar: const AppBottomNavBar(),
       body: RefreshIndicator(
         color: AppTheme.primaryTeal,
         onRefresh: () async {
@@ -51,6 +48,9 @@ class DashboardScreen extends ConsumerWidget {
               expandedHeight: 160,
               pinned: true,
               backgroundColor: AppTheme.primaryTeal,
+              // Explicit: Flutter only adds a menu button automatically when
+              // THIS screen's Scaffold has a drawer, and the shell owns it now.
+              leading: const AppRouteLeading(hasDrawer: true),
               flexibleSpace: FlexibleSpaceBar(
                 // Leave room for the drawer button when the app bar
                 // collapses. The title remains left-aligned while keeping

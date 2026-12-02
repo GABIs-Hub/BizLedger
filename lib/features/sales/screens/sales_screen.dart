@@ -4,9 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
-import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/features/sales/screens/new_sale_screen.dart';
-import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
@@ -47,8 +45,6 @@ class SalesScreen extends ConsumerWidget {
           ),
         ],
       ),
-      drawer: const AppDrawer(),
-      bottomNavigationBar: const AppBottomNavBar(),
       body: Column(
         children: [
           // Today's total card

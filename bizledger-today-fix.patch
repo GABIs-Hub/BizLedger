@@ -1,0 +1,595 @@
+diff --git a/lib/core/providers/today_provider.dart b/lib/core/providers/today_provider.dart
+new file mode 100644
+index 0000000..4e5bf93
+--- /dev/null
++++ b/lib/core/providers/today_provider.dart
+@@ -0,0 +1,73 @@
++// lib/core/providers/today_provider.dart
++import 'dart:async';
++
++import 'package:flutter/widgets.dart';
++import 'package:flutter_riverpod/flutter_riverpod.dart';
++import 'package:bizledger/core/utils/date_range.dart';
++
++/// The app's source of "now".
++///
++/// Every provider that needs the time reads it from here instead of calling
++/// `DateTime.now()` directly. Production uses the real clock; tests override
++/// this provider to travel to midnight without waiting for it.
++final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
++
++/// The current calendar day as a half-open `[start, end)` range, kept fresh.
++///
++/// THE BUG THIS REPLACES: each "today" query used to compute its midnight
++/// boundaries once, when its provider was first created. Android keeps an
++/// app's process alive for days, so after midnight the dashboard kept
++/// querying yesterday, and new sales (dated today) fell outside that window
++/// and never appeared until the app was force-closed.
++///
++/// Now every "today" provider watches THIS provider. When the day changes
++/// it recomputes, its dependents see a new range, and their queries are
++/// rebuilt on the new day. It can notice the day change in two ways, and
++/// both are needed:
++///
++///  1. A timer set for the next midnight, for when the app is open then.
++///  2. A check when the app returns to the foreground. A [Timer] counts
++///     time the way the device's monotonic clock does, and that clock can
++///     stand still while the phone sleeps, so after a night in a pocket
++///     the timer may not fire at midnight, or may never fire. The resume
++///     check compares against the real wall clock and always catches it.
++final todayRangeProvider = Provider<(DateTime, DateTime)>((ref) {
++  final now = ref.read(clockProvider)();
++  final range = DateRangeUtils.today(now: now);
++  final endOfToday = range.$2;
++
++  // One extra second so the timer never fires just BEFORE midnight, which
++  // would recompute the same day and immediately schedule another timer.
++  final timer = Timer(
++    endOfToday.difference(now) + const Duration(seconds: 1),
++    ref.invalidateSelf,
++  );
++
++  final observer = _ResumeObserver(() {
++    if (!ref.read(clockProvider)().isBefore(endOfToday)) {
++      ref.invalidateSelf();
++    }
++  });
++  WidgetsBinding.instance.addObserver(observer);
++
++  // Runs when the provider recomputes or is disposed: without this, every
++  // midnight would leak a timer and an observer.
++  ref.onDispose(() {
++    timer.cancel();
++    WidgetsBinding.instance.removeObserver(observer);
++  });
++
++  return range;
++});
++
++/// Calls [_onResume] whenever the app returns to the foreground.
++class _ResumeObserver with WidgetsBindingObserver {
++  _ResumeObserver(this._onResume);
++
++  final VoidCallback _onResume;
++
++  @override
++  void didChangeAppLifecycleState(AppLifecycleState state) {
++    if (state == AppLifecycleState.resumed) _onResume();
++  }
++}
+diff --git a/lib/core/utils/date_range.dart b/lib/core/utils/date_range.dart
+index ea2eb46..d9b17bc 100644
+--- a/lib/core/utils/date_range.dart
++++ b/lib/core/utils/date_range.dart
+@@ -1,15 +1,20 @@
+ /// Centralizes "today, as a half-open [start, end) range" — start of
+-/// today at midnight through start of tomorrow. A few repositories
+-/// already hand-roll this inline (SaleRepository.watchTodaysSales, for
+-/// one); this exists so new code doesn't have to repeat that
+-/// three-line dance every time it needs "just today."
++/// today at midnight through start of tomorrow.
++///
++/// Providers should not call this directly for "the current day": they
++/// should watch `todayRangeProvider`, which re-runs this at midnight and
++/// when the app returns to the foreground, so the range never goes stale.
+ class DateRangeUtils {
+   DateRangeUtils._();
+ 
+-  static (DateTime, DateTime) today() {
+-    final now = DateTime.now();
+-    final start = DateTime(now.year, now.month, now.day);
+-    final end = start.add(const Duration(days: 1));
++  /// [now] defaults to the real clock. Passing it makes the result
++  /// deterministic (tests) and lets a caller reuse one reading of the clock.
++  static (DateTime, DateTime) today({DateTime? now}) {
++    final current = now ?? DateTime.now();
++    final start = DateTime(current.year, current.month, current.day);
++    // Built from calendar fields rather than start.add(Duration(days: 1)):
++    // adding 24 hours lands an hour off on a daylight-saving change day.
++    final end = DateTime(current.year, current.month, current.day + 1);
+     return (start, end);
+   }
+ }
+diff --git a/lib/data/repositories/expense_repository.dart b/lib/data/repositories/expense_repository.dart
+index 5bd12cc..bd2c907 100644
+--- a/lib/data/repositories/expense_repository.dart
++++ b/lib/data/repositories/expense_repository.dart
+@@ -14,15 +14,14 @@ class ExpenseRepository {
+     return query.watch();
+   }
+ 
+-  Stream<List<Expense>> watchTodaysExpenses() {
+-    final start = DateTime.now();
+-    final startOfDay = DateTime(start.year, start.month, start.day);
+-    final endOfDay = startOfDay.add(const Duration(days: 1));
++  /// Expenses whose date falls in the half-open range [start, end), newest
++  /// first. The caller supplies the range, so this never reads the clock.
++  Stream<List<Expense>> watchExpensesBetween(DateTime start, DateTime end) {
+     return (_db.select(_db.expenses)
+           ..where(
+             (e) =>
+-                e.date.isBiggerOrEqualValue(startOfDay) &
+-                e.date.isSmallerThanValue(endOfDay),
++                e.date.isBiggerOrEqualValue(start) &
++                e.date.isSmallerThanValue(end),
+           )
+           ..orderBy([
+             (e) => OrderingTerm(expression: e.date, mode: OrderingMode.desc),
+@@ -30,20 +29,6 @@ class ExpenseRepository {
+         .watch();
+   }
+ 
+-  Future<double> getTodaysTotalExpenses() async {
+-    final start = DateTime.now();
+-    final startOfDay = DateTime(start.year, start.month, start.day);
+-    final endOfDay = startOfDay.add(const Duration(days: 1));
+-    final todays =
+-        await (_db.select(_db.expenses)..where(
+-              (e) =>
+-                  e.date.isBiggerOrEqualValue(startOfDay) &
+-                  e.date.isSmallerThanValue(endOfDay),
+-            ))
+-            .get();
+-    return todays.fold<double>(0.0, (sum, e) => sum + e.amount);
+-  }
+-
+   /// Named parameters, not a pre-built `Expense` object — same reasoning
+   /// as `ProductRepository.createProduct`. Drift's generated `Expense`
+   /// class requires every column including `id` in its constructor;
+diff --git a/lib/data/repositories/sale_repository.dart b/lib/data/repositories/sale_repository.dart
+index 04b1422..508e421 100644
+--- a/lib/data/repositories/sale_repository.dart
++++ b/lib/data/repositories/sale_repository.dart
+@@ -20,15 +20,16 @@ class SaleRepository {
+     return query.watch();
+   }
+ 
+-  Stream<List<Sale>> watchTodaysSales() {
+-    final start = DateTime.now();
+-    final startOfDay = DateTime(start.year, start.month, start.day);
+-    final endOfDay = startOfDay.add(const Duration(days: 1));
++  /// Sales whose date falls in the half-open range [start, end), newest
++  /// first. The CALLER supplies the range (the "today" providers pass
++  /// todayRangeProvider's), so this method never reads the clock itself and
++  /// can't get stuck on yesterday.
++  Stream<List<Sale>> watchSalesBetween(DateTime start, DateTime end) {
+     return (_db.select(_db.sales)
+           ..where(
+             (s) =>
+-                s.date.isBiggerOrEqualValue(startOfDay) &
+-                s.date.isSmallerThanValue(endOfDay),
++                s.date.isBiggerOrEqualValue(start) &
++                s.date.isSmallerThanValue(end),
+           )
+           ..orderBy([
+             (s) => OrderingTerm(expression: s.date, mode: OrderingMode.desc),
+@@ -36,20 +37,6 @@ class SaleRepository {
+         .watch();
+   }
+ 
+-  Future<double> getTodayTotal() async {
+-    final start = DateTime.now();
+-    final startOfDay = DateTime(start.year, start.month, start.day);
+-    final endOfDay = startOfDay.add(const Duration(days: 1));
+-    final todays =
+-        await (_db.select(_db.sales)..where(
+-              (s) =>
+-                  s.date.isBiggerOrEqualValue(startOfDay) &
+-                  s.date.isSmallerThanValue(endOfDay),
+-            ))
+-            .get();
+-    return todays.fold<double>(0.0, (sum, e) => sum + e.total);
+-  }
+-
+   Stream<List<SaleItem>> watchItemsForSale(int saleId) {
+     return (_db.select(
+       _db.saleItems,
+diff --git a/lib/features/dashboard/providers/dashboard_providers.dart b/lib/features/dashboard/providers/dashboard_providers.dart
+index ff57810..2ec3d3f 100644
+--- a/lib/features/dashboard/providers/dashboard_providers.dart
++++ b/lib/features/dashboard/providers/dashboard_providers.dart
+@@ -4,7 +4,7 @@ import 'package:bizledger/features/sales/providers/sale_providers.dart';
+ import 'package:bizledger/features/expenses/providers/expense_providers.dart';
+ import 'package:bizledger/features/products/providers/product_providers.dart';
+ import 'package:bizledger/features/debts/providers/debt_provider.dart';
+-import '../../../core/utils/date_range.dart';
++import 'package:bizledger/core/providers/today_provider.dart';
+ import '../../reports/providers/report_providers.dart';
+ 
+ // ---------------------------------------------------------------------
+@@ -37,7 +37,7 @@ final todaysSalesCountProvider = Provider<AsyncValue<int>>((ref) {
+ /// Combines two independent FutureProviders by hand, since Riverpod has
+ /// no built-in "zip two AsyncValues" helper.
+ final todaysProfitProvider = Provider<AsyncValue<double>>((ref) {
+-  final (start, end) = DateRangeUtils.today();
++  final (start, end) = ref.watch(todayRangeProvider);
+ 
+   final grossProfitAsync = ref.watch(
+     grossProfitForDateRangeProvider((start, end)),
+diff --git a/lib/features/dashboard/screens/dashboard_screen.dart b/lib/features/dashboard/screens/dashboard_screen.dart
+index a8f5c1b..23b6502 100644
+--- a/lib/features/dashboard/screens/dashboard_screen.dart
++++ b/lib/features/dashboard/screens/dashboard_screen.dart
+@@ -9,7 +9,7 @@ import 'package:bizledger/shared/providers/navigation_provider.dart';
+ import 'package:bizledger/data/local/app_database.dart';
+ import 'package:bizledger/features/dashboard/providers/dashboard_providers.dart';
+ import 'package:bizledger/features/debts/screens/debts_screen.dart';
+-import 'package:bizledger/core/utils/date_range.dart';
++import 'package:bizledger/core/providers/today_provider.dart';
+ import 'package:bizledger/features/sales/providers/sale_providers.dart';
+ import 'package:bizledger/features/products/providers/product_providers.dart';
+ import 'package:bizledger/features/debts/providers/debt_provider.dart';
+@@ -33,12 +33,13 @@ class DashboardScreen extends ConsumerWidget {
+           // depend on this (the streams already push updates on their
+           // own) — this exists purely so the pull gesture visibly "does
+           // something" for users who expect that affordance.
++          // Re-reads the clock first: if the day changed while the app was
++          // open, every "today" provider below moves to the new day.
++          ref.invalidate(todayRangeProvider);
+           ref.invalidate(todaysSalesProvider);
+           ref.invalidate(todaysExpensesProvider);
+           ref.invalidate(unpaidDebtsProvider);
+           ref.invalidate(lowStockProductsProvider);
+-          final (_, _) = DateRangeUtils.today();
+-          // ref.invalidate(grossProfitForDateRangeProvider((start, end)));
+         },
+         child: CustomScrollView(
+           slivers: [
+diff --git a/lib/features/expenses/providers/expense_providers.dart b/lib/features/expenses/providers/expense_providers.dart
+index f0e1001..495387d 100644
+--- a/lib/features/expenses/providers/expense_providers.dart
++++ b/lib/features/expenses/providers/expense_providers.dart
+@@ -1,5 +1,6 @@
+ // expense_providers.dart
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
++import 'package:bizledger/core/providers/today_provider.dart';
+ import 'package:bizledger/data/local/database_provider.dart';
+ import 'package:bizledger/data/local/app_database.dart';
+ import 'package:bizledger/data/repositories/expense_repository.dart';
+@@ -13,8 +14,10 @@ final expensesStreamProvider = StreamProvider<List<Expense>>((ref) {
+   return ref.watch(expenseRepositoryProvider).watchAllExpenses();
+ });
+ 
++/// Today's expenses, live; rebuilt on the new day via [todayRangeProvider].
+ final todaysExpensesProvider = StreamProvider<List<Expense>>((ref) {
+-  return ref.watch(expenseRepositoryProvider).watchTodaysExpenses();
++  final (start, end) = ref.watch(todayRangeProvider);
++  return ref.watch(expenseRepositoryProvider).watchExpensesBetween(start, end);
+ });
+ 
+ final todaysTotalExpensesProvider = Provider<AsyncValue<double>>((ref) {
+diff --git a/lib/features/reports/providers/report_providers.dart b/lib/features/reports/providers/report_providers.dart
+index 94370a4..9fae44d 100644
+--- a/lib/features/reports/providers/report_providers.dart
++++ b/lib/features/reports/providers/report_providers.dart
+@@ -1,4 +1,5 @@
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
++import 'package:bizledger/core/providers/today_provider.dart';
+ import 'package:bizledger/data/local/database_provider.dart';
+ import 'package:bizledger/data/repositories/report_repository.dart';
+ import 'package:bizledger/data/models/report_models.dart';
+@@ -33,19 +34,21 @@ final selectedReportRangeProvider = StateProvider<ReportRange>(
+ /// don't need a full named class with its own methods.
+ final reportDateRangeProvider = Provider<(DateTime, DateTime)>((ref) {
+   final range = ref.watch(selectedReportRangeProvider);
+-  final now = DateTime.now();
+-  final today = DateTime(now.year, now.month, now.day);
++  // Start of today and start of tomorrow, from the shared provider that
++  // refreshes at midnight, so "Today / This Week / This Month" can't go
++  // stale if the app stays open across days.
++  final (today, tomorrow) = ref.watch(todayRangeProvider);
+ 
+   switch (range) {
+     case ReportRange.today:
+-      return (today, today.add(const Duration(days: 1)));
++      return (today, tomorrow);
+     case ReportRange.thisWeek:
+       // DateTime.weekday: Monday = 1 ... Sunday = 7.
+       final startOfWeek = today.subtract(Duration(days: today.weekday - 1));
+-      return (startOfWeek, today.add(const Duration(days: 1)));
++      return (startOfWeek, tomorrow);
+     case ReportRange.thisMonth:
+       final startOfMonth = DateTime(today.year, today.month, 1);
+-      return (startOfMonth, today.add(const Duration(days: 1)));
++      return (startOfMonth, tomorrow);
+   }
+ });
+ 
+diff --git a/lib/features/sales/providers/sale_providers.dart b/lib/features/sales/providers/sale_providers.dart
+index 980986e..cfc68cc 100644
+--- a/lib/features/sales/providers/sale_providers.dart
++++ b/lib/features/sales/providers/sale_providers.dart
+@@ -1,4 +1,6 @@
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
++import 'package:bizledger/core/providers/today_provider.dart';
++import 'package:bizledger/core/utils/money.dart';
+ import 'package:bizledger/data/local/database_provider.dart';
+ import 'package:bizledger/data/local/app_database.dart';
+ import 'package:bizledger/data/repositories/sale_repository.dart';
+@@ -69,12 +71,26 @@ int _compareNumbers(double a, double b, int aId, int bId) {
+   return byAmount == 0 ? aId.compareTo(bId) : byAmount;
+ }
+ 
++/// Today's sales, live. Watching [todayRangeProvider] means this stream is
++/// rebuilt on the new day when midnight passes.
+ final todaysSalesProvider = StreamProvider<List<Sale>>((ref) {
+-  return ref.watch(saleRepositoryProvider).watchTodaysSales();
++  final (start, end) = ref.watch(todayRangeProvider);
++  return ref.watch(saleRepositoryProvider).watchSalesBetween(start, end);
+ });
+ 
+-final todaysTotalProvider = FutureProvider<double>((ref) async {
+-  return await ref.watch(saleRepositoryProvider).getTodayTotal();
++/// Today's revenue, derived from [todaysSalesProvider].
++///
++/// This used to be a one-shot FutureProvider: it ran its query once and
++/// never again, so a new sale did not change the number until the app was
++/// restarted. Deriving it from the stream makes it update with every sale,
++/// and means the revenue figure and the sales count come from one query
++/// and can never disagree. The sum is done in whole kobo (see Money).
++final todaysTotalProvider = Provider<AsyncValue<double>>((ref) {
++  return ref
++      .watch(todaysSalesProvider)
++      .whenData(
++        (sales) => Money.fromKobo(Money.sumToKobo(sales.map((s) => s.total))),
++      );
+ });
+ 
+ final saleActionsProvider = Provider((ref) {
+diff --git a/test/today_refresh_test.dart b/test/today_refresh_test.dart
+new file mode 100644
+index 0000000..3a93f6a
+--- /dev/null
++++ b/test/today_refresh_test.dart
+@@ -0,0 +1,231 @@
++import 'package:drift/drift.dart' show Value;
++import 'package:drift/native.dart';
++import 'package:flutter/widgets.dart';
++import 'package:flutter_riverpod/flutter_riverpod.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:bizledger/core/providers/today_provider.dart';
++import 'package:bizledger/core/utils/date_range.dart';
++import 'package:bizledger/data/local/app_database.dart';
++import 'package:bizledger/data/local/database_provider.dart';
++import 'package:bizledger/data/repositories/debt_payment_repository.dart';
++import 'package:bizledger/data/repositories/debt_repository.dart';
++import 'package:bizledger/data/repositories/product_repository.dart';
++import 'package:bizledger/data/repositories/sale_repository.dart';
++import 'package:bizledger/features/reports/providers/report_providers.dart';
++import 'package:bizledger/features/sales/providers/sale_providers.dart';
++
++/// Waits (in real time) until [condition] holds, giving up after ~2 seconds
++/// so a failing test fails fast instead of hanging.
++Future<void> _pumpUntil(bool Function() condition) async {
++  for (var i = 0; i < 200 && !condition(); i++) {
++    await Future<void>.delayed(const Duration(milliseconds: 10));
++  }
++}
++
++void _appResumes() {
++  WidgetsBinding.instance.handleAppLifecycleStateChanged(
++    AppLifecycleState.resumed,
++  );
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++
++  group('DateRangeUtils.today', () {
++    test('spans midnight to midnight for any time of day', () {
++      final (start, end) = DateRangeUtils.today(
++        now: DateTime(2026, 12, 2, 15, 30),
++      );
++      expect(start, DateTime(2026, 12, 2));
++      expect(end, DateTime(2026, 12, 3));
++    });
++
++    test('rolls over the end of a month and a year', () {
++      final (_, endOfNovember) = DateRangeUtils.today(
++        now: DateTime(2026, 11, 30, 9),
++      );
++      final (_, endOfYear) = DateRangeUtils.today(
++        now: DateTime(2026, 12, 31, 23, 59),
++      );
++      expect(endOfNovember, DateTime(2026, 12, 1));
++      expect(endOfYear, DateTime(2027, 1, 1));
++    });
++  });
++
++  group('todayRangeProvider', () {
++    var now = DateTime(2026, 12, 2, 12);
++
++    ProviderContainer makeContainer() {
++      final container = ProviderContainer(
++        overrides: [clockProvider.overrideWithValue(() => now)],
++      );
++      addTearDown(container.dispose);
++      return container;
++    }
++
++    test('moves to the new day when the app resumes after midnight', () {
++      now = DateTime(2026, 12, 2, 23, 0);
++      final container = makeContainer();
++      expect(container.read(todayRangeProvider).$1, DateTime(2026, 12, 2));
++
++      // The phone slept through midnight; its timer never fired.
++      now = DateTime(2026, 12, 3, 7, 0);
++      _appResumes();
++
++      expect(container.read(todayRangeProvider).$1, DateTime(2026, 12, 3));
++    });
++
++    testWidgets('moves to the new day when midnight passes while the app is open', (
++      tester,
++    ) async {
++      now = DateTime(2026, 12, 2, 23, 59);
++      final container = ProviderContainer(
++        overrides: [clockProvider.overrideWithValue(() => now)],
++      );
++      expect(container.read(todayRangeProvider).$1, DateTime(2026, 12, 2));
++
++      now = DateTime(2026, 12, 3, 0, 0, 30);
++      await tester.pump(const Duration(minutes: 2)); // fires the midnight timer
++
++      expect(container.read(todayRangeProvider).$1, DateTime(2026, 12, 3));
++      container.dispose(); // cancels the timer scheduled for the next midnight
++    });
++
++    test('Reports presets follow the shared range', () {
++      now = DateTime(2026, 12, 2, 12); // a Wednesday
++      final container = makeContainer();
++
++      expect(container.read(reportDateRangeProvider), (
++        DateTime(2026, 12, 2),
++        DateTime(2026, 12, 3),
++      ));
++
++      container.read(selectedReportRangeProvider.notifier).state =
++          ReportRange.thisWeek;
++      expect(container.read(reportDateRangeProvider), (
++        DateTime(2026, 11, 30), // Monday
++        DateTime(2026, 12, 3),
++      ));
++
++      container.read(selectedReportRangeProvider.notifier).state =
++          ReportRange.thisMonth;
++      expect(container.read(reportDateRangeProvider), (
++        DateTime(2026, 12, 1),
++        DateTime(2026, 12, 3),
++      ));
++
++      // Next morning, app never closed.
++      now = DateTime(2026, 12, 3, 8);
++      _appResumes();
++      expect(container.read(reportDateRangeProvider), (
++        DateTime(2026, 12, 1),
++        DateTime(2026, 12, 4),
++      ));
++    });
++  });
++
++  group('dashboard revenue (against a real in-memory database)', () {
++    late AppDatabase database;
++
++    setUp(() {
++      database = AppDatabase.forTesting(NativeDatabase.memory());
++    });
++
++    tearDown(() async {
++      await database.close();
++    });
++
++    test('updates as sales are made, with no refresh and no restart', () async {
++      final container = ProviderContainer(
++        overrides: [appDatabaseProvider.overrideWithValue(database)],
++      );
++      addTearDown(container.dispose);
++
++      final totals = <double>[];
++      container.listen<AsyncValue<double>>(todaysTotalProvider, (_, next) {
++        final value = next.valueOrNull;
++        if (value != null) totals.add(value);
++      }, fireImmediately: true);
++
++      await _pumpUntil(() => totals.isNotEmpty);
++      expect(totals.last, 0);
++
++      final products = ProductRepository(database);
++      final debts = DebtRepository(database);
++      final sales = SaleRepository(
++        database,
++        debts,
++        DebtPaymentRepository(database),
++      );
++      final bread = await products.createProduct(
++        name: 'Bread',
++        sellingPrice: 700,
++        costPrice: 500,
++        quantity: 20,
++        threshold: 5,
++      );
++
++      await sales.createSale(
++        items: [CartItem(product: bread, quantity: 3)],
++        paymentType: 'cash',
++      );
++      await _pumpUntil(() => totals.last == 2100);
++      expect(totals.last, 2100);
++
++      await sales.createSale(
++        items: [CartItem(product: bread, quantity: 1)],
++        paymentType: 'cash',
++      );
++      await _pumpUntil(() => totals.last == 2800);
++      expect(totals.last, 2800);
++    });
++
++    test('moves to the new day when the app stays open overnight', () async {
++      var now = DateTime(2026, 12, 2, 12);
++      final container = ProviderContainer(
++        overrides: [
++          appDatabaseProvider.overrideWithValue(database),
++          clockProvider.overrideWithValue(() => now),
++        ],
++      );
++      addTearDown(container.dispose);
++
++      // One sale dated today, one dated tomorrow.
++      await database
++          .into(database.sales)
++          .insert(
++            SalesCompanion.insert(
++              total: 500,
++              paymentType: 'cash',
++              date: Value(DateTime(2026, 12, 2, 9)),
++            ),
++          );
++      await database
++          .into(database.sales)
++          .insert(
++            SalesCompanion.insert(
++              total: 900,
++              paymentType: 'cash',
++              date: Value(DateTime(2026, 12, 3, 9)),
++            ),
++          );
++
++      final totals = <double>[];
++      container.listen<AsyncValue<double>>(todaysTotalProvider, (_, next) {
++        final value = next.valueOrNull;
++        if (value != null) totals.add(value);
++      }, fireImmediately: true);
++
++      await _pumpUntil(() => totals.isNotEmpty);
++      expect(totals.last, 500);
++
++      // Next morning. The app was never closed: this used to keep showing
++      // yesterday's 500 forever.
++      now = DateTime(2026, 12, 3, 8);
++      _appResumes();
++
++      await _pumpUntil(() => totals.last == 900);
++      expect(totals.last, 900);
++    });
++  });
++}

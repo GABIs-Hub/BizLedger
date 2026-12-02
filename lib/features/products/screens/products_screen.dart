@@ -6,7 +6,6 @@ import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'add_product_screen.dart';
 import 'product_details_screen.dart';
-import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
@@ -34,7 +33,6 @@ class ProductsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      drawer: const AppDrawer(),
       body: Column(
         children: [
           Padding(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
-import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/features/reports/widgets/report_range_selector.dart';
 import 'package:bizledger/features/reports/widgets/report_kpi_row.dart';
 import 'package:bizledger/features/reports/widgets/report_chart_helpers.dart';
@@ -26,7 +25,6 @@ class ReportsScreen extends StatelessWidget {
         title: const Text('Reports'),
         leading: const AppRouteLeading(hasDrawer: true),
       ),
-      drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: const [

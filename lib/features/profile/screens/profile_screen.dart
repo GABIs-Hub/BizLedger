@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/providers/settings_provider.dart';
-import 'package:bizledger/shared/widgets/app_drawer.dart';
-import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -14,9 +13,10 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(title: const Text('Profile')),
-      drawer: const AppDrawer(),
-      bottomNavigationBar: const AppBottomNavBar(),
+      appBar: AppBar(
+        title: const Text('Profile'),
+        leading: const AppRouteLeading(hasDrawer: true),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

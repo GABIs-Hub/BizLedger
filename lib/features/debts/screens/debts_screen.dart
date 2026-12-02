@@ -1,3 +1,4 @@
+import 'package:bizledger/features/debts/screens/add_debt_screen.dart';
 import 'package:bizledger/features/debts/screens/debt_detail_screen.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/data/local/app_database.dart';
@@ -77,7 +78,10 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          Navigator.pushNamed(context, '/add-debt');
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AddDebtScreen()),
+          );
         },
         backgroundColor: AppTheme.primaryTeal,
         icon: const Icon(Icons.person_add_alt_1, color: Colors.white),

@@ -1,14 +1,7 @@
 import 'package:bizledger/core/providers/settings_provider.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 
-import 'package:bizledger/features/debts/screens/add_debt_screen.dart';
-import 'package:bizledger/features/debts/screens/debts_screen.dart';
-import 'package:bizledger/features/expenses/screens/add_expenses_screen.dart';
-import 'package:bizledger/features/expenses/screens/expenses_screen.dart';
 import 'package:bizledger/features/onboarding/screens/onboarding_screen.dart';
-import 'package:bizledger/features/products/screens/add_product_screen.dart';
-import 'package:bizledger/features/products/screens/products_screen.dart';
-import 'package:bizledger/features/sales/screens/new_sale_screen.dart';
 import 'package:bizledger/shared/widgets/main_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,13 +46,8 @@ class BizLedgerApp extends ConsumerWidget {
       routes: {
         '/onboarding': (context) => const OnboardingScreen(),
         '/dashboard': (context) => const MainShell(),
-        '/new-sale': (context) => const NewSaleScreen(),
-        '/expenses': (context) => const ExpensesScreen(),
-        '/add-expense': (context) => const AddExpenseScreen(),
-        '/products': (context) => const ProductsScreen(),
-        '/add-product': (context) => const AddProductScreen(),
-        '/debts': (context) => const DebtsScreen(),
-        '/add-debt': (context) => const AddDebtScreen(),
+        // Every other screen is opened from inside the shell, on a tab's
+        // own navigator, so the bottom bar stays visible (see MainShell).
       },
     );
   }
