@@ -30,6 +30,25 @@ final businessNameProvider =
       return BusinessNameNotifier(settingsService);
     });
 
+/// Whether the owner has Credit sales switched on. Watched by New Sale (to
+/// lock or unlock the Credit chip) and edited from the Profile screen.
+class CreditSalesNotifier extends StateNotifier<bool> {
+  final SettingsService _settingsService;
+
+  CreditSalesNotifier(this._settingsService)
+    : super(_settingsService.creditSalesEnabled);
+
+  Future<void> setEnabled(bool enabled) async {
+    await _settingsService.saveCreditSalesEnabled(enabled);
+    state = enabled;
+  }
+}
+
+final creditSalesEnabledProvider =
+    StateNotifierProvider<CreditSalesNotifier, bool>((ref) {
+      return CreditSalesNotifier(ref.watch(settingsServiceProvider));
+    });
+
 final isOnboardedProvider = Provider<bool>((ref) {
   return ref.watch(settingsServiceProvider).isOnboarded;
 });

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/core/navigation/shell_navigation.dart';
+import 'package:bizledger/core/providers/settings_provider.dart';
 import 'package:bizledger/core/utils/number_input.dart';
 import 'package:bizledger/core/utils/thousands_input_formatter.dart';
 import 'package:bizledger/data/local/app_database.dart';
@@ -48,7 +50,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     final cart = ref.read(cartProvider);
     final saleTotal = cart.fold<double>(
       0.0,
-          (sum, item) => sum + item.subtotal,
+      (sum, item) => sum + item.subtotal,
     );
 
     if (cart.isEmpty) {
@@ -58,6 +60,13 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
           backgroundColor: AppTheme.coral,
         ),
       );
+      return;
+    }
+
+    // The Credit chip is locked while the setting is off, but this screen can
+    // outlive a settings change made on another tab, so check again here.
+    if (_paymentType == 'credit' && !ref.read(creditSalesEnabledProvider)) {
+      _showCreditLockedHint();
       return;
     }
 
@@ -103,7 +112,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     if (belowCostItems.isNotEmpty) {
       final expectedLoss = belowCostItems.fold<double>(
         0,
-            (total, item) => total + item.grossProfit!.abs(),
+        (total, item) => total + item.grossProfit!.abs(),
       );
       final confirmed = await _confirmBelowCostSale(
         belowCostItems,
@@ -161,9 +170,9 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
   }
 
   Future<bool> _confirmBelowCostSale(
-      List<CartItem> items,
-      double expectedLoss,
-      ) async {
+    List<CartItem> items,
+    double expectedLoss,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -205,6 +214,25 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     return confirmed == true;
   }
 
+  /// Shown when the owner taps the locked Credit chip. A silent dead button
+  /// looks like a bug, so say why and offer the way to fix it. "Turn on"
+  /// switches to the Profile tab; this screen stays open underneath, so the
+  /// cart is still here when they come back.
+  void _showCreditLockedHint() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Credit sales are turned off.'),
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: 'TURN ON',
+            onPressed: () => ref.selectTab(profileTabIndex),
+          ),
+        ),
+      );
+  }
+
   /// Opens the quick-add sheet, and — if a product actually got
   /// created — adds it straight to the cart and clears the search bar.
   /// Returning `null` (user backed out of the sheet) does nothing,
@@ -232,6 +260,19 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     final cart = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
     final query = _searchController.text.trim().toLowerCase();
+    final creditEnabled = ref.watch(creditSalesEnabledProvider);
+
+    // If Credit is switched off (from the Profile tab) while it is the
+    // selected method, fall back to Cash instead of keeping a stale choice.
+    ref.listen<bool>(creditSalesEnabledProvider, (previous, enabled) {
+      if (!enabled && _paymentType == 'credit') {
+        setState(() {
+          _paymentType = 'cash';
+          _isPartPayment = false;
+          _partPaymentController.clear();
+        });
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -275,9 +316,9 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed: () => _searchController.clear(),
-                )
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => _searchController.clear(),
+                      )
                     : null,
                 filled: true,
                 fillColor: Colors.white,
@@ -334,8 +375,8 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                 final filtered = query.isEmpty
                     ? products
                     : products
-                    .where((p) => p.name.toLowerCase().contains(query))
-                    .toList();
+                          .where((p) => p.name.toLowerCase().contains(query))
+                          .toList();
 
                 final showQuickAddPrompt = query.isNotEmpty && filtered.isEmpty;
 
@@ -352,10 +393,10 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                       Builder(
                         builder: (context) {
                           final inCart = cart.any(
-                                (item) => item.product.id == product.id,
+                            (item) => item.product.id == product.id,
                           );
                           final cartItem = cart.firstWhere(
-                                (item) => item.product.id == product.id,
+                            (item) => item.product.id == product.id,
                             orElse: () =>
                                 CartItem(product: product, quantity: 0),
                           );
@@ -446,9 +487,9 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                           cartNotifier.total.toNaira,
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryTeal,
-                          ),
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.primaryTeal,
+                              ),
                         ),
                       ],
                     ),
@@ -499,11 +540,14 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                                 icon: Icons.credit_card_outlined,
                                 color: AppTheme.gold,
                                 isSelected: _paymentType == 'credit',
-                                onTap: () => setState(() {
-                                  _paymentType = 'credit';
-                                  _isPartPayment = false;
-                                  _partPaymentController.clear();
-                                }),
+                                isLocked: !creditEnabled,
+                                onTap: creditEnabled
+                                    ? () => setState(() {
+                                        _paymentType = 'credit';
+                                        _isPartPayment = false;
+                                        _partPaymentController.clear();
+                                      })
+                                    : _showCreditLockedHint,
                               ),
                             ),
                           ],
@@ -568,9 +612,9 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                               controller: _partPaymentController,
                               autofocus: true,
                               keyboardType:
-                              const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
                               inputFormatters: const [
                                 ThousandsSeparatorInputFormatter(maxDecimals: 2),
                               ],
@@ -593,30 +637,30 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                         onPressed: _isProcessing ? null : _completeSale,
                         child: _isProcessing
                             ? const SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
-                            ),
-                          ),
-                        )
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
+                                ),
+                              )
                             : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.check_circle_outline),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Complete Sale',
-                              style: Theme.of(context).textTheme.bodyLarge
-                                  ?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.check_circle_outline),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Complete Sale',
+                                    style: Theme.of(context).textTheme.bodyLarge
+                                        ?.copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                   ),
@@ -730,7 +774,7 @@ class ProductSelectionCard extends StatelessWidget {
               dialogContext,
               controller,
               setState,
-                  (value) => errorText = value,
+              (value) => errorText = value,
             ),
           ),
           actions: [
@@ -743,7 +787,7 @@ class ProductSelectionCard extends StatelessWidget {
                 dialogContext,
                 controller,
                 setState,
-                    (value) => errorText = value,
+                (value) => errorText = value,
               ),
               child: const Text('Update'),
             ),
@@ -759,11 +803,11 @@ class ProductSelectionCard extends StatelessWidget {
   }
 
   void _submitQuantity(
-      BuildContext dialogContext,
-      TextEditingController controller,
-      StateSetter setState,
-      ValueChanged<String?> setError,
-      ) {
+    BuildContext dialogContext,
+    TextEditingController controller,
+    StateSetter setState,
+    ValueChanged<String?> setError,
+  ) {
     final value = NumberInput.tryParseWhole(controller.text.trim());
     if (value == null || value <= 0) {
       setError('Enter a positive whole number.');
@@ -816,11 +860,11 @@ class ProductSelectionCard extends StatelessWidget {
                           product.name,
                           style: Theme.of(context).textTheme.bodyLarge
                               ?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: isOutOfStock
-                                ? AppTheme.secondaryText
-                                : AppTheme.primaryText,
-                          ),
+                                fontWeight: FontWeight.w600,
+                                color: isOutOfStock
+                                    ? AppTheme.secondaryText
+                                    : AppTheme.primaryText,
+                              ),
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -829,21 +873,21 @@ class ProductSelectionCard extends StatelessWidget {
                               product.sellingPrice.toNaira,
                               style: Theme.of(context).textTheme.bodyLarge
                                   ?.copyWith(
-                                color: AppTheme.primaryTeal,
-                                fontWeight: FontWeight.bold,
-                              ),
+                                    color: AppTheme.primaryTeal,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                             ),
                             const SizedBox(width: 12),
                             Text(
                               '${product.quantity} in stock',
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
-                                color: isOutOfStock
-                                    ? AppTheme.coral
-                                    : product.isLowStock
-                                    ? AppTheme.gold
-                                    : AppTheme.secondaryText,
-                              ),
+                                    color: isOutOfStock
+                                        ? AppTheme.coral
+                                        : product.isLowStock
+                                        ? AppTheme.gold
+                                        : AppTheme.secondaryText,
+                                  ),
                             ),
                           ],
                         ),
@@ -909,9 +953,9 @@ class ProductSelectionCard extends StatelessWidget {
                                 quantity.toString(),
                                 style: Theme.of(context).textTheme.bodyLarge
                                     ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.primaryTeal,
-                                ),
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.primaryTeal,
+                                    ),
                               ),
                             ),
                           ),
@@ -985,46 +1029,54 @@ class _PaymentTypeChip extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
+  /// A locked chip is dimmed and shows a padlock. It still receives taps, so
+  /// the screen can explain why it is locked instead of looking broken.
+  final bool isLocked;
+
   const _PaymentTypeChip({
     required this.label,
     required this.icon,
     required this.color,
     required this.isSelected,
     required this.onTap,
+    this.isLocked = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? color.withValues(alpha: 0.1)
-              : AppTheme.background,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? color : AppTheme.border,
-            width: isSelected ? 2 : 1,
+      child: Opacity(
+        opacity: isLocked ? 0.55 : 1.0,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? color.withValues(alpha: 0.1)
+                : AppTheme.background,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected ? color : AppTheme.border,
+              width: isSelected ? 2 : 1,
+            ),
           ),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? color : AppTheme.secondaryText,
-              size: 24,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          child: Column(
+            children: [
+              Icon(
+                isLocked ? Icons.lock_outline : icon,
                 color: isSelected ? color : AppTheme.secondaryText,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                size: 24,
               ),
-            ),
-          ],
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: isSelected ? color : AppTheme.secondaryText,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

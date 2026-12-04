@@ -6,6 +6,11 @@ import 'package:bizledger/shared/providers/navigation_provider.dart';
 /// Number of tabs in the bottom bar: Sales, Dashboard, Profile.
 const int shellTabCount = 3;
 
+/// Position of each tab in the bottom bar and in `MainShell.tabRoots`.
+const int salesTabIndex = 0;
+const int dashboardTabIndex = 1;
+const int profileTabIndex = 2;
+
 /// One [NavigatorState] key per tab.
 ///
 /// Each tab owns its own nested [Navigator], so a screen pushed inside a tab

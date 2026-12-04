@@ -10,6 +10,7 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final businessName = ref.watch(businessNameProvider);
+    final creditSalesEnabled = ref.watch(creditSalesEnabledProvider);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -106,11 +107,21 @@ class ProfileScreen extends ConsumerWidget {
 
           const SizedBox(height: 24),
           const _SectionLabel(title: 'Payment'),
-          const _ProfileTile(
-            icon: Icons.payment_outlined,
-            title: 'Payment Methods',
-            subtitle: 'Coming soon',
-            enabled: false,
+          _ProfileTile(
+            icon: Icons.credit_card_outlined,
+            title: 'Credit sales',
+            subtitle: creditSalesEnabled
+                ? 'On: customers can buy now and pay later'
+                : 'Off: Credit is locked when making a sale',
+            trailing: Switch(
+              value: creditSalesEnabled,
+              onChanged: (value) => ref
+                  .read(creditSalesEnabledProvider.notifier)
+                  .setEnabled(value),
+            ),
+            onTap: () => ref
+                .read(creditSalesEnabledProvider.notifier)
+                .setEnabled(!creditSalesEnabled),
           ),
 
           const SizedBox(height: 24),
@@ -234,12 +245,16 @@ class _ProfileTile extends StatelessWidget {
   final VoidCallback? onTap;
   final bool enabled;
 
+  /// Replaces the default chevron, e.g. with a Switch.
+  final Widget? trailing;
+
   const _ProfileTile({
     required this.icon,
     required this.title,
     required this.subtitle,
     this.onTap,
     this.enabled = true,
+    this.trailing,
   });
 
   @override
@@ -273,7 +288,9 @@ class _ProfileTile extends StatelessWidget {
             subtitle,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          trailing: enabled ? const Icon(Icons.chevron_right, size: 20) : null,
+          trailing:
+              trailing ??
+              (enabled ? const Icon(Icons.chevron_right, size: 20) : null),
           onTap: enabled ? onTap : null,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
