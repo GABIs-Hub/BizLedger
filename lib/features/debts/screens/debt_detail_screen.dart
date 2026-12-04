@@ -1,10 +1,8 @@
-import 'package:bizledger/core/utils/number_input.dart';
-import 'package:bizledger/core/utils/thousands_input_formatter.dart';
-import 'package:bizledger/core/utils/money.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
+import 'package:bizledger/features/debts/widgets/record_payment_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -64,7 +62,9 @@ class DebtDetailScreen extends ConsumerWidget {
                   );
                 }
                 return ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  // Extra bottom room so the floating "Record Payment"
+                  // button never covers the last payment in the list.
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                   itemCount: payments.length,
                   itemBuilder: (context, index) =>
                       _PaymentTile(payment: payments[index]),
@@ -81,31 +81,24 @@ class DebtDetailScreen extends ConsumerWidget {
       floatingActionButton: outstandingAsync.maybeWhen(
         data: (outstanding) => outstanding > 0
             ? FloatingActionButton.extended(
-          onPressed: () => _showRecordPaymentSheet(context, outstanding),
-          backgroundColor: AppTheme.primaryTeal,
-          icon: const Icon(Icons.add, color: Colors.white),
-          label: Text(
-            'Record Payment',
-            style: GoogleFonts.spaceGrotesk(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        )
+                onPressed: () => showRecordPaymentSheet(
+                  context,
+                  debt: debt,
+                  outstanding: outstanding,
+                ),
+                backgroundColor: AppTheme.primaryTeal,
+                icon: const Icon(Icons.add, color: Colors.white),
+                label: Text(
+                  'Record Payment',
+                  style: GoogleFonts.spaceGrotesk(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              )
             : null,
         orElse: () => null,
       ),
-    );
-  }
-
-  void _showRecordPaymentSheet(BuildContext context, double outstanding) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true, // lets the sheet grow above the keyboard
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => _RecordPaymentSheet(debt: debt, outstanding: outstanding),
     );
   }
 }
@@ -170,13 +163,29 @@ class _BalanceBanner extends StatelessWidget {
                 fontSize: 28,
               ),
             ),
-            data: (v) => Text(
-              v.toNaira,
-              style: GoogleFonts.spaceGrotesk(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
+            data: (v) => Row(
+              children: [
+                Text(
+                  v.toNaira,
+                  style: GoogleFonts.spaceGrotesk(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (v == 0) ...[
+                  const SizedBox(width: 12),
+                  const Icon(Icons.check_circle, color: Colors.white, size: 20),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Paid in full',
+                    style: GoogleFonts.spaceGrotesk(
+                      color: Colors.white70,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
@@ -185,12 +194,47 @@ class _BalanceBanner extends StatelessWidget {
   }
 }
 
-class _PaymentTile extends StatelessWidget {
+class _PaymentTile extends ConsumerWidget {
   final DebtPayment payment;
   const _PaymentTile({required this.payment});
 
+  /// Asks first: a payment is a financial record, and removing one puts the
+  /// amount back onto what the customer owes (and reopens a settled debt).
+  Future<void> _confirmRemove(BuildContext context, WidgetRef ref) async {
+    final notifier = ref.read(recordDebtPaymentProvider.notifier);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Remove this payment?', style: GoogleFonts.spaceGrotesk()),
+        content: Text(
+          'The ${payment.amount.toNaira} payment will be deleted and the '
+          'balance owed will go back up.',
+          style: GoogleFonts.spaceGrotesk(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.spaceGrotesk(color: Colors.grey),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'Remove',
+              style: GoogleFonts.spaceGrotesk(color: AppTheme.coral),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await notifier.deletePayment(payment.id);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -246,168 +290,12 @@ class _PaymentTile extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RecordPaymentSheet extends ConsumerStatefulWidget {
-  final Debt debt;
-  final double outstanding;
-  const _RecordPaymentSheet({required this.debt, required this.outstanding});
-
-  @override
-  ConsumerState<_RecordPaymentSheet> createState() =>
-      _RecordPaymentSheetState();
-}
-
-class _RecordPaymentSheetState extends ConsumerState<_RecordPaymentSheet> {
-  final _formKey = GlobalKey<FormState>();
-  final _amountController = TextEditingController();
-  final _noteController = TextEditingController();
-  bool _isSubmitting = false;
-
-  @override
-  void dispose() {
-    _amountController.dispose();
-    _noteController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() => _isSubmitting = true);
-
-    await ref
-        .read(recordDebtPaymentProvider.notifier)
-        .recordPayment(
-      debtId: widget.debt.id,
-      amount: NumberInput.parseAmount(_amountController.text.trim()),
-      note: _noteController.text.trim().isEmpty
-          ? null
-          : _noteController.text.trim(),
-    );
-
-    if (!mounted) return;
-
-    // Same "check state after the async guard resolved" pattern your
-    // AddDebtScreen already uses for addDebtNotifierProvider — reading
-    // the notifier's state right after awaiting the call tells us
-    // whether AsyncValue.guard caught an error or the write actually
-    // succeeded, without the notifier needing to expose anything extra.
-    final state = ref.read(recordDebtPaymentProvider);
-    state.whenOrNull(
-      error: (e, _) {
-        setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: AppTheme.coral,
-            behavior: SnackBarBehavior.floating,
+          IconButton(
+            tooltip: 'Remove payment',
+            icon: Icon(Icons.delete_outline, color: Colors.grey.shade500),
+            onPressed: () => _confirmRemove(context, ref),
           ),
-        );
-      },
-    );
-
-    if (state is AsyncData) {
-      Navigator.pop(context);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      // Pushes the sheet's bottom edge above the keyboard when it's
-      // open — without this, the last field/button would sit hidden
-      // underneath the keyboard on smaller screens.
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Record Payment',
-              style: GoogleFonts.spaceGrotesk(fontSize: 20),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Outstanding: ${widget.outstanding.toNaira}',
-              style: GoogleFonts.spaceGrotesk(color: Colors.grey),
-            ),
-            const SizedBox(height: 20),
-            TextFormField(
-              controller: _amountController,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: const [
-                ThousandsSeparatorInputFormatter(maxDecimals: 2),
-              ],
-              decoration: const InputDecoration(
-                labelText: 'Amount Paid (₦)',
-                prefixIcon: Icon(Icons.payments_outlined),
-              ),
-              validator: (val) {
-                if (val == null || val.trim().isEmpty) return 'Enter an amount';
-                final parsed = NumberInput.tryParseAmount(val.trim());
-                if (parsed == null || parsed <= 0) {
-                  return 'Enter a valid amount';
-                }
-                // A payment larger than what's actually owed is almost
-                // certainly a typo — better to catch it here than let
-                // the outstanding balance go negative silently.
-                if (Money.toKobo(parsed) > Money.toKobo(widget.outstanding)) {
-                  return 'Cannot exceed the outstanding balance';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _noteController,
-              decoration: const InputDecoration(
-                labelText: 'Note (optional)',
-                prefixIcon: Icon(Icons.notes_outlined),
-              ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _isSubmitting ? null : _submit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryTeal,
-                ),
-                child: _isSubmitting
-                    ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
-                    : Text(
-                  'Confirm Payment',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }

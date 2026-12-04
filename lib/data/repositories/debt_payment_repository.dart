@@ -13,9 +13,16 @@ class DebtPaymentRepository {
     final query = _db.select(_db.debtPayments)
       ..where((p) => p.debtId.equals(debtId))
       ..orderBy([
-            (p) => OrderingTerm(expression: p.date, mode: OrderingMode.desc),
+        (p) => OrderingTerm(expression: p.date, mode: OrderingMode.desc),
       ]);
     return query.watch();
+  }
+
+  /// Every payment against every debt, in one stream. Lets the debts list
+  /// work out each card's remaining balance from a single subscription
+  /// instead of opening one stream per debt.
+  Stream<List<DebtPayment>> watchAllPayments() {
+    return _db.select(_db.debtPayments).watch();
   }
 
   /// Total paid against one debt, in naira. The sum is done in whole kobo
@@ -109,14 +116,14 @@ class DebtPaymentRepository {
     final paymentId = await _db
         .into(_db.debtPayments)
         .insert(
-      DebtPaymentsCompanion.insert(
-        debtId: debt.id,
-        // Store the normalised 2-decimal value, not whatever
-        // fractional noise the caller's double carried.
-        amount: Money.fromKobo(amountKobo),
-        note: Value(note),
-      ),
-    );
+          DebtPaymentsCompanion.insert(
+            debtId: debt.id,
+            // Store the normalised 2-decimal value, not whatever
+            // fractional noise the caller's double carried.
+            amount: Money.fromKobo(amountKobo),
+            note: Value(note),
+          ),
+        );
 
     if (paidAfterKobo >= owedKobo) {
       await (_db.update(_db.debts)..where((d) => d.id.equals(debt.id))).write(

@@ -1,6 +1,8 @@
 import 'package:bizledger/features/debts/screens/add_debt_screen.dart';
 import 'package:bizledger/features/debts/screens/debt_detail_screen.dart';
+import 'package:bizledger/features/debts/widgets/record_payment_sheet.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
+import 'package:bizledger/core/utils/money.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
 import 'package:flutter/material.dart';
@@ -202,10 +204,129 @@ class _DebtCard extends ConsumerWidget {
 
   const _DebtCard({required this.debt, required this.isPaidList});
 
+  /// "The customer settled everything." One tap, no confirmation (speed
+  /// matters at a busy counter), but a visible result and a way back: the
+  /// snackbar's UNDO removes the payment this just wrote, which reopens the
+  /// debt.
+  Future<void> _settle(BuildContext context, WidgetRef ref) async {
+    // Taken BEFORE awaiting: settling moves this debt to the Paid tab, which
+    // removes this card from the tree, and a removed widget can no longer
+    // look up its messenger or ref.
+    final messenger = ScaffoldMessenger.of(context);
+    final notifier = ref.read(recordDebtPaymentProvider.notifier);
+    try {
+      final payment = await notifier.settleDebt(debt.id);
+      if (payment == null) return; // nothing was owed (e.g. a double tap)
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              '${debt.customerName} marked as paid (${payment.amount.toNaira})',
+            ),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 6),
+            action: SnackBarAction(
+              label: 'UNDO',
+              onPressed: () => notifier.deletePayment(payment.id),
+            ),
+          ),
+        );
+    } catch (error) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text('Could not mark as paid: $error'),
+            backgroundColor: AppTheme.coral,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    }
+  }
+
+  /// Runs BEFORE the card slides away. A debt with payments must not be
+  /// deleted, and by the time Dismissible's onDismissed fires the card is
+  /// already gone, so the check has to happen here.
+  Future<bool> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final hasPayments = await ref
+        .read(debtRepositoryProvider)
+        .hasPayments(debt.id);
+    if (!context.mounted) return false;
+
+    if (hasPayments) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            'Can\'t delete this debt',
+            style: GoogleFonts.spaceGrotesk(),
+          ),
+          content: Text(
+            '${debt.customerName} has payments recorded against this debt, '
+            'and deleting it would erase that history.\n\n'
+            'Once a debt is fully paid it stays in the Paid tab as your record.',
+            style: GoogleFonts.spaceGrotesk(),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                'OK',
+                style: GoogleFonts.spaceGrotesk(color: AppTheme.primaryTeal),
+              ),
+            ),
+          ],
+        ),
+      );
+      return false;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Delete Debt?', style: GoogleFonts.spaceGrotesk()),
+        content: Text(
+          'This will permanently remove ${debt.customerName}\'s debt record. '
+          'If it came from a credit sale, the sale itself stays in your '
+          'sales and revenue.',
+          style: GoogleFonts.spaceGrotesk(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.spaceGrotesk(color: Colors.grey),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'Delete',
+              style: GoogleFonts.spaceGrotesk(color: AppTheme.coral),
+            ),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(addDebtNotifierProvider.notifier);
     final dateFormat = DateFormat('MMM d, yyyy');
+
+    // What has been paid so far, from the single all-payments stream. While
+    // it is still loading we read it as nothing paid yet.
+    final paidKobo = ref.watch(paidKoboByDebtProvider).valueOrNull?[debt.id] ?? 0;
+    final owedKobo = Money.toKobo(debt.amount);
+    final outstandingKobo = owedKobo - paidKobo < 0 ? 0 : owedKobo - paidKobo;
+    final isPartPaid = !isPaidList && paidKobo > 0 && owedKobo > 0;
 
     return Dismissible(
       key: Key(debt.id.toString()),
@@ -220,39 +341,9 @@ class _DebtCard extends ConsumerWidget {
         ),
         child: const Icon(Icons.delete, color: Colors.white, size: 28),
       ),
-      confirmDismiss: (direction) async {
-        return await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            title: Text('Delete Debt?', style: GoogleFonts.spaceGrotesk()),
-            content: Text(
-              'This will permanently remove ${debt.customerName}\'s debt record.',
-              style: GoogleFonts.spaceGrotesk(),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(
-                  'Cancel',
-                  style: GoogleFonts.spaceGrotesk(color: Colors.grey),
-                ),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(
-                  'Delete',
-                  style: GoogleFonts.spaceGrotesk(color: AppTheme.coral),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+      confirmDismiss: (direction) => _confirmDelete(context, ref),
       onDismissed: (direction) {
-        notifier.deleteDebt(debt.id);
+        ref.read(addDebtNotifierProvider.notifier).deleteDebt(debt.id);
       },
       child: GestureDetector(
         onTap: () => Navigator.push(
@@ -312,16 +403,54 @@ class _DebtCard extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  Text(
-                    debt.amount.toNaira,
-                    style: GoogleFonts.spaceGrotesk(
-                      color: isPaidList ? Colors.green : AppTheme.coral,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      // Unpaid debts show what is STILL OWED; settled debts
+                      // show what was paid in total.
+                      Text(
+                        (isPaidList
+                                ? debt.amount
+                                : Money.fromKobo(outstandingKobo))
+                            .toNaira,
+                        style: GoogleFonts.spaceGrotesk(
+                          color: isPaidList ? Colors.green : AppTheme.coral,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (isPartPaid)
+                        Text(
+                          'of ${debt.amount.toNaira}',
+                          style: GoogleFonts.spaceGrotesk(
+                            color: Colors.grey,
+                            fontSize: 11,
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),
+              if (isPartPaid) ...[
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: (paidKobo / owedKobo).clamp(0.0, 1.0).toDouble(),
+                    minHeight: 6,
+                    backgroundColor: AppTheme.softTeal,
+                    color: AppTheme.primaryTeal,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${Money.fromKobo(paidKobo).toNaira} paid so far',
+                  style: GoogleFonts.spaceGrotesk(
+                    color: AppTheme.primaryTeal,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -358,32 +487,60 @@ class _DebtCard extends ConsumerWidget {
               ),
               if (!isPaidList) ...[
                 const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () => ref
-                        .read(recordDebtPaymentProvider.notifier)
-                        .settleDebt(debt.id),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryTeal,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: outstandingKobo > 0
+                            ? () => showRecordPaymentSheet(
+                                context,
+                                debt: debt,
+                                outstanding: Money.fromKobo(outstandingKobo),
+                              )
+                            : null,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppTheme.primaryTeal,
+                          side: const BorderSide(color: AppTheme.primaryTeal),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                        ),
+                        icon: const Icon(Icons.payments_outlined, size: 16),
+                        label: Text(
+                          'Part payment',
+                          style: GoogleFonts.spaceGrotesk(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
-                    icon: const Icon(
-                      Icons.check,
-                      color: Colors.white,
-                      size: 16,
-                    ),
-                    label: Text(
-                      'Mark as Paid',
-                      style: GoogleFonts.spaceGrotesk(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => _settle(context, ref),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primaryTeal,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                        ),
+                        icon: const Icon(
+                          Icons.check,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                        label: Text(
+                          'Mark as Paid',
+                          style: GoogleFonts.spaceGrotesk(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ],
               if (isPaidList && debt.datePaid != null) ...[
