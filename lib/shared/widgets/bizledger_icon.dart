@@ -1,5 +1,5 @@
 import 'package:bizledger/core/theme/icon_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Product-level icon roles. Keeping the mapping in one place makes it
 /// possible to replace individual glyphs with the final Figma vector exports

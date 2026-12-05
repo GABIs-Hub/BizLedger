@@ -3,7 +3,7 @@ import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
 import 'package:bizledger/features/debts/widgets/record_payment_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';

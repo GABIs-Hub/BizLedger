@@ -2,7 +2,7 @@ import 'package:bizledger/core/utils/number_input.dart';
 import 'package:bizledger/core/utils/thousands_input_formatter.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';

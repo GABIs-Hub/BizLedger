@@ -1,5 +1,5 @@
 // lib/core/navigation/shell_navigation.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/shared/providers/navigation_provider.dart';
 

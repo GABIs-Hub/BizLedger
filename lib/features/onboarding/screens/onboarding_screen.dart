@@ -2,7 +2,7 @@
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/onboarding/models/onboarding_state.dart';
 import 'package:bizledger/features/onboarding/providers/onboarding_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 

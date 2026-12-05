@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/models/product_extensions.dart';
