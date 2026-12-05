@@ -514,45 +514,72 @@ void main() {
     );
   });
 
-  test('backup export and restore round-trip ledger data', () async {
-    final product = await products.createProduct(
-      name: 'Backup Bread',
-      sellingPrice: 700,
-      costPrice: 500,
-      quantity: 10,
-      threshold: 2,
-    );
-    final sale = await sales.createSale(
-      items: [CartItem(product: product, quantity: 2)],
-      paymentType: 'cash',
-    );
-    await products.addStock(product.id, 3, reason: 'Physical count correction');
 
-    final backupService = BackupService(database);
-    final backup = await backupService.exportJson();
+test('backup export and restore round-trip ledger data', () async {
+  final product = await products.createProduct(
+    name: 'Backup Bread',
+    sellingPrice: 700,
+    costPrice: 500,
+    quantity: 10,
+    threshold: 2,
+  );
 
-    await sales.deleteSale(sale.id);
-    await products.deleteProduct(product.id);
-    expect(await database.select(database.sales).get(), isEmpty);
+  final sale = await sales.createSale(
+    items: [CartItem(product: product, quantity: 2)],
+    paymentType: 'cash',
+  );
 
-    await backupService.restoreJson(backup);
+  await products.addStock(
+    product.id,
+    3,
+    reason: 'Physical count correction',
+  );
 
-    final restoredProduct = await (database.select(
-      database.products,
-    )..where((p) => p.id.equals(product.id))).getSingle();
-    final restoredSale = await (database.select(
-      database.sales,
-    )..where((s) => s.id.equals(sale.id))).getSingle();
-    final adjustments = await (database.select(
-      database.stockAdjustments,
-    )..where((a) => a.productId.equals(product.id))).get();
+  final backupService = BackupService(database);
+  final backup = await backupService.exportJson();
 
-    expect(restoredProduct.isArchived, isFalse);
-    expect(restoredProduct.quantity, 11);
-    expect(restoredSale.total, 1400);
-    expect(adjustments, hasLength(1));
-  });
+  await sales.deleteSale(sale.id);
+  await products.deleteProduct(product.id);
 
+  expect(await database.select(database.sales).get(), isEmpty);
+
+  await backupService.restoreJson(backup);
+
+  final restoredProduct = await (database.select(
+    database.products,
+  )..where((p) => p.id.equals(product.id))).getSingle();
+
+  final restoredSale = await (database.select(
+    database.sales,
+  )..where((s) => s.id.equals(sale.id))).getSingle();
+
+  final adjustments = await (database.select(
+    database.stockAdjustments,
+  )..where((a) => a.productId.equals(product.id))).get();
+
+  expect(restoredProduct.isArchived, isFalse);
+
+  // 10 (original) - 2 (sold) + 3 (added) = 11
+  expect(restoredProduct.quantity, 11);
+
+  expect(restoredSale.total, 1400);
+
+  // Both the sale deduction and manual stock adjustment must be restored.
+  expect(adjustments, hasLength(2));
+
+  expect(
+    adjustments.map((a) => a.quantityDelta).toList(),
+    containsAll([-2, 3]),
+  );
+
+  expect(
+    adjustments.map((a) => a.reason).toList(),
+    containsAll([
+      'Sale #1',
+      'Physical count correction',
+    ]),
+  );
+});
   test('invalid backup is rejected before changing current data', () async {
     final product = await products.createProduct(
       name: 'Protected Product',
