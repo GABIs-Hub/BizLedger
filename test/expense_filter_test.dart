@@ -142,31 +142,47 @@ void main() {
       await _pumpUntil(() => shown().length == 4);
     });
 
-    void setFilter(ExpenseFilter filter) {
+    Future<void> setFilter(ExpenseFilter filter, List<double> expected) async {
       container.read(expenseFilterProvider.notifier).state = filter;
+      await _pumpUntil(() {
+        return shown().join(',') == expected.join(',');
+      });
     }
 
     test('shows everything until a filter is set', () {
       expect(shown(), [500, 1000, 2000, 3000]);
     });
 
-    test('date presets', () {
-      setFilter(const ExpenseFilter(dateFilter: ExpenseDateFilter.today));
+    test('date presets', () async {
+      await setFilter(
+        const ExpenseFilter(dateFilter: ExpenseDateFilter.today),
+        [1000],
+      );
       expect(shown(), [1000]);
-      setFilter(const ExpenseFilter(dateFilter: ExpenseDateFilter.thisWeek));
+      await setFilter(
+        const ExpenseFilter(dateFilter: ExpenseDateFilter.thisWeek),
+        [500, 1000, 2000],
+      );
       expect(shown(), [500, 1000, 2000]);
-      setFilter(const ExpenseFilter(dateFilter: ExpenseDateFilter.thisMonth));
-      expect(shown(), [500, 1000, 2000]);
+      await setFilter(
+        const ExpenseFilter(dateFilter: ExpenseDateFilter.thisMonth),
+        [500, 1000],
+      );
+      expect(shown(), [500, 1000]);
     });
 
-    test('categories, alone and combined with a date', () {
-      setFilter(const ExpenseFilter(categories: {'Rent'}));
+    test('categories, alone and combined with a date', () async {
+      await setFilter(
+        const ExpenseFilter(categories: {'Rent'}),
+        [1000, 2000],
+      );
       expect(shown(), [1000, 2000]);
-      setFilter(
+      await setFilter(
         const ExpenseFilter(
           dateFilter: ExpenseDateFilter.today,
           categories: {'Rent'},
         ),
+        [1000],
       );
       expect(shown(), [1000]);
     });
@@ -179,8 +195,11 @@ void main() {
       ]);
     });
 
-    test('"Today" moves on when the app stays open past midnight', () {
-      setFilter(const ExpenseFilter(dateFilter: ExpenseDateFilter.today));
+    test('"Today" moves on when the app stays open past midnight', () async {
+      await setFilter(
+        const ExpenseFilter(dateFilter: ExpenseDateFilter.today),
+        [1000],
+      );
       expect(shown(), [1000]);
 
       now = DateTime(2026, 12, 3, 8); // next morning; the app was never closed
@@ -188,6 +207,7 @@ void main() {
         AppLifecycleState.resumed,
       );
 
+      await _pumpUntil(() => shown().isEmpty);
       expect(shown(), isEmpty);
     });
   });
