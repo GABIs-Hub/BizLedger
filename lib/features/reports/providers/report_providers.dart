@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/core/providers/today_provider.dart';
 import 'package:bizledger/data/local/database_provider.dart';
 import 'package:bizledger/data/repositories/report_repository.dart';
 import 'package:bizledger/data/models/report_models.dart';
@@ -33,19 +34,21 @@ final selectedReportRangeProvider = StateProvider<ReportRange>(
 /// don't need a full named class with its own methods.
 final reportDateRangeProvider = Provider<(DateTime, DateTime)>((ref) {
   final range = ref.watch(selectedReportRangeProvider);
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
+  // Start of today and start of tomorrow, from the shared provider that
+  // refreshes at midnight, so "Today / This Week / This Month" can't go
+  // stale if the app stays open across days.
+  final (today, tomorrow) = ref.watch(todayRangeProvider);
 
   switch (range) {
     case ReportRange.today:
-      return (today, today.add(const Duration(days: 1)));
+      return (today, tomorrow);
     case ReportRange.thisWeek:
       // DateTime.weekday: Monday = 1 ... Sunday = 7.
       final startOfWeek = today.subtract(Duration(days: today.weekday - 1));
-      return (startOfWeek, today.add(const Duration(days: 1)));
+      return (startOfWeek, tomorrow);
     case ReportRange.thisMonth:
       final startOfMonth = DateTime(today.year, today.month, 1);
-      return (startOfMonth, today.add(const Duration(days: 1)));
+      return (startOfMonth, tomorrow);
   }
 });
 

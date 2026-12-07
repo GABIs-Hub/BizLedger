@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/core/providers/today_provider.dart';
+import 'package:bizledger/core/utils/money.dart';
 import 'package:bizledger/data/local/database_provider.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/repositories/sale_repository.dart';
@@ -69,12 +71,26 @@ int _compareNumbers(double a, double b, int aId, int bId) {
   return byAmount == 0 ? aId.compareTo(bId) : byAmount;
 }
 
+/// Today's sales, live. Watching [todayRangeProvider] means this stream is
+/// rebuilt on the new day when midnight passes.
 final todaysSalesProvider = StreamProvider<List<Sale>>((ref) {
-  return ref.watch(saleRepositoryProvider).watchTodaysSales();
+  final (start, end) = ref.watch(todayRangeProvider);
+  return ref.watch(saleRepositoryProvider).watchSalesBetween(start, end);
 });
 
-final todaysTotalProvider = FutureProvider<double>((ref) async {
-  return await ref.watch(saleRepositoryProvider).getTodayTotal();
+/// Today's revenue, derived from [todaysSalesProvider].
+///
+/// This used to be a one-shot FutureProvider: it ran its query once and
+/// never again, so a new sale did not change the number until the app was
+/// restarted. Deriving it from the stream makes it update with every sale,
+/// and means the revenue figure and the sales count come from one query
+/// and can never disagree. The sum is done in whole kobo (see Money).
+final todaysTotalProvider = Provider<AsyncValue<double>>((ref) {
+  return ref
+      .watch(todaysSalesProvider)
+      .whenData(
+        (sales) => Money.fromKobo(Money.sumToKobo(sales.map((s) => s.total))),
+      );
 });
 
 final saleActionsProvider = Provider((ref) {

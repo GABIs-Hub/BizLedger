@@ -9,7 +9,7 @@ import 'package:bizledger/shared/providers/navigation_provider.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/dashboard/providers/dashboard_providers.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
-import 'package:bizledger/core/utils/date_range.dart';
+import 'package:bizledger/core/providers/today_provider.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
@@ -33,12 +33,13 @@ class DashboardScreen extends ConsumerWidget {
           // depend on this (the streams already push updates on their
           // own) — this exists purely so the pull gesture visibly "does
           // something" for users who expect that affordance.
+          // Re-reads the clock first: if the day changed while the app was
+          // open, every "today" provider below moves to the new day.
+          ref.invalidate(todayRangeProvider);
           ref.invalidate(todaysSalesProvider);
           ref.invalidate(todaysExpensesProvider);
           ref.invalidate(unpaidDebtsProvider);
           ref.invalidate(lowStockProductsProvider);
-          final (_, _) = DateRangeUtils.today();
-          // ref.invalidate(grossProfitForDateRangeProvider((start, end)));
         },
         child: CustomScrollView(
           slivers: [

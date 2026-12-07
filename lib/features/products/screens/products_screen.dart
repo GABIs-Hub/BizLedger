@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/models/product_extensions.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
+import 'package:bizledger/features/products/widgets/stock_alerts_sheet.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'add_product_screen.dart';
 import 'product_details_screen.dart';
@@ -24,14 +25,7 @@ class ProductsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Products'),
         leading: const AppRouteLeading(hasDrawer: true),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () {
-              // TODO: Show notifications
-            },
-          ),
-        ],
+        actions: const [StockAlertBell()],
       ),
       body: Column(
         children: [

@@ -3,7 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/expenses/providers/expense_providers.dart';
+import 'package:bizledger/core/providers/today_provider.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
+import 'package:bizledger/core/utils/money.dart';
+import 'package:bizledger/features/expenses/models/expense_filter.dart';
+import 'package:bizledger/features/expenses/widgets/expense_details_sheet.dart';
+import 'package:bizledger/features/expenses/widgets/expense_filter_sheet.dart';
 import 'package:bizledger/features/expenses/screens/add_expenses_screen.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/shared/widgets/app_route_leading.dart';
@@ -13,7 +18,10 @@ class ExpensesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final expensesAsync = ref.watch(expensesStreamProvider);
+    final expensesAsync = ref.watch(filteredExpensesProvider);
+    final filter = ref.watch(expenseFilterProvider);
+    final totalCount =
+        ref.watch(expensesStreamProvider).valueOrNull?.length ?? 0;
     final todaysTotalAsync = ref.watch(todaysTotalExpensesProvider);
 
     return Scaffold(
@@ -22,10 +30,14 @@ class ExpensesScreen extends ConsumerWidget {
         leading: const AppRouteLeading(hasDrawer: true),
         actions: [
           IconButton(
-            icon: const Icon(Icons.filter_list),
-            onPressed: () {
-              // TODO: Add filter functionality
-            },
+            tooltip: 'Filter expenses',
+            // A small dot while any filter is narrowing the list.
+            icon: Badge(
+              isLabelVisible: filter.isActive,
+              smallSize: 8,
+              child: const Icon(Icons.filter_list),
+            ),
+            onPressed: () => showExpenseFilterSheet(context),
           ),
         ],
       ),
@@ -110,22 +122,7 @@ class ExpensesScreen extends ConsumerWidget {
             ),
           ),
 
-          // Section header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                Text(
-                  'Recent Expenses',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: AppTheme.secondaryText,
-                    fontSize: 13,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          const _ExpenseListHeader(),
 
           // Expenses list
           Expanded(
@@ -151,6 +148,33 @@ class ExpensesScreen extends ConsumerWidget {
                 ),
               ),
               data: (expenses) {
+                if (expenses.isEmpty && filter.isActive && totalCount > 0) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.filter_alt_off_outlined,
+                          size: 64,
+                          color: AppTheme.secondaryText.withValues(alpha: 0.5),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'No expenses match these filters',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: () =>
+                              ref.read(expenseFilterProvider.notifier).state =
+                                  const ExpenseFilter(),
+                          child: const Text('Clear filters'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
                 if (expenses.isEmpty) {
                   return Center(
                     child: Column(
@@ -213,39 +237,12 @@ class ExpenseCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dateFormat = DateFormat('MMM dd, hh:mm a');
-    final isToday = DateTime.now().difference(expense.date).inHours < 24;
-
-    // Category icon mapping
-    IconData getCategoryIcon(String category) {
-      switch (category.toLowerCase()) {
-        case 'rent':
-          return Icons.home_outlined;
-        case 'fuel':
-          return Icons.gas_meter_sharp;
-        case 'transport':
-          return Icons.local_gas_station_outlined;
-        case 'supplies':
-        case 'inventory':
-          return Icons.inventory_2_outlined;
-        case 'salary':
-        case 'salaries':
-        case 'wages':
-          return Icons.people_outline;
-        case 'utilities':
-        case 'electricity':
-          return Icons.bolt_outlined;
-        case 'water':
-          return Icons.water_drop_outlined;
-        case 'maintenance':
-        case 'repairs':
-          return Icons.build_outlined;
-        case 'marketing':
-        case 'advertising':
-          return Icons.campaign_outlined;
-        default:
-          return Icons.receipt_long_outlined;
-      }
-    }
+    // "Today" means the calendar day, like the dashboard, not "within the
+    // last 24 hours" (which called yesterday evening's expenses TODAY).
+    final (todayStart, tomorrowStart) = ref.watch(todayRangeProvider);
+    final isToday =
+        !expense.date.isBefore(todayStart) &&
+        expense.date.isBefore(tomorrowStart);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -265,9 +262,7 @@ class ExpenseCard extends ConsumerWidget {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            onTap: () {
-              // TODO: Show expense details
-            },
+            onTap: () => showExpenseDetailsSheet(context, expense: expense),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -281,7 +276,7 @@ class ExpenseCard extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      getCategoryIcon(expense.category),
+                      expenseCategoryIcon(expense.category),
                       color: AppTheme.coral,
                       size: 24,
                     ),
@@ -390,62 +385,90 @@ class ExpenseCard extends ConsumerWidget {
                     icon: const Icon(Icons.delete_outline),
                     color: AppTheme.coral,
                     iconSize: 20,
-                    onPressed: () async {
-                      final confirmed = await showDialog<bool>(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          title: Text(
-                            'Delete Expense',
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          content: Text(
-                            'Are you sure you want to delete this ${expense.category} expense?',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                          actions: [
-                            OutlinedButton(
-                              onPressed: () => Navigator.pop(context, false),
-                              child: const Text('Cancel'),
-                            ),
-                            ElevatedButton(
-                              onPressed: () => Navigator.pop(context, true),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppTheme.coral,
-                              ),
-                              child: const Text('Delete'),
-                            ),
-                          ],
-                        ),
-                      );
-
-                      if (confirmed == true) {
-                        final actions = ref.read(expenseActionsProvider);
-                        await actions.deleteExpense(expense.id);
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                '${expense.category} expense deleted',
-                              ),
-                              backgroundColor: AppTheme.coral,
-                              behavior: SnackBarBehavior.floating,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          );
-                        }
-                      }
-                    },
+                    onPressed: () => confirmAndDeleteExpense(context, ref, expense),
                   ),
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "Recent Expenses" normally; while a filter is on, a live summary ("Showing
+/// 3 of 12 · ₦45,000") plus one removable chip per active filter.
+class _ExpenseListHeader extends ConsumerWidget {
+  const _ExpenseListHeader();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filter = ref.watch(expenseFilterProvider);
+    final notifier = ref.read(expenseFilterProvider.notifier);
+    final shown =
+        ref.watch(filteredExpensesProvider).valueOrNull ?? const <Expense>[];
+    final totalCount =
+        ref.watch(expensesStreamProvider).valueOrNull?.length ?? 0;
+    final labelStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
+      color: AppTheme.secondaryText,
+      fontSize: 13,
+      letterSpacing: 0.5,
+    );
+
+    if (!filter.isActive) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text('Recent Expenses', style: labelStyle),
+        ),
+      );
+    }
+
+    // Summed in whole kobo, so the total is exact.
+    final total = Money.fromKobo(Money.sumToKobo(shown.map((e) => e.amount)));
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Showing ${shown.length} of $totalCount · ${total.toNaira}',
+                  style: labelStyle,
+                ),
+              ),
+              TextButton(
+                onPressed: () => notifier.state = const ExpenseFilter(),
+                child: const Text('Clear'),
+              ),
+            ],
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              if (filter.dateFilter != ExpenseDateFilter.allTime)
+                InputChip(
+                  label: Text(filter.dateFilter.label),
+                  onDeleted: () => notifier.state = filter.copyWith(
+                    dateFilter: ExpenseDateFilter.allTime,
+                  ),
+                ),
+              for (final category in filter.categories.toList()..sort())
+                InputChip(
+                  label: Text(category),
+                  onDeleted: () => notifier.state = filter.copyWith(
+                    categories: {...filter.categories}..remove(category),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
