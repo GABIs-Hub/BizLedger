@@ -2,9 +2,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/core/navigation/shell_navigation.dart';
+import 'package:bizledger/core/providers/settings_provider.dart';
 import 'package:bizledger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:bizledger/features/profile/screens/profile_screen.dart';
 import 'package:bizledger/features/sales/screens/sales_screen.dart';
+import 'package:bizledger/features/tour/widgets/app_tour_dialog.dart';
 import 'package:bizledger/shared/providers/navigation_provider.dart';
 import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:bizledger/shared/widgets/app_drawer.dart';
@@ -18,7 +20,7 @@ import 'package:bizledger/shared/widgets/app_drawer.dart';
 ///
 /// [tabRoots] exists so tests can substitute lightweight stand-ins for the
 /// real screens (which need a database). Production code uses the default.
-class MainShell extends ConsumerWidget {
+class MainShell extends ConsumerStatefulWidget {
   const MainShell({
     super.key,
     this.tabRoots = const <Widget>[
@@ -26,14 +28,48 @@ class MainShell extends ConsumerWidget {
       DashboardScreen(), // Index 1
       ProfileScreen(), // Index 2
     ],
+    this.showTour = true,
   });
 
   final List<Widget> tabRoots;
 
+  /// Whether to show the first-run tour when the owner has not seen it yet.
+  /// Tests turn this off; the app never does.
+  final bool showTour;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends ConsumerState<MainShell> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.showTour) {
+      // A dialog cannot be shown while the widget tree is still being built,
+      // so wait for the first frame.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _showTourOnFirstLaunch(),
+      );
+    }
+  }
+
+  /// This is the ONE place that decides when the tour appears: the first
+  /// time the shell is on screen after setup. When login arrives, "after
+  /// login" is still this same moment, so only this method needs to move.
+  Future<void> _showTourOnFirstLaunch() async {
+    if (!mounted || ref.read(appTourSeenProvider)) return;
+    await showAppTour(context);
+    // Skip, Get started and the Android back button all end up here: however
+    // it was closed, the owner has now seen it.
+    if (!mounted) return;
+    await ref.read(appTourSeenProvider.notifier).markSeen();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     assert(
-      tabRoots.length == shellTabCount,
+      widget.tabRoots.length == shellTabCount,
       'MainShell needs exactly $shellTabCount tab roots.',
     );
 
@@ -54,10 +90,10 @@ class MainShell extends ConsumerWidget {
       body: IndexedStack(
         index: selectedIndex,
         children: [
-          for (var i = 0; i < tabRoots.length; i++)
+          for (var i = 0; i < widget.tabRoots.length; i++)
             _TabNavigator(
               navigatorKey: navigatorKeys[i],
-              root: tabRoots[i],
+              root: widget.tabRoots[i],
               isActive: i == selectedIndex,
               scaffoldKey: scaffoldKey,
             ),

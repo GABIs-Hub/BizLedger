@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +75,9 @@ Widget _app() {
   return const ProviderScope(
     child: MaterialApp(
       home: MainShell(
+        // The first-run tour has its own tests; here it would sit on top of
+        // the screens under test.
+        showTour: false,
         tabRoots: [
           _StubTab('Sales'),
           _StubTab('Dashboard'),

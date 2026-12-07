@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/core/navigation/shell_navigation.dart';
 import 'package:bizledger/core/theme/icon_theme.dart';
+import 'package:bizledger/features/help/screens/help_support_screen.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
 import 'package:bizledger/features/expenses/screens/expenses_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer_header.dart';
@@ -63,17 +64,8 @@ class AppDrawer extends ConsumerWidget {
             _DrawerMenuItem(
               icon: Icons.help_outline,
               title: 'Help & Support',
-              subtitle: 'Get assistance',
-              onTap: () {
-                Navigator.pop(context);
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('Help Center coming soon!'),
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                  ),
-                );
-              },
+              subtitle: 'Tour, FAQs & tips',
+              onTap: () => openSection(const HelpSupportScreen()),
             ),
 
             const SizedBox(height: 16),

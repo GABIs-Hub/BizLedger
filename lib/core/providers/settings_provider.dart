@@ -49,6 +49,23 @@ final creditSalesEnabledProvider =
       return CreditSalesNotifier(ref.watch(settingsServiceProvider));
     });
 
+/// Whether the first-run tour has been shown. The shell reads this once to
+/// decide whether to show it, and marks it seen however the owner closes it.
+class AppTourNotifier extends StateNotifier<bool> {
+  final SettingsService _settingsService;
+
+  AppTourNotifier(this._settingsService) : super(_settingsService.appTourSeen);
+
+  Future<void> markSeen() async {
+    await _settingsService.saveAppTourSeen(true);
+    state = true;
+  }
+}
+
+final appTourSeenProvider = StateNotifierProvider<AppTourNotifier, bool>((ref) {
+  return AppTourNotifier(ref.watch(settingsServiceProvider));
+});
+
 final isOnboardedProvider = Provider<bool>((ref) {
   return ref.watch(settingsServiceProvider).isOnboarded;
 });
