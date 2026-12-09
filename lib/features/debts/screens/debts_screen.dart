@@ -1,3 +1,4 @@
+import 'package:bizledger/shared/widgets/private_amount.dart';
 import 'package:bizledger/features/debts/screens/add_debt_screen.dart';
 import 'package:bizledger/features/debts/screens/debt_detail_screen.dart';
 import 'package:bizledger/features/debts/widgets/record_payment_sheet.dart';
@@ -127,12 +128,15 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              total.toNaira,
-              style: GoogleFonts.spaceGrotesk(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
+            PrivateAmount(
+              sigma: 12,
+              child: Text(
+                total.toNaira,
+                style: GoogleFonts.spaceGrotesk(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -408,23 +412,27 @@ class _DebtCard extends ConsumerWidget {
                     children: [
                       // Unpaid debts show what is STILL OWED; settled debts
                       // show what was paid in total.
-                      Text(
-                        (isPaidList
-                                ? debt.amount
-                                : Money.fromKobo(outstandingKobo))
-                            .toNaira,
-                        style: GoogleFonts.spaceGrotesk(
-                          color: isPaidList ? Colors.green : AppTheme.coral,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                      PrivateAmount(
+                        child: Text(
+                          (isPaidList
+                                  ? debt.amount
+                                  : Money.fromKobo(outstandingKobo))
+                              .toNaira,
+                          style: GoogleFonts.spaceGrotesk(
+                            color: isPaidList ? Colors.green : AppTheme.coral,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       if (isPartPaid)
-                        Text(
-                          'of ${debt.amount.toNaira}',
-                          style: GoogleFonts.spaceGrotesk(
-                            color: Colors.grey,
-                            fontSize: 11,
+                        PrivateAmount(
+                          child: Text(
+                            'of ${debt.amount.toNaira}',
+                            style: GoogleFonts.spaceGrotesk(
+                              color: Colors.grey,
+                              fontSize: 11,
+                            ),
                           ),
                         ),
                     ],
@@ -443,11 +451,13 @@ class _DebtCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  '${Money.fromKobo(paidKobo).toNaira} paid so far',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: AppTheme.primaryTeal,
-                    fontSize: 11,
+                PrivateAmount(
+                  child: Text(
+                    '${Money.fromKobo(paidKobo).toNaira} paid so far',
+                    style: GoogleFonts.spaceGrotesk(
+                      color: AppTheme.primaryTeal,
+                      fontSize: 11,
+                    ),
                   ),
                 ),
               ],

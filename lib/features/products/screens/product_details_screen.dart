@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:bizledger/shared/widgets/private_amount.dart';
 import 'package:bizledger/core/utils/number_input.dart';
 import 'package:bizledger/core/utils/thousands_input_formatter.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
@@ -111,6 +112,7 @@ class _ProductDetailsBody extends ConsumerWidget {
                 _DetailRow(
                   label: 'Cost price',
                   value: product.costPrice?.toNaira ?? 'Not recorded',
+                  isPrivate: true,
                 ),
                 _DetailRow(
                   label: 'Selling price',
@@ -120,6 +122,7 @@ class _ProductDetailsBody extends ConsumerWidget {
                   _DetailRow(
                     label: 'Unit gross profit',
                     value: (product.sellingPrice - product.costPrice!).toNaira,
+                    isPrivate: true,
                   ),
               ],
             ),
@@ -374,10 +377,10 @@ class _StockAdjustmentSheetState extends ConsumerState<_StockAdjustmentSheet> {
             onPressed: _isSaving ? null : _save,
             child: _isSaving
                 ? const SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Text('Save adjustment'),
           ),
         ],
@@ -420,7 +423,15 @@ class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _DetailRow({required this.label, required this.value});
+  /// True for figures privacy mode should blur (cost price and margin; the
+  /// selling price is public, so it stays readable).
+  final bool isPrivate;
+
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    this.isPrivate = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -432,11 +443,19 @@ class _DetailRow extends StatelessWidget {
           Text(label),
           const SizedBox(width: 16),
           Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
+            child: isPrivate
+                ? PrivateAmount(
+                    child: Text(
+                      value,
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  )
+                : Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
           ),
         ],
       ),

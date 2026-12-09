@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:bizledger/shared/widgets/private_amount.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/reports/widgets/report_range_selector.dart';
 import 'package:bizledger/features/reports/widgets/report_kpi_row.dart';
@@ -34,11 +35,11 @@ class ReportsScreen extends StatelessWidget {
           SizedBox(height: 24),
           ReportSectionTitle('Revenue Trend'),
           SizedBox(height: 12),
-          RevenueTrendChart(),
+          PrivateAmount(sigma: 10, child: RevenueTrendChart()),
           SizedBox(height: 24),
           ReportSectionTitle('Revenue vs Expenses'),
           SizedBox(height: 12),
-          RevenueVsExpensesChart(),
+          PrivateAmount(sigma: 10, child: RevenueVsExpensesChart()),
           SizedBox(height: 24),
           ReportSectionTitle('Top-Selling Products'),
           SizedBox(height: 12),
@@ -46,7 +47,7 @@ class ReportsScreen extends StatelessWidget {
           SizedBox(height: 24),
           ReportSectionTitle('Expense Breakdown'),
           SizedBox(height: 12),
-          ExpenseBreakdownChart(),
+          PrivateAmount(sigma: 10, child: ExpenseBreakdownChart()),
           SizedBox(height: 24),
         ],
       ),

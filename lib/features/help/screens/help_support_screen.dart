@@ -1,6 +1,10 @@
 // lib/features/help/screens/help_support_screen.dart
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
+import 'package:bizledger/features/help/models/support_contact.dart';
+import 'package:bizledger/features/help/providers/email_launcher_provider.dart';
 import 'package:bizledger/features/tour/widgets/app_tour_dialog.dart';
 import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
@@ -54,6 +58,13 @@ const List<_Faq> _faqs = [
         'category.',
   ),
   _Faq(
+    'How do I hide my amounts?',
+    'Tap the eye icon at the top of the Dashboard, or switch on Profile → '
+        'Privacy → Hide amounts. Money totals and records are then blurred on '
+        'the Dashboard, Sales, Expenses, Debts and Reports. Prices you need '
+        'to make a sale stay visible.',
+  ),
+  _Faq(
     'How do I change my business name?',
     'Open the Profile tab and tap the edit icon in the header.',
   ),
@@ -64,15 +75,48 @@ const List<_Faq> _faqs = [
   ),
 ];
 
-/// Replay the tour, answers to common questions, and a short About.
-///
-/// Contact and Feedback are not here yet: they need a support address (and a
-/// way to open mail or WhatsApp) to be decided first.
-class HelpSupportScreen extends StatelessWidget {
+/// Replay the tour, answers to common questions, ways to reach us, and a
+/// short About.
+class HelpSupportScreen extends ConsumerWidget {
   const HelpSupportScreen({super.key});
 
+  /// Opens [uri] in the owner's mail app. If there is no mail app, or it
+  /// can't be opened, copy the address instead so the owner is never stuck.
+  Future<void> _compose(BuildContext context, WidgetRef ref, Uri uri) async {
+    // Taken before awaiting, while this screen is certainly still mounted.
+    final messenger = ScaffoldMessenger.of(context);
+    final opened = await ref.read(emailLauncherProvider)(uri);
+    if (opened) return;
+
+    await Clipboard.setData(const ClipboardData(text: SupportContact.email));
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No email app found. ${SupportContact.email} was copied, so you '
+            'can paste it into your email app.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  Future<void> _copyAddress(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(const ClipboardData(text: SupportContact.email));
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Email address copied'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -129,6 +173,46 @@ class HelpSupportScreen extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 16),
+          Text(
+            'Contact us',
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(
+                    Icons.mail_outline,
+                    color: AppTheme.primaryTeal,
+                  ),
+                  title: const Text('Email support'),
+                  subtitle: const Text(SupportContact.email),
+                  trailing: IconButton(
+                    tooltip: 'Copy email address',
+                    icon: const Icon(Icons.copy_outlined),
+                    onPressed: () => _copyAddress(context),
+                  ),
+                  onTap: () => _compose(context, ref, SupportContact.supportUri()),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(
+                    Icons.rate_review_outlined,
+                    color: AppTheme.primaryTeal,
+                  ),
+                  title: const Text('Send feedback'),
+                  subtitle: const Text('Tell us what to improve'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () =>
+                      _compose(context, ref, SupportContact.feedbackUri()),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
           Text(
             'About',
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),

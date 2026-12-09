@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:bizledger/shared/widgets/private_amount.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/data/local/app_database.dart';
@@ -177,11 +178,14 @@ class _ExpenseDetailsSheet extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Text(
-            expense.amount.toNaira,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppTheme.coral,
+          PrivateAmount(
+            sigma: 10,
+            child: Text(
+              expense.amount.toNaira,
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppTheme.coral,
+              ),
             ),
           ),
           const SizedBox(height: 8),

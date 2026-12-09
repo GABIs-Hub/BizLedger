@@ -49,6 +49,7 @@ const List<TourStep> appTourSteps = [
     highlights: [
       'Today\'s revenue, sales and profit',
       'Unpaid debts and products running low',
+      'Tap the eye to hide amounts from onlookers',
       'Pull down to refresh',
     ],
   ),

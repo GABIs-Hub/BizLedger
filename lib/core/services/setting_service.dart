@@ -6,6 +6,7 @@ class SettingsService {
   static const _darkModeKey = 'dark_mode';
   static const _creditSalesKey = 'credit_sales_enabled';
   static const _appTourSeenKey = 'app_tour_seen';
+  static const _hideAmountsKey = 'hide_amounts';
 
   /// Credit sales are ON until the owner turns them off, so upgrading the
   /// app never makes an existing feature quietly disappear. This is the
@@ -31,6 +32,10 @@ class SettingsService {
   /// once too.
   bool get appTourSeen => _prefs.getBool(_appTourSeenKey) ?? false;
 
+  /// Privacy mode: when true, money totals and records are blurred. Off
+  /// until the owner turns it on, and remembered between launches.
+  bool get hideAmounts => _prefs.getBool(_hideAmountsKey) ?? false;
+
   Future<void> saveBusinessName(String name) async {
     await _prefs.setString(_businessNameKey, name);
   }
@@ -49,5 +54,9 @@ class SettingsService {
 
   Future<void> saveAppTourSeen(bool seen) async {
     await _prefs.setBool(_appTourSeenKey, seen);
+  }
+
+  Future<void> saveHideAmounts(bool hidden) async {
+    await _prefs.setBool(_hideAmountsKey, hidden);
   }
 }

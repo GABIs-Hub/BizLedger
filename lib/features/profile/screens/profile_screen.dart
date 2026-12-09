@@ -11,6 +11,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final businessName = ref.watch(businessNameProvider);
     final creditSalesEnabled = ref.watch(creditSalesEnabledProvider);
+    final amountsHidden = ref.watch(privacyModeProvider);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -122,6 +123,22 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => ref
                 .read(creditSalesEnabledProvider.notifier)
                 .setEnabled(!creditSalesEnabled),
+          ),
+
+          const SizedBox(height: 24),
+          const _SectionLabel(title: 'Privacy'),
+          _ProfileTile(
+            icon: Icons.visibility_off_outlined,
+            title: 'Hide amounts',
+            subtitle: amountsHidden
+                ? 'On: money totals and records are blurred'
+                : 'Off: blur totals when others can see your screen',
+            trailing: Switch(
+              value: amountsHidden,
+              onChanged: (value) =>
+                  ref.read(privacyModeProvider.notifier).setHidden(value),
+            ),
+            onTap: () => ref.read(privacyModeProvider.notifier).toggle(),
           ),
 
           const SizedBox(height: 24),

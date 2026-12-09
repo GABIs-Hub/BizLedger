@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:bizledger/shared/widgets/private_amount.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/providers/settings_provider.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
@@ -52,6 +53,7 @@ class DashboardScreen extends ConsumerWidget {
               // Explicit: Flutter only adds a menu button automatically when
               // THIS screen's Scaffold has a drawer, and the shell owns it now.
               leading: const AppRouteLeading(hasDrawer: true),
+              actions: const [PrivacyToggleButton()],
               flexibleSpace: FlexibleSpaceBar(
                 // Leave room for the drawer button when the app bar
                 // collapses. The title remains left-aligned while keeping
@@ -113,6 +115,7 @@ class DashboardScreen extends ConsumerWidget {
                           color: AppTheme.primaryTeal,
                           value: ref.watch(todaysRevenueProvider),
                           formatter: (v) => v.toNaira,
+                          isPrivate: true,
                         ),
                         _StatCard<int>(
                           label: "Today's Sales",
@@ -127,6 +130,7 @@ class DashboardScreen extends ConsumerWidget {
                           color: AppTheme.darkTeal,
                           value: ref.watch(todaysProfitProvider),
                           formatter: (v) => v.toNaira,
+                          isPrivate: true,
                         ),
                         _StatCard<double>(
                           label: 'Outstanding Debt',
@@ -134,6 +138,7 @@ class DashboardScreen extends ConsumerWidget {
                           color: AppTheme.gold,
                           value: ref.watch(totalOutstandingDebtProvider),
                           formatter: (v) => v.toNaira,
+                          isPrivate: true,
                         ),
                       ],
                     ),
@@ -236,12 +241,17 @@ class _StatCard<T> extends StatelessWidget {
   final AsyncValue<T> value;
   final String Function(T) formatter;
 
+  /// True for the cards that show money, which privacy mode blurs. The
+  /// sales COUNT is a tally, not money, so it stays readable.
+  final bool isPrivate;
+
   const _StatCard({
     required this.label,
     required this.icon,
     required this.color,
     required this.value,
     required this.formatter,
+    this.isPrivate = false,
   });
 
   @override
@@ -282,14 +292,19 @@ class _StatCard<T> extends StatelessWidget {
               color: AppTheme.coral,
               size: 20,
             ),
-            data: (v) => Text(
-              formatter(v),
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            data: (v) {
+              final figure = Text(
+                formatter(v),
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              );
+              return isPrivate
+                  ? PrivateAmount(sigma: 10, child: figure)
+                  : figure;
+            },
           ),
           const SizedBox(height: 4),
           Text(
@@ -414,11 +429,13 @@ class _RecentSaleTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  sale.total.toNaira,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                PrivateAmount(
+                  child: Text(
+                    sale.total.toNaira,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                  ),
                 ),
                 Text(
                   dateFormat.format(sale.date),
@@ -488,11 +505,13 @@ class _RecentDebtTile extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            debt.amount.toNaira,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppTheme.coral,
+          PrivateAmount(
+            child: Text(
+              debt.amount.toNaira,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppTheme.coral,
+              ),
             ),
           ),
         ],

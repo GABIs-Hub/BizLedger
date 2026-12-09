@@ -66,6 +66,29 @@ final appTourSeenProvider = StateNotifierProvider<AppTourNotifier, bool>((ref) {
   return AppTourNotifier(ref.watch(settingsServiceProvider));
 });
 
+/// Privacy mode: whether money totals and records are currently blurred.
+/// Read by `PrivateAmount` (which does the blurring) and changed from the
+/// Dashboard's eye button or the switch on the Profile screen.
+class PrivacyModeNotifier extends StateNotifier<bool> {
+  final SettingsService _settingsService;
+
+  PrivacyModeNotifier(this._settingsService)
+    : super(_settingsService.hideAmounts);
+
+  Future<void> setHidden(bool hidden) async {
+    await _settingsService.saveHideAmounts(hidden);
+    state = hidden;
+  }
+
+  Future<void> toggle() => setHidden(!state);
+}
+
+final privacyModeProvider = StateNotifierProvider<PrivacyModeNotifier, bool>((
+  ref,
+) {
+  return PrivacyModeNotifier(ref.watch(settingsServiceProvider));
+});
+
 final isOnboardedProvider = Provider<bool>((ref) {
   return ref.watch(settingsServiceProvider).isOnboarded;
 });

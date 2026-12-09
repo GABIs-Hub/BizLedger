@@ -1,3 +1,4 @@
+import 'package:bizledger/shared/widgets/private_amount.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/data/local/app_database.dart';
@@ -130,12 +131,14 @@ class _BalanceBanner extends StatelessWidget {
               fontSize: 13,
             ),
           ),
-          Text(
-            debt.amount.toNaira,
-            style: GoogleFonts.spaceGrotesk(
-              color: Colors.white70,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
+          PrivateAmount(
+            child: Text(
+              debt.amount.toNaira,
+              style: GoogleFonts.spaceGrotesk(
+                color: Colors.white70,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -165,12 +168,15 @@ class _BalanceBanner extends StatelessWidget {
             ),
             data: (v) => Row(
               children: [
-                Text(
-                  v.toNaira,
-                  style: GoogleFonts.spaceGrotesk(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
+                PrivateAmount(
+                  sigma: 12,
+                  child: Text(
+                    v.toNaira,
+                    style: GoogleFonts.spaceGrotesk(
+                      color: Colors.white,
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 if (v == 0) ...[
@@ -265,9 +271,11 @@ class _PaymentTile extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  payment.amount.toNaira,
-                  style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.w600),
+                PrivateAmount(
+                  child: Text(
+                    payment.amount.toNaira,
+                    style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.w600),
+                  ),
                 ),
                 Text(
                   DateFormat('MMM d, yyyy · hh:mm a').format(payment.date),
