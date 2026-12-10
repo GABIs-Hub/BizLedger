@@ -59,8 +59,7 @@ final outstandingBalanceProvider = Provider.family<AsyncValue<double>, Debt>((
     // Whole-kobo arithmetic so the balance shown here always agrees with
     // the repository's over-payment guard (see Money).
     final paidKobo = Money.sumToKobo(payments.map((p) => p.amount));
-    final outstandingKobo = Money.toKobo(debt.amount) - paidKobo;
-    return outstandingKobo < 0 ? 0.0 : Money.fromKobo(outstandingKobo);
+    return Money.fromKobo(Money.remainingKobo(debt.amount, paidKobo));
   });
 });
 
@@ -159,8 +158,7 @@ final totalUnpaidAmountProvider = Provider<AsyncValue<double>>((ref) {
         (payment) => payment.amount,
       ),
     );
-    final outstandingKobo = Money.toKobo(debt.amount) - paidKobo;
-    totalOutstandingKobo += outstandingKobo > 0 ? outstandingKobo : 0;
+    totalOutstandingKobo += Money.remainingKobo(debt.amount, paidKobo);
   }
 
   return AsyncValue.data(Money.fromKobo(totalOutstandingKobo));

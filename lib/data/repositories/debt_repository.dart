@@ -52,11 +52,11 @@ class DebtRepository {
       paidKoboByDebt[payment.debtId] =
           (paidKoboByDebt[payment.debtId] ?? 0) + Money.toKobo(payment.amount);
     }
-    final totalKobo = debts.fold<int>(0, (sum, debt) {
-      final outstandingKobo =
-          Money.toKobo(debt.amount) - (paidKoboByDebt[debt.id] ?? 0);
-      return sum + (outstandingKobo > 0 ? outstandingKobo : 0);
-    });
+    final totalKobo = debts.fold<int>(
+      0,
+      (sum, debt) =>
+          sum + Money.remainingKobo(debt.amount, paidKoboByDebt[debt.id] ?? 0),
+    );
     return Money.fromKobo(totalKobo);
   }
 

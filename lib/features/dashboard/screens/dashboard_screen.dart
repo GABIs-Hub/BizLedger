@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:bizledger/shared/widgets/private_amount.dart';
@@ -9,6 +9,7 @@ import 'package:bizledger/shared/widgets/app_route_leading.dart';
 import 'package:bizledger/shared/providers/navigation_provider.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/dashboard/providers/dashboard_providers.dart';
+import 'package:bizledger/features/dashboard/widgets/recent_debt_tile.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
 import 'package:bizledger/core/providers/today_provider.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
@@ -212,7 +213,7 @@ class DashboardScreen extends ConsumerWidget {
                               ? _EmptyRow(text: 'No outstanding debts 🎉')
                               : Column(
                                   children: debts
-                                      .map((d) => _RecentDebtTile(debt: d))
+                                      .map((d) => RecentDebtTile(debt: d))
                                       .toList(),
                                 ),
                         );
@@ -444,74 +445,6 @@ class _RecentSaleTile extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RecentDebtTile extends StatelessWidget {
-  final Debt debt;
-  const _RecentDebtTile({required this.debt});
-
-  @override
-  Widget build(BuildContext context) {
-    final dateFormat = DateFormat('MMM dd, yyyy');
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primaryText.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: AppTheme.softTeal,
-            child: Text(
-              debt.customerName[0].toUpperCase(),
-              style: const TextStyle(
-                color: AppTheme.primaryTeal,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  debt.customerName,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                Text(
-                  'Added ${dateFormat.format(debt.dateCreated)}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppTheme.secondaryText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          PrivateAmount(
-            child: Text(
-              debt.amount.toNaira,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppTheme.coral,
-              ),
             ),
           ),
         ],

@@ -36,6 +36,19 @@ abstract final class Money {
   /// Converts whole kobo back to a naira `double` for storage or display.
   static double fromKobo(int kobo) => kobo / _koboPerNaira;
 
+  /// What is still owed on a debt: [owed] minus [paidKobo], in whole kobo,
+  /// and never below zero.
+  ///
+  /// THE rule for "remaining balance". Every screen and total that shows
+  /// what a customer still owes must call this, instead of repeating the
+  /// subtraction. A screen that forgets the subtraction shows the original
+  /// amount as if nothing had been paid, which is exactly what the Falcon
+  /// report's F-01 found on the Dashboard.
+  static int remainingKobo(double owed, int paidKobo) {
+    final remaining = toKobo(owed) - paidKobo;
+    return remaining < 0 ? 0 : remaining;
+  }
+
   /// Sums naira amounts exactly by adding them as whole kobo.
   static int sumToKobo(Iterable<double> amounts) {
     return amounts.fold<int>(0, (sum, amount) => sum + toKobo(amount));

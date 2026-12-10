@@ -6,7 +6,7 @@ import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/utils/money.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -329,7 +329,7 @@ class _DebtCard extends ConsumerWidget {
     // it is still loading we read it as nothing paid yet.
     final paidKobo = ref.watch(paidKoboByDebtProvider).valueOrNull?[debt.id] ?? 0;
     final owedKobo = Money.toKobo(debt.amount);
-    final outstandingKobo = owedKobo - paidKobo < 0 ? 0 : owedKobo - paidKobo;
+    final outstandingKobo = Money.remainingKobo(debt.amount, paidKobo);
     final isPartPaid = !isPaidList && paidKobo > 0 && owedKobo > 0;
 
     return Dismissible(
