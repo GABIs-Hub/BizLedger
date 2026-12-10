@@ -1,5 +1,5 @@
 // lib/features/reports/widgets/top_products_list.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/reports/providers/report_providers.dart';

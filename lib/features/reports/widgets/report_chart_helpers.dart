@@ -1,5 +1,5 @@
 // lib/features/reports/widgets/report_chart_helpers.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 
 /// A plain section heading, reused above every chart on the Reports

@@ -1,20 +1,20 @@
 /// Centralizes "today, as a half-open [start, end) range" — start of
-/// today at midnight through start of tomorrow. A few repositories
-/// already hand-roll this inline (SaleRepository.watchTodaysSales, for
-/// one); this exists so new code doesn't have to repeat that
-/// three-line dance every time it needs "just today."
+/// today at midnight through start of tomorrow.
+///
+/// Providers should not call this directly for "the current day": they
+/// should watch `todayRangeProvider`, which re-runs this at midnight and
+/// when the app returns to the foreground, so the range never goes stale.
 class DateRangeUtils {
   DateRangeUtils._();
 
-  static (DateTime, DateTime) today() {
-    final now = DateTime.now();
-    final start = DateTime(now.year, now.month, now.day);
-    final end = start.add(const Duration(days: 1));
+  /// [now] defaults to the real clock. Passing it makes the result
+  /// deterministic (tests) and lets a caller reuse one reading of the clock.
+  static (DateTime, DateTime) today({DateTime? now}) {
+    final current = now ?? DateTime.now();
+    final start = DateTime(current.year, current.month, current.day);
+    // Built from calendar fields rather than start.add(Duration(days: 1)):
+    // adding 24 hours lands an hour off on a daylight-saving change day.
+    final end = DateTime(current.year, current.month, current.day + 1);
     return (start, end);
-  }
-
-  static (DateTime, DateTime) calendarDay(DateTime date) {
-    final start = DateTime(date.year, date.month, date.day);
-    return (start, start.add(const Duration(days: 1)));
   }
 }

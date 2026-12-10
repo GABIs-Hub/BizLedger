@@ -4,7 +4,7 @@ import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/features/expenses/providers/expense_providers.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
-import '../../../core/utils/date_range.dart';
+import 'package:bizledger/core/providers/today_provider.dart';
 import '../../reports/providers/report_providers.dart';
 
 // ---------------------------------------------------------------------
@@ -37,7 +37,7 @@ final todaysSalesCountProvider = Provider<AsyncValue<int>>((ref) {
 /// Combines two independent FutureProviders by hand, since Riverpod has
 /// no built-in "zip two AsyncValues" helper.
 final todaysProfitProvider = Provider<AsyncValue<double>>((ref) {
-  final (start, end) = DateRangeUtils.today();
+  final (start, end) = ref.watch(todayRangeProvider);
 
   final grossProfitAsync = ref.watch(
     grossProfitForDateRangeProvider((start, end)),

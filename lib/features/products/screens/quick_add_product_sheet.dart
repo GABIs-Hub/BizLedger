@@ -1,8 +1,9 @@
+import 'package:bizledger/core/utils/number_input.dart';
+import 'package:bizledger/core/utils/thousands_input_formatter.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 // import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -57,11 +58,11 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
       final actions = ref.read(productActionsProvider);
       final product = await actions.addProduct(
         name: _nameController.text.trim(),
-        sellingPrice: double.parse(_sellingPriceController.text.trim()),
+        sellingPrice: NumberInput.parseAmount(_sellingPriceController.text.trim()),
         costPrice: _costPriceController.text.trim().isEmpty
             ? null
-            : double.parse(_costPriceController.text.trim()),
-        quantity: int.parse(_quantityController.text.trim()),
+            : NumberInput.parseAmount(_costPriceController.text.trim()),
+        quantity: NumberInput.parseWhole(_quantityController.text.trim()),
         // threshold: 1 is a sane, harmless default — a product created
         // this way hasn't had a real restock policy thought through
         // yet. It just means "warn me once this exact unit runs out,"
@@ -123,7 +124,7 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
                 prefixIcon: Icon(Icons.inventory_2_outlined),
               ),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+              (v == null || v.trim().isEmpty) ? 'Required' : null,
             ),
             const SizedBox(height: 16),
             Row(
@@ -134,17 +135,15 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(
-                        RegExp(r'^\d+\.?\d{0,2}'),
-                      ),
+                    inputFormatters: const [
+                      ThousandsSeparatorInputFormatter(maxDecimals: 2),
                     ],
                     decoration: const InputDecoration(
                       labelText: 'Selling Price (₦)',
                     ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return 'Required';
-                      final p = double.tryParse(v.trim());
+                      final p = NumberInput.tryParseAmount(v.trim());
                       if (p == null || p <= 0) return 'Invalid';
                       return null;
                     },
@@ -157,10 +156,8 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(
-                        RegExp(r'^\d+\.?\d{0,2}'),
-                      ),
+                    inputFormatters: const [
+                      ThousandsSeparatorInputFormatter(maxDecimals: 2),
                     ],
                     decoration: const InputDecoration(
                       labelText: 'Cost (optional)',
@@ -169,7 +166,7 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
                       // Genuinely optional — empty is valid. Only
                       // reject it if something was typed and it's junk.
                       if (v == null || v.trim().isEmpty) return null;
-                      final p = double.tryParse(v.trim());
+                      final p = NumberInput.tryParseAmount(v.trim());
                       if (p == null || p < 0) return 'Invalid';
                       return null;
                     },
@@ -181,14 +178,14 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
             TextFormField(
               controller: _quantityController,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: const [ThousandsSeparatorInputFormatter()],
               decoration: const InputDecoration(
                 labelText: 'Quantity in Stock',
                 prefixIcon: Icon(Icons.numbers),
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Required';
-                final q = int.tryParse(v.trim());
+                final q = NumberInput.tryParseWhole(v.trim());
                 if (q == null || q <= 0) return 'Must be greater than 0';
                 return null;
               },
@@ -204,20 +201,20 @@ class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
                 ),
                 child: _isSaving
                     ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
                     : Text(
-                        'Add & Continue Sale',
-                        style: GoogleFonts.spaceGrotesk(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                  'Add & Continue Sale',
+                  style: GoogleFonts.spaceGrotesk(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
           ],

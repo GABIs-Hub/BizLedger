@@ -1,16 +1,27 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/core/navigation/shell_navigation.dart';
 import 'package:bizledger/core/theme/icon_theme.dart';
+import 'package:bizledger/features/help/screens/help_support_screen.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
 import 'package:bizledger/features/expenses/screens/expenses_screen.dart';
 import 'package:bizledger/shared/widgets/app_drawer_header.dart';
 import 'package:bizledger/features/products/screens/products_screen.dart';
 import 'package:bizledger/features/reports/screens/reports_screen.dart';
 
-class AppDrawer extends StatelessWidget {
+class AppDrawer extends ConsumerWidget {
   const AppDrawer({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Closes the drawer, then shows [screen] inside the current tab so the
+    // bottom bar stays visible. `Navigator.pop(context)` is safe here: this
+    // context sits above the nested navigators, so it dismisses the drawer.
+    void openSection(Widget screen) {
+      Navigator.pop(context);
+      ref.openShellSection(MaterialPageRoute<void>(builder: (_) => screen));
+    }
+
     return Drawer(
       child: Container(
         color: Theme.of(context).colorScheme.surface,
@@ -23,39 +34,21 @@ class AppDrawer extends StatelessWidget {
               title: 'Inventory',
               subtitle: 'Manage products & stock',
               iconColor: BizLedgerIconColors.primary(context),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ProductsScreen()),
-                );
-              },
+              onTap: () => openSection(const ProductsScreen()),
             ),
             _DrawerMenuItem(
               icon: Icons.analytics_outlined,
               title: 'Reports',
               subtitle: 'Sales & profit insights',
               iconColor: BizLedgerIconColors.primary(context),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ReportsScreen()),
-                );
-              },
+              onTap: () => openSection(const ReportsScreen()),
             ),
             _DrawerMenuItem(
               icon: Icons.trending_down,
               title: 'Expenses',
               subtitle: 'Track costs',
               iconColor: BizLedgerIconColors.danger(context),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ExpensesScreen()),
-                );
-              },
+              onTap: () => openSection(const ExpensesScreen()),
             ),
 
             _DrawerMenuItem(
@@ -63,13 +56,7 @@ class AppDrawer extends StatelessWidget {
               title: 'Customer Debts',
               subtitle: 'Track credit sales',
               iconColor: BizLedgerIconColors.secondary(context),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const DebtsScreen()),
-                );
-              },
+              onTap: () => openSection(const DebtsScreen()),
             ),
 
             const Divider(height: 1),
@@ -77,17 +64,8 @@ class AppDrawer extends StatelessWidget {
             _DrawerMenuItem(
               icon: Icons.help_outline,
               title: 'Help & Support',
-              subtitle: 'Get assistance',
-              onTap: () {
-                Navigator.pop(context);
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('Help Center coming soon!'),
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                  ),
-                );
-              },
+              subtitle: 'Tour, FAQs & tips',
+              onTap: () => openSection(const HelpSupportScreen()),
             ),
 
             const SizedBox(height: 16),

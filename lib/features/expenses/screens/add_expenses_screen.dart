@@ -1,12 +1,18 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/core/utils/number_input.dart';
+import 'package:bizledger/core/utils/thousands_input_formatter.dart';
+import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/expenses/providers/expense_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class AddExpenseScreen extends ConsumerStatefulWidget {
-  const AddExpenseScreen({super.key});
+  const AddExpenseScreen({super.key, this.expense});
+
+  /// When set, the screen edits this expense instead of creating a new one.
+  final Expense? expense;
 
   @override
   ConsumerState<AddExpenseScreen> createState() => _AddExpenseScreenState();
@@ -40,6 +46,27 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     'Other',
   ];
 
+  bool get _isEditing => widget.expense != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final expense = widget.expense;
+    if (expense != null) {
+      // Setting controller.text directly skips the input formatter, so the
+      // amount is pre-formatted here.
+      _amountController.text = NumberInput.formatAmount(expense.amount);
+      _descriptionController.text = expense.description ?? '';
+      // Keep the saved category selectable even if it isn't one of the
+      // standard choices (older data may use a different name).
+      if (!_categories.contains(expense.category)) {
+        _categories.insert(0, expense.category);
+      }
+      _selectedCategory = expense.category;
+      _paymentMethod = expense.paymentMethod;
+    }
+  }
+
   @override
   void dispose() {
     _amountController.dispose();
@@ -59,14 +86,31 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     try {
       final actions = ref.read(expenseActionsProvider);
 
-      await actions.addExpense(
-        amount: double.parse(_amountController.text),
-        category: _selectedCategory,
-        description: _descriptionController.text.trim().isEmpty
-            ? null
-            : _descriptionController.text.trim(),
-        paymentMethod: _paymentMethod,
-      );
+      final amount = NumberInput.parseAmount(_amountController.text);
+      final description = _descriptionController.text.trim().isEmpty
+          ? null
+          : _descriptionController.text.trim();
+      final existing = widget.expense;
+
+      if (existing == null) {
+        await actions.addExpense(
+          amount: amount,
+          category: _selectedCategory,
+          description: description,
+          paymentMethod: _paymentMethod,
+        );
+      } else {
+        // The date (and sync fields) are deliberately left as they were: the
+        // expense happened when it happened, editing doesn't move it.
+        await actions.updateExpense(
+          existing.copyWith(
+            amount: amount,
+            category: _selectedCategory,
+            description: Value(description),
+            paymentMethod: Value(_paymentMethod),
+          ),
+        );
+      }
 
       if (mounted) {
         Navigator.pop(context);
@@ -76,7 +120,11 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               children: [
                 const Icon(Icons.check_circle, color: Colors.white),
                 const SizedBox(width: 12),
-                Text('$_selectedCategory expense added!'),
+                Text(
+                  _isEditing
+                      ? '$_selectedCategory expense updated!'
+                      : '$_selectedCategory expense added!',
+                ),
               ],
             ),
             backgroundColor: AppTheme.coral,
@@ -121,7 +169,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add Expense'),
+        title: Text(_isEditing ? 'Edit Expense' : 'Add Expense'),
         backgroundColor: AppTheme.coral,
         leading: const AppRouteLeading(),
       ),
@@ -163,17 +211,17 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+              inputFormatters: const [
+                ThousandsSeparatorInputFormatter(maxDecimals: 2),
               ],
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Please enter amount';
                 }
-                if (double.tryParse(value) == null) {
+                if (NumberInput.tryParseAmount(value) == null) {
                   return 'Please enter a valid number';
                 }
-                if (double.parse(value) <= 0) {
+                if (NumberInput.parseAmount(value) <= 0) {
                   return 'Amount must be greater than 0';
                 }
                 return null;
@@ -273,10 +321,14 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                     : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.add_circle_outline),
+                          Icon(
+                            _isEditing
+                                ? Icons.check_circle_outline
+                                : Icons.add_circle_outline,
+                          ),
                           const SizedBox(width: 8),
                           Text(
-                            'Add Expense',
+                            _isEditing ? 'Save Changes' : 'Add Expense',
                             style: Theme.of(context).textTheme.bodyLarge
                                 ?.copyWith(
                                   color: Colors.white,

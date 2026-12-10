@@ -4460,7 +4460,7 @@ class $$ProductsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ProductsTable, Product>(table),
                   $$ProductsTableReferences(db, table, e),
                 ),
               )
@@ -4475,10 +4475,11 @@ class $$ProductsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (stockAdjustmentsRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       Product,
                       $ProductsTable,
-                      StockAdjustment
+                      StockAdjustment,
+                      $StockAdjustmentsTable
                     >(
                       currentTable: table,
                       referencedTable: $$ProductsTableReferences
@@ -4488,8 +4489,8 @@ class $$ProductsTableTableManager
                         table,
                         p0,
                       ).stockAdjustmentsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.productId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'product_id',
                       typedResults: items,
                     ),
                 ];
@@ -4798,8 +4799,10 @@ class $$SalesTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$SalesTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$SalesTable, Sale>(table),
+                  $$SalesTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback: ({saleItemsRefs = false}) {
@@ -4810,14 +4813,19 @@ class $$SalesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (saleItemsRefs)
-                    await $_getPrefetchedData<Sale, $SalesTable, SaleItem>(
+                    await $_getPrefetchedDataByColumns<
+                      Sale,
+                      $SalesTable,
+                      SaleItem,
+                      $SaleItemsTable
+                    >(
                       currentTable: table,
                       referencedTable: $$SalesTableReferences
                           ._saleItemsRefsTable(db),
                       managerFromTypedResult: (p0) =>
                           $$SalesTableReferences(db, table, p0).saleItemsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.saleId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'sale_id',
                       typedResults: items,
                     ),
                 ];
@@ -5131,7 +5139,7 @@ class $$SaleItemsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$SaleItemsTable, SaleItem>(table),
                   $$SaleItemsTableReferences(db, table, e),
                 ),
               )
@@ -5425,7 +5433,16 @@ class $$ExpensesTableTableManager
                 supabaseId: supabaseId,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ExpensesTable, Expense>(table),
+                  BaseReferences<_$AppDatabase, $ExpensesTable, Expense>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5702,7 +5719,7 @@ class $$StockAdjustmentsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$StockAdjustmentsTable, StockAdjustment>(table),
                   $$StockAdjustmentsTableReferences(db, table, e),
                 ),
               )
@@ -6071,8 +6088,10 @@ class $$DebtsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$DebtsTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$DebtsTable, Debt>(table),
+                  $$DebtsTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback: ({debtPaymentsRefs = false}) {
@@ -6083,7 +6102,12 @@ class $$DebtsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (debtPaymentsRefs)
-                    await $_getPrefetchedData<Debt, $DebtsTable, DebtPayment>(
+                    await $_getPrefetchedDataByColumns<
+                      Debt,
+                      $DebtsTable,
+                      DebtPayment,
+                      $DebtPaymentsTable
+                    >(
                       currentTable: table,
                       referencedTable: $$DebtsTableReferences
                           ._debtPaymentsRefsTable(db),
@@ -6092,8 +6116,8 @@ class $$DebtsTableTableManager
                         table,
                         p0,
                       ).debtPaymentsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.debtId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'debt_id',
                       typedResults: items,
                     ),
                 ];
@@ -6365,7 +6389,7 @@ class $$DebtPaymentsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$DebtPaymentsTable, DebtPayment>(table),
                   $$DebtPaymentsTableReferences(db, table, e),
                 ),
               )
@@ -6611,7 +6635,18 @@ class $$BusinessProfileTableTableManager
                 businessType: businessType,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$BusinessProfileTable, BusinessProfileData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $BusinessProfileTable,
+                    BusinessProfileData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6837,7 +6872,16 @@ class $$SettingsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SettingsTable, Setting>(table),
+                  BaseReferences<_$AppDatabase, $SettingsTable, Setting>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

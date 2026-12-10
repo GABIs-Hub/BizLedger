@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:bizledger/shared/widgets/private_amount.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
-import 'package:bizledger/shared/widgets/app_drawer.dart';
 import 'package:bizledger/features/sales/screens/new_sale_screen.dart';
-import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
@@ -47,8 +46,6 @@ class SalesScreen extends ConsumerWidget {
           ),
         ],
       ),
-      drawer: const AppDrawer(),
-      bottomNavigationBar: const AppBottomNavBar(),
       body: Column(
         children: [
           // Today's total card
@@ -116,13 +113,16 @@ class SalesScreen extends ConsumerWidget {
                       context,
                     ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
                   ),
-                  data: (total) => Text(
-                    total.toNaira,
-                    style: const TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: -1,
+                  data: (total) => PrivateAmount(
+                    sigma: 12,
+                    child: Text(
+                      total.toNaira,
+                      style: const TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: -1,
+                      ),
                     ),
                   ),
                 ),
@@ -273,11 +273,13 @@ class SaleCard extends ConsumerWidget {
               size: 24,
             ),
           ),
-          title: Text(
-            sale.total.toNaira,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppTheme.primaryText,
+          title: PrivateAmount(
+            child: Text(
+              sale.total.toNaira,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppTheme.primaryText,
+              ),
             ),
           ),
           subtitle: Column(
@@ -433,11 +435,13 @@ class SaleCard extends ConsumerWidget {
                     color: AppTheme.primaryText,
                   ),
                 ),
-                Text(
-                  sale.total.toNaira,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryTeal,
+                PrivateAmount(
+                  child: Text(
+                    sale.total.toNaira,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryTeal,
+                    ),
                   ),
                 ),
               ],

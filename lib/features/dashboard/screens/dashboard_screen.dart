@@ -1,16 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:bizledger/shared/widgets/private_amount.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/providers/settings_provider.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
-import 'package:bizledger/shared/widgets/app_drawer.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 import 'package:bizledger/shared/providers/navigation_provider.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/features/dashboard/providers/dashboard_providers.dart';
+import 'package:bizledger/features/dashboard/widgets/recent_debt_tile.dart';
 import 'package:bizledger/features/debts/screens/debts_screen.dart';
-import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
-import 'package:bizledger/core/utils/date_range.dart';
+import 'package:bizledger/core/providers/today_provider.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
 import 'package:bizledger/features/debts/providers/debt_provider.dart';
@@ -26,8 +27,6 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      drawer: const AppDrawer(),
-      bottomNavigationBar: const AppBottomNavBar(),
       body: RefreshIndicator(
         color: AppTheme.primaryTeal,
         onRefresh: () async {
@@ -36,12 +35,13 @@ class DashboardScreen extends ConsumerWidget {
           // depend on this (the streams already push updates on their
           // own) — this exists purely so the pull gesture visibly "does
           // something" for users who expect that affordance.
+          // Re-reads the clock first: if the day changed while the app was
+          // open, every "today" provider below moves to the new day.
+          ref.invalidate(todayRangeProvider);
           ref.invalidate(todaysSalesProvider);
           ref.invalidate(todaysExpensesProvider);
           ref.invalidate(unpaidDebtsProvider);
           ref.invalidate(lowStockProductsProvider);
-          final (_, _) = DateRangeUtils.today();
-          // ref.invalidate(grossProfitForDateRangeProvider((start, end)));
         },
         child: CustomScrollView(
           slivers: [
@@ -51,6 +51,10 @@ class DashboardScreen extends ConsumerWidget {
               expandedHeight: 160,
               pinned: true,
               backgroundColor: AppTheme.primaryTeal,
+              // Explicit: Flutter only adds a menu button automatically when
+              // THIS screen's Scaffold has a drawer, and the shell owns it now.
+              leading: const AppRouteLeading(hasDrawer: true),
+              actions: const [PrivacyToggleButton()],
               flexibleSpace: FlexibleSpaceBar(
                 // Leave room for the drawer button when the app bar
                 // collapses. The title remains left-aligned while keeping
@@ -112,6 +116,7 @@ class DashboardScreen extends ConsumerWidget {
                           color: AppTheme.primaryTeal,
                           value: ref.watch(todaysRevenueProvider),
                           formatter: (v) => v.toNaira,
+                          isPrivate: true,
                         ),
                         _StatCard<int>(
                           label: "Today's Sales",
@@ -126,6 +131,7 @@ class DashboardScreen extends ConsumerWidget {
                           color: AppTheme.darkTeal,
                           value: ref.watch(todaysProfitProvider),
                           formatter: (v) => v.toNaira,
+                          isPrivate: true,
                         ),
                         _StatCard<double>(
                           label: 'Outstanding Debt',
@@ -133,6 +139,7 @@ class DashboardScreen extends ConsumerWidget {
                           color: AppTheme.gold,
                           value: ref.watch(totalOutstandingDebtProvider),
                           formatter: (v) => v.toNaira,
+                          isPrivate: true,
                         ),
                       ],
                     ),
@@ -206,7 +213,7 @@ class DashboardScreen extends ConsumerWidget {
                               ? _EmptyRow(text: 'No outstanding debts 🎉')
                               : Column(
                                   children: debts
-                                      .map((d) => _RecentDebtTile(debt: d))
+                                      .map((d) => RecentDebtTile(debt: d))
                                       .toList(),
                                 ),
                         );
@@ -235,12 +242,17 @@ class _StatCard<T> extends StatelessWidget {
   final AsyncValue<T> value;
   final String Function(T) formatter;
 
+  /// True for the cards that show money, which privacy mode blurs. The
+  /// sales COUNT is a tally, not money, so it stays readable.
+  final bool isPrivate;
+
   const _StatCard({
     required this.label,
     required this.icon,
     required this.color,
     required this.value,
     required this.formatter,
+    this.isPrivate = false,
   });
 
   @override
@@ -281,14 +293,19 @@ class _StatCard<T> extends StatelessWidget {
               color: AppTheme.coral,
               size: 20,
             ),
-            data: (v) => Text(
-              formatter(v),
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            data: (v) {
+              final figure = Text(
+                formatter(v),
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              );
+              return isPrivate
+                  ? PrivateAmount(sigma: 10, child: figure)
+                  : figure;
+            },
           ),
           const SizedBox(height: 4),
           Text(
@@ -413,11 +430,13 @@ class _RecentSaleTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  sale.total.toNaira,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                PrivateAmount(
+                  child: Text(
+                    sale.total.toNaira,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                  ),
                 ),
                 Text(
                   dateFormat.format(sale.date),
@@ -426,72 +445,6 @@ class _RecentSaleTile extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RecentDebtTile extends StatelessWidget {
-  final Debt debt;
-  const _RecentDebtTile({required this.debt});
-
-  @override
-  Widget build(BuildContext context) {
-    final dateFormat = DateFormat('MMM dd, yyyy');
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primaryText.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: AppTheme.softTeal,
-            child: Text(
-              debt.customerName[0].toUpperCase(),
-              style: const TextStyle(
-                color: AppTheme.primaryTeal,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  debt.customerName,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                Text(
-                  'Added ${dateFormat.format(debt.dateCreated)}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppTheme.secondaryText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Text(
-            debt.amount.toNaira,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppTheme.coral,
             ),
           ),
         ],

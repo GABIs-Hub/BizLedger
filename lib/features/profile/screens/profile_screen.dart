@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/providers/settings_provider.dart';
-import 'package:bizledger/shared/widgets/app_drawer.dart';
-import 'package:bizledger/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -11,12 +10,15 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final businessName = ref.watch(businessNameProvider);
+    final creditSalesEnabled = ref.watch(creditSalesEnabledProvider);
+    final amountsHidden = ref.watch(privacyModeProvider);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(title: const Text('Profile')),
-      drawer: const AppDrawer(),
-      bottomNavigationBar: const AppBottomNavBar(),
+      appBar: AppBar(
+        title: const Text('Profile'),
+        leading: const AppRouteLeading(hasDrawer: true),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -106,11 +108,37 @@ class ProfileScreen extends ConsumerWidget {
 
           const SizedBox(height: 24),
           const _SectionLabel(title: 'Payment'),
-          const _ProfileTile(
-            icon: Icons.payment_outlined,
-            title: 'Payment Methods',
-            subtitle: 'Coming soon',
-            enabled: false,
+          _ProfileTile(
+            icon: Icons.credit_card_outlined,
+            title: 'Credit sales',
+            subtitle: creditSalesEnabled
+                ? 'On: customers can buy now and pay later'
+                : 'Off: Credit is locked when making a sale',
+            trailing: Switch(
+              value: creditSalesEnabled,
+              onChanged: (value) => ref
+                  .read(creditSalesEnabledProvider.notifier)
+                  .setEnabled(value),
+            ),
+            onTap: () => ref
+                .read(creditSalesEnabledProvider.notifier)
+                .setEnabled(!creditSalesEnabled),
+          ),
+
+          const SizedBox(height: 24),
+          const _SectionLabel(title: 'Privacy'),
+          _ProfileTile(
+            icon: Icons.visibility_off_outlined,
+            title: 'Hide amounts',
+            subtitle: amountsHidden
+                ? 'On: money totals and records are blurred'
+                : 'Off: blur totals when others can see your screen',
+            trailing: Switch(
+              value: amountsHidden,
+              onChanged: (value) =>
+                  ref.read(privacyModeProvider.notifier).setHidden(value),
+            ),
+            onTap: () => ref.read(privacyModeProvider.notifier).toggle(),
           ),
 
           const SizedBox(height: 24),
@@ -234,12 +262,16 @@ class _ProfileTile extends StatelessWidget {
   final VoidCallback? onTap;
   final bool enabled;
 
+  /// Replaces the default chevron, e.g. with a Switch.
+  final Widget? trailing;
+
   const _ProfileTile({
     required this.icon,
     required this.title,
     required this.subtitle,
     this.onTap,
     this.enabled = true,
+    this.trailing,
   });
 
   @override
@@ -273,7 +305,9 @@ class _ProfileTile extends StatelessWidget {
             subtitle,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          trailing: enabled ? const Icon(Icons.chevron_right, size: 20) : null,
+          trailing:
+              trailing ??
+              (enabled ? const Icon(Icons.chevron_right, size: 20) : null),
           onTap: enabled ? onTap : null,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),

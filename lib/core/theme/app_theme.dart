@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
@@ -169,6 +169,7 @@ abstract final class AppTheme {
       onPrimary: Color(0xFF062E2C),
       onSecondary: Color(0xFF2B2100),
       onSurface: Color(0xFFE7F1F0),
+    ).copyWith(
       onSurfaceVariant: Color(0xFFB7C8C6),
     ),
     scaffoldBackgroundColor: const Color(0xFF0B1212),

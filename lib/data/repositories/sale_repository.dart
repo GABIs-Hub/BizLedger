@@ -4,7 +4,6 @@ import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/repositories/debt_repository.dart';
 import 'package:bizledger/data/repositories/debt_payment_repository.dart';
 import 'package:bizledger/features/sales/providers/sale_providers.dart'; // for CartItem
-import 'package:bizledger/core/utils/date_range.dart';
 
 class SaleRepository {
   final AppDatabase _db;
@@ -21,30 +20,21 @@ class SaleRepository {
     return query.watch();
   }
 
-  Stream<List<Sale>> watchTodaysSales() {
-    final (startOfDay, endOfDay) = DateRangeUtils.today();
+  /// Sales whose date falls in the half-open range [start, end), newest
+  /// first. The CALLER supplies the range (the "today" providers pass
+  /// todayRangeProvider's), so this method never reads the clock itself and
+  /// can't get stuck on yesterday.
+  Stream<List<Sale>> watchSalesBetween(DateTime start, DateTime end) {
     return (_db.select(_db.sales)
           ..where(
             (s) =>
-                s.date.isBiggerOrEqualValue(startOfDay) &
-                s.date.isSmallerThanValue(endOfDay),
+                s.date.isBiggerOrEqualValue(start) &
+                s.date.isSmallerThanValue(end),
           )
           ..orderBy([
             (s) => OrderingTerm(expression: s.date, mode: OrderingMode.desc),
           ]))
         .watch();
-  }
-
-  Future<double> getTodayTotal() async {
-    final (startOfDay, endOfDay) = DateRangeUtils.today();
-    final todays =
-        await (_db.select(_db.sales)..where(
-              (s) =>
-                  s.date.isBiggerOrEqualValue(startOfDay) &
-                  s.date.isSmallerThanValue(endOfDay),
-            ))
-            .get();
-    return todays.fold<double>(0.0, (sum, e) => sum + e.total);
   }
 
   Stream<List<SaleItem>> watchItemsForSale(int saleId) {
@@ -130,13 +120,6 @@ class SaleRepository {
         if (updated != 1) {
           throw StateError('Insufficient stock for ${item.product.name}.');
         }
-        await _db.into(_db.stockAdjustments).insert(
-              StockAdjustmentsCompanion.insert(
-                productId: item.product.id,
-                quantityDelta: -item.quantity,
-                reason: 'Sale #$saleId',
-              ),
-            );
       }
 
       if (paymentType == 'credit') {
@@ -206,13 +189,6 @@ class SaleRepository {
             'Cannot restore stock for deleted product ${item.productName}.',
           );
         }
-        await _db.into(_db.stockAdjustments).insert(
-              StockAdjustmentsCompanion.insert(
-                productId: item.productId,
-                quantityDelta: item.quantity,
-                reason: 'Sale #$id reversed',
-              ),
-            );
       }
 
       await (_db.delete(_db.saleItems)..where((i) => i.saleId.equals(id))).go();

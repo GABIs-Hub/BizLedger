@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:bizledger/shared/widgets/private_amount.dart';
+import 'package:bizledger/core/utils/number_input.dart';
+import 'package:bizledger/core/utils/thousands_input_formatter.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
 import 'package:bizledger/data/local/app_database.dart';
@@ -110,6 +112,7 @@ class _ProductDetailsBody extends ConsumerWidget {
                 _DetailRow(
                   label: 'Cost price',
                   value: product.costPrice?.toNaira ?? 'Not recorded',
+                  isPrivate: true,
                 ),
                 _DetailRow(
                   label: 'Selling price',
@@ -119,6 +122,7 @@ class _ProductDetailsBody extends ConsumerWidget {
                   _DetailRow(
                     label: 'Unit gross profit',
                     value: (product.sellingPrice - product.costPrice!).toNaira,
+                    isPrivate: true,
                   ),
               ],
             ),
@@ -288,7 +292,7 @@ class _StockAdjustmentSheetState extends ConsumerState<_StockAdjustmentSheet> {
   }
 
   Future<void> _save() async {
-    final amount = int.tryParse(_amountController.text.trim());
+    final amount = NumberInput.tryParseWhole(_amountController.text.trim());
     if (amount == null || amount <= 0) {
       _showError('Enter a valid quantity.');
       return;
@@ -347,7 +351,7 @@ class _StockAdjustmentSheetState extends ConsumerState<_StockAdjustmentSheet> {
           TextField(
             controller: _amountController,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: const [ThousandsSeparatorInputFormatter()],
             decoration: const InputDecoration(
               labelText: 'Quantity',
               prefixIcon: Icon(Icons.numbers),
@@ -419,7 +423,15 @@ class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _DetailRow({required this.label, required this.value});
+  /// True for figures privacy mode should blur (cost price and margin; the
+  /// selling price is public, so it stays readable).
+  final bool isPrivate;
+
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    this.isPrivate = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -431,11 +443,19 @@ class _DetailRow extends StatelessWidget {
           Text(label),
           const SizedBox(width: 16),
           Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
+            child: isPrivate
+                ? PrivateAmount(
+                    child: Text(
+                      value,
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  )
+                : Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
           ),
         ],
       ),

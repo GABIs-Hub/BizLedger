@@ -1,7 +1,8 @@
 // lib/features/reports/widgets/report_kpi_row.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:bizledger/shared/widgets/private_amount.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/features/reports/providers/report_providers.dart';
 
@@ -93,14 +94,17 @@ class _KpiCard extends StatelessWidget {
               color: AppTheme.coral,
               size: 18,
             ),
-            data: (v) => Text(
-              '₦${NumberFormat.compact().format(v)}',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: color,
+            data: (v) => PrivateAmount(
+              sigma: 10,
+              child: Text(
+                '₦${NumberFormat.compact().format(v)}',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

@@ -21,10 +21,28 @@ final debtPaymentRepositoryProvider = Provider<DebtPaymentRepository>((ref) {
 /// [debtId] passed in, the same pattern [saleItemsProvider] already
 /// uses for per-sale line items.
 final debtPaymentsProvider = StreamProvider.family<List<DebtPayment>, int>((
-    ref,
-    debtId,
-    ) {
+  ref,
+  debtId,
+) {
   return ref.watch(debtPaymentRepositoryProvider).watchPaymentsForDebt(debtId);
+});
+
+/// Total paid per debt, in whole kobo, keyed by debt id.
+///
+/// ONE stream over all payments, so the debts list can show every card's
+/// remaining balance without opening a stream per card. A debt with no
+/// payments simply has no entry (read it as 0).
+final paidKoboByDebtProvider = StreamProvider<Map<int, int>>((ref) {
+  return ref.watch(debtPaymentRepositoryProvider).watchAllPayments().map((
+    payments,
+  ) {
+    final paidKobo = <int, int>{};
+    for (final payment in payments) {
+      paidKobo[payment.debtId] =
+          (paidKobo[payment.debtId] ?? 0) + Money.toKobo(payment.amount);
+    }
+    return paidKobo;
+  });
 });
 
 /// Outstanding balance = original amount − sum of payments. Recomputed
@@ -33,16 +51,15 @@ final debtPaymentsProvider = StreamProvider.family<List<DebtPayment>, int>((
 /// independently — same "single source of truth" reasoning already
 /// used in dashboard_providers.dart.
 final outstandingBalanceProvider = Provider.family<AsyncValue<double>, Debt>((
-    ref,
-    debt,
-    ) {
+  ref,
+  debt,
+) {
   final paymentsAsync = ref.watch(debtPaymentsProvider(debt.id));
   return paymentsAsync.whenData((payments) {
     // Whole-kobo arithmetic so the balance shown here always agrees with
     // the repository's over-payment guard (see Money).
     final paidKobo = Money.sumToKobo(payments.map((p) => p.amount));
-    final outstandingKobo = Money.toKobo(debt.amount) - paidKobo;
-    return outstandingKobo < 0 ? 0.0 : Money.fromKobo(outstandingKobo);
+    return Money.fromKobo(Money.remainingKobo(debt.amount, paidKobo));
   });
 });
 
@@ -65,18 +82,40 @@ class RecordDebtPaymentNotifier extends AsyncNotifier<void> {
 
   /// "Mark as Paid": the customer settled the whole balance. Writes a
   /// real payment row for the remainder rather than just flipping a flag.
-  Future<void> settleDebt(int debtId) async {
+  ///
+  /// Returns the payment that was written (so the caller can offer "Undo"
+  /// through [deletePayment]), or null if nothing was owed. Unlike the
+  /// methods around it, errors are rethrown as well as recorded in [state]:
+  /// the caller is usually a card that disappears the moment this succeeds,
+  /// so it cannot be relied on to read [state] afterwards.
+  Future<DebtPayment?> settleDebt(int debtId) async {
+    state = const AsyncLoading();
+    try {
+      final payment = await ref
+          .read(debtPaymentRepositoryProvider)
+          .settleDebt(debtId);
+      state = const AsyncData(null);
+      return payment;
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+      rethrow;
+    }
+  }
+
+  /// Removes a payment (a mistake, or "Undo" after Mark as Paid). The debt
+  /// is reopened automatically if it was settled.
+  Future<void> deletePayment(int paymentId) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      await ref.read(debtPaymentRepositoryProvider).settleDebt(debtId);
+      await ref.read(debtPaymentRepositoryProvider).deletePayment(paymentId);
     });
   }
 }
 
 final recordDebtPaymentProvider =
-AsyncNotifierProvider<RecordDebtPaymentNotifier, void>(
-  RecordDebtPaymentNotifier.new,
-);
+    AsyncNotifierProvider<RecordDebtPaymentNotifier, void>(
+      RecordDebtPaymentNotifier.new,
+    );
 
 final allDebtsProvider = StreamProvider<List<Debt>>((ref) {
   return ref.watch(debtRepositoryProvider).watchAllDebts();
@@ -116,11 +155,10 @@ final totalUnpaidAmountProvider = Provider<AsyncValue<double>>((ref) {
 
     final paidKobo = Money.sumToKobo(
       (paymentsAsync.valueOrNull ?? const <DebtPayment>[]).map(
-            (payment) => payment.amount,
+        (payment) => payment.amount,
       ),
     );
-    final outstandingKobo = Money.toKobo(debt.amount) - paidKobo;
-    totalOutstandingKobo += outstandingKobo > 0 ? outstandingKobo : 0;
+    totalOutstandingKobo += Money.remainingKobo(debt.amount, paidKobo);
   }
 
   return AsyncValue.data(Money.fromKobo(totalOutstandingKobo));
@@ -141,11 +179,11 @@ class AddDebtNotifier extends AsyncNotifier<void> {
       await ref
           .read(debtRepositoryProvider)
           .addDebt(
-        customerName: customerName,
-        amount: amount,
-        description: description,
-        dateDue: dateDue,
-      );
+            customerName: customerName,
+            amount: amount,
+            description: description,
+            dateDue: dateDue,
+          );
     });
   }
 

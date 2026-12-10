@@ -1,7 +1,6 @@
 // lib/data/repositories/expense_repository.dart
 import 'package:drift/drift.dart';
 import 'package:bizledger/data/local/app_database.dart';
-import 'package:bizledger/core/utils/date_range.dart';
 
 class ExpenseRepository {
   final AppDatabase _db;
@@ -15,30 +14,19 @@ class ExpenseRepository {
     return query.watch();
   }
 
-  Stream<List<Expense>> watchTodaysExpenses() {
-    final (startOfDay, endOfDay) = DateRangeUtils.today();
+  /// Expenses whose date falls in the half-open range [start, end), newest
+  /// first. The caller supplies the range, so this never reads the clock.
+  Stream<List<Expense>> watchExpensesBetween(DateTime start, DateTime end) {
     return (_db.select(_db.expenses)
           ..where(
             (e) =>
-                e.date.isBiggerOrEqualValue(startOfDay) &
-                e.date.isSmallerThanValue(endOfDay),
+                e.date.isBiggerOrEqualValue(start) &
+                e.date.isSmallerThanValue(end),
           )
           ..orderBy([
             (e) => OrderingTerm(expression: e.date, mode: OrderingMode.desc),
           ]))
         .watch();
-  }
-
-  Future<double> getTodaysTotalExpenses() async {
-    final (startOfDay, endOfDay) = DateRangeUtils.today();
-    final todays =
-        await (_db.select(_db.expenses)..where(
-              (e) =>
-                  e.date.isBiggerOrEqualValue(startOfDay) &
-                  e.date.isSmallerThanValue(endOfDay),
-            ))
-            .get();
-    return todays.fold<double>(0.0, (sum, e) => sum + e.amount);
   }
 
   /// Named parameters, not a pre-built `Expense` object — same reasoning

@@ -1,5 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizledger/core/navigation/shell_navigation.dart';
+import 'package:bizledger/core/providers/settings_provider.dart';
+import 'package:bizledger/core/utils/number_input.dart';
+import 'package:bizledger/core/utils/thousands_input_formatter.dart';
 import 'package:bizledger/data/local/app_database.dart';
 import 'package:bizledger/data/models/product_extensions.dart';
 import 'package:bizledger/features/products/providers/product_providers.dart';
@@ -7,7 +11,6 @@ import 'package:bizledger/features/products/screens/quick_add_product_sheet.dart
 import 'package:bizledger/features/sales/providers/sale_providers.dart';
 import 'package:bizledger/core/theme/app_theme.dart';
 import 'package:bizledger/core/utils/currency_formatter.dart';
-import 'package:flutter/services.dart';
 import 'package:bizledger/shared/widgets/app_route_leading.dart';
 
 class NewSaleScreen extends ConsumerStatefulWidget {
@@ -60,6 +63,13 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
       return;
     }
 
+    // The Credit chip is locked while the setting is off, but this screen can
+    // outlive a settings change made on another tab, so check again here.
+    if (_paymentType == 'credit' && !ref.read(creditSalesEnabledProvider)) {
+      _showCreditLockedHint();
+      return;
+    }
+
     // Validate customer name for credit sales
     if (_paymentType == 'credit' &&
         _customerNameController.text.trim().isEmpty) {
@@ -76,7 +86,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     // block is a no-op (partPaymentAmount stays null) for cash/transfer.
     double? partPaymentAmount;
     if (_paymentType == 'credit' && _isPartPayment) {
-      final parsed = double.tryParse(_partPaymentController.text.trim());
+      final parsed = NumberInput.tryParseAmount(_partPaymentController.text.trim());
       if (parsed == null || parsed <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -204,6 +214,25 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     return confirmed == true;
   }
 
+  /// Shown when the owner taps the locked Credit chip. A silent dead button
+  /// looks like a bug, so say why and offer the way to fix it. "Turn on"
+  /// switches to the Profile tab; this screen stays open underneath, so the
+  /// cart is still here when they come back.
+  void _showCreditLockedHint() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Credit sales are turned off.'),
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: 'TURN ON',
+            onPressed: () => ref.selectTab(profileTabIndex),
+          ),
+        ),
+      );
+  }
+
   /// Opens the quick-add sheet, and — if a product actually got
   /// created — adds it straight to the cart and clears the search bar.
   /// Returning `null` (user backed out of the sheet) does nothing,
@@ -231,6 +260,19 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
     final cart = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
     final query = _searchController.text.trim().toLowerCase();
+    final creditEnabled = ref.watch(creditSalesEnabledProvider);
+
+    // If Credit is switched off (from the Profile tab) while it is the
+    // selected method, fall back to Cash instead of keeping a stale choice.
+    ref.listen<bool>(creditSalesEnabledProvider, (previous, enabled) {
+      if (!enabled && _paymentType == 'credit') {
+        setState(() {
+          _paymentType = 'cash';
+          _isPartPayment = false;
+          _partPaymentController.clear();
+        });
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -498,11 +540,14 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                                 icon: Icons.credit_card_outlined,
                                 color: AppTheme.gold,
                                 isSelected: _paymentType == 'credit',
-                                onTap: () => setState(() {
-                                  _paymentType = 'credit';
-                                  _isPartPayment = false;
-                                  _partPaymentController.clear();
-                                }),
+                                isLocked: !creditEnabled,
+                                onTap: creditEnabled
+                                    ? () => setState(() {
+                                        _paymentType = 'credit';
+                                        _isPartPayment = false;
+                                        _partPaymentController.clear();
+                                      })
+                                    : _showCreditLockedHint,
                               ),
                             ),
                           ],
@@ -570,10 +615,8 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
                                   ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'^\d+\.?\d{0,2}'),
-                                ),
+                              inputFormatters: const [
+                                ThousandsSeparatorInputFormatter(maxDecimals: 2),
                               ],
                               decoration: const InputDecoration(
                                 labelText: 'Amount Paid Now (₦)',
@@ -707,7 +750,9 @@ class ProductSelectionCard extends StatelessWidget {
   });
 
   Future<void> _editQuantity(BuildContext context) async {
-    final controller = TextEditingController(text: quantity.toString());
+    final controller = TextEditingController(
+      text: NumberInput.formatWhole(quantity),
+    );
     String? errorText;
 
     final editedQuantity = await showDialog<int>(
@@ -719,7 +764,7 @@ class ProductSelectionCard extends StatelessWidget {
             controller: controller,
             autofocus: true,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: const [ThousandsSeparatorInputFormatter()],
             decoration: InputDecoration(
               labelText: 'Quantity',
               helperText: 'Available stock: ${product.quantity}',
@@ -763,7 +808,7 @@ class ProductSelectionCard extends StatelessWidget {
     StateSetter setState,
     ValueChanged<String?> setError,
   ) {
-    final value = int.tryParse(controller.text.trim());
+    final value = NumberInput.tryParseWhole(controller.text.trim());
     if (value == null || value <= 0) {
       setError('Enter a positive whole number.');
       setState(() {});
@@ -984,46 +1029,54 @@ class _PaymentTypeChip extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
+  /// A locked chip is dimmed and shows a padlock. It still receives taps, so
+  /// the screen can explain why it is locked instead of looking broken.
+  final bool isLocked;
+
   const _PaymentTypeChip({
     required this.label,
     required this.icon,
     required this.color,
     required this.isSelected,
     required this.onTap,
+    this.isLocked = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? color.withValues(alpha: 0.1)
-              : AppTheme.background,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? color : AppTheme.border,
-            width: isSelected ? 2 : 1,
+      child: Opacity(
+        opacity: isLocked ? 0.55 : 1.0,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? color.withValues(alpha: 0.1)
+                : AppTheme.background,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected ? color : AppTheme.border,
+              width: isSelected ? 2 : 1,
+            ),
           ),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? color : AppTheme.secondaryText,
-              size: 24,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          child: Column(
+            children: [
+              Icon(
+                isLocked ? Icons.lock_outline : icon,
                 color: isSelected ? color : AppTheme.secondaryText,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                size: 24,
               ),
-            ),
-          ],
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: isSelected ? color : AppTheme.secondaryText,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic colors for BizLedger icons. Use these roles instead of hard-coded
 /// light-theme colors so icons remain legible in dark and custom themes.
